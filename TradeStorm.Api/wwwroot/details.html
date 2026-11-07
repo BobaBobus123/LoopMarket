@@ -416,9 +416,38 @@
 
         .product-layout {
             display: grid;
-            grid-template-columns: 2fr 1fr;
-            gap: 40px;
+            grid-template-columns: minmax(0, 1.8fr) minmax(360px, 1.2fr);
+            grid-template-areas:
+                "gallery sidebar"
+                "desc    sidebar";
+            gap: 32px;
             align-items: start;
+        }
+
+        .gallery-column {
+            grid-area: gallery;
+        }
+
+        .info-panel {
+            grid-area: sidebar;
+            background: var(--surface);
+            border-radius: 20px;
+            padding: 30px;
+            position: sticky;
+            top: 90px;
+            border: 1px solid var(--border-color);
+        }
+
+        .description-block {
+            grid-area: desc;
+            margin-top: 0;
+            line-height: 1.8;
+            font-size: 1.05rem;
+            background: var(--surface);
+            padding: 28px;
+            border-radius: 20px;
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
         }
 
         .image-showcase {
@@ -755,7 +784,26 @@
 
         @media (max-width: 992px) {
             .product-layout {
-                grid-template-columns: 1fr;
+                display: flex !important;
+                flex-direction: column !important;
+                gap: 18px !important;
+            }
+
+            .gallery-column {
+                order: 1 !important;
+                width: 100% !important;
+            }
+
+            .info-panel {
+                order: 2 !important;
+                width: 100% !important;
+                position: static !important;
+            }
+
+            .description-block {
+                order: 3 !important;
+                width: 100% !important;
+                margin-top: 0 !important;
             }
 
             .header-center {
@@ -764,21 +812,111 @@
         }
 
         @media (max-width: 768px) {
+            main {
+                padding: 8px 12px calc(80px + env(safe-area-inset-bottom, 0px)) 12px !important;
+                max-width: 100% !important;
+            }
+
+            .breadcrumbs {
+                margin-bottom: 8px !important;
+                font-size: 0.78rem !important;
+                white-space: nowrap !important;
+                overflow-x: auto !important;
+                -webkit-overflow-scrolling: touch !important;
+                padding-bottom: 2px !important;
+            }
+
+            .image-showcase {
+                padding: 0 !important;
+                background: transparent !important;
+                border: none !important;
+                border-radius: 18px !important;
+            }
+
             .main-image {
-                height: 260px !important;
+                height: 380px !important;
+                max-height: 52vh !important;
+                min-height: 290px !important;
+                border-radius: 18px !important;
+                border: 1px solid var(--border-color) !important;
+                background: var(--surface) !important;
+                object-fit: contain !important;
+                margin-bottom: 10px !important;
+                box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08) !important;
+            }
+
+            .thumbnails {
+                gap: 8px !important;
+                padding-bottom: 6px !important;
+            }
+
+            .thumb {
+                width: 68px !important;
+                height: 54px !important;
+                border-radius: 10px !important;
+            }
+
+            .info-panel {
+                padding: 16px 14px !important;
+                border-radius: 18px !important;
+                border: 1px solid var(--border-color) !important;
+                box-shadow: 0 4px 16px rgba(0, 0, 0, 0.04) !important;
+            }
+
+            .title {
+                font-size: 1.35rem !important;
+                line-height: 1.3 !important;
+                margin-bottom: 4px !important;
+            }
+
+            .price-container {
+                padding: 12px 14px !important;
+                margin-bottom: 12px !important;
+                border-radius: 14px !important;
+            }
+
+            .price {
+                font-size: 2rem !important;
+            }
+
+            .specs-box {
+                padding: 12px 14px !important;
+                margin-bottom: 12px !important;
+                border-radius: 14px !important;
+            }
+
+            .seller-card {
+                padding: 12px 14px !important;
+                margin-bottom: 12px !important;
+                border-radius: 14px !important;
+            }
+
+            .reviews-box-modern {
+                padding: 12px 14px !important;
+                margin-bottom: 12px !important;
+                border-radius: 14px !important;
+            }
+
+            .safety-box {
+                padding: 12px 14px !important;
+                border-radius: 14px !important;
+            }
+
+            .description-block {
+                padding: 16px 14px !important;
+                border-radius: 18px !important;
+                border: 1px solid var(--border-color) !important;
+                box-shadow: 0 4px 16px rgba(0, 0, 0, 0.04) !important;
+            }
+
+            .description-block h3 {
+                font-size: 1.15rem !important;
                 margin-bottom: 8px !important;
             }
-            .image-showcase {
-                padding: 10px !important;
-                border-radius: 14px !important;
-            }
-            .thumb {
-                width: 60px !important;
-                height: 48px !important;
-            }
-            .product-info {
-                padding: 16px !important;
-                border-radius: 14px !important;
+
+            .description-block p {
+                font-size: 0.95rem !important;
+                line-height: 1.6 !important;
             }
         }
     
@@ -808,6 +946,27 @@
             .order-modal-container {
                 padding: 20px;
                 width: 96%;
+            }
+        }
+        @media (max-width: 768px) {
+            #orderModal, #serviceOrderModal {
+                align-items: flex-end !important;
+                padding: 0 !important;
+            }
+            .order-modal-container {
+                padding: 20px 16px calc(28px + env(safe-area-inset-bottom, 0px)) 16px !important;
+                width: 100% !important;
+                max-width: 100% !important;
+                max-height: 92vh !important;
+                border-radius: 22px 22px 0 0 !important;
+                border-bottom: none !important;
+            }
+            .order-name-phone-grid {
+                grid-template-columns: 1fr !important;
+                gap: 10px !important;
+            }
+            #orderModal input, #orderModal select, #serviceOrderModal input, #serviceOrderModal select {
+                font-size: 16px !important; /* КРИТИЧНО для iOS: запобігає небажаному авто-масштабуванню */
             }
         }
         .carrier-card {
@@ -1217,14 +1376,10 @@
         </div>
 
         <div class="product-layout" id="productContent" style="display: none;">
-            <div>
+            <div class="gallery-column">
                 <div class="image-showcase">
                     <img id="mainImage" src="" class="main-image" onerror="this.onerror=null; this.src='/images/placeholder.svg';">
                     <div class="thumbnails" id="thumbnailsContainer"></div>
-                </div>
-                <div class="description-block">
-                    <h3 style="margin-bottom: 15px; font-size: 1.5rem;" id="descTitle">Опис товару</h3>
-                    <p id="itemDesc" style="white-space: pre-wrap;"></p>
                 </div>
             </div>
 
@@ -1303,6 +1458,11 @@
                     Ніколи не переказуйте гроші наперед. Користуйтеся післяплатою або зустрічайтеся особисто.
                 </div>
             </div>
+
+            <div class="description-block" id="productDescriptionBlock">
+                <h3 style="margin-bottom: 15px; font-size: 1.5rem;" id="descTitle">Опис товару</h3>
+                <p id="itemDesc" style="white-space: pre-wrap;"></p>
+            </div>
         </div>
 
         <!-- ФІКСОВАНА ПАНЕЛЬ ДІЙ ВНИЗУ ЕКРАНА ДЛЯ СМАРТФОНІВ (< 768px) -->
@@ -1315,7 +1475,7 @@
     </div>
 
     <!-- Модальне вікно оформлення замовлення (Широкий, симетричний 2-колонковий дизайн 1100px) -->
-    <div id="orderModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.75); backdrop-filter: blur(8px); justify-content: center; align-items: center; z-index: 2000;">
+    <div id="orderModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.75); backdrop-filter: blur(8px); justify-content: center; align-items: center; z-index: 100000;">
         <div class="order-modal-container">
             <!-- Верхня панель: Заголовок та кнопка закриття -->
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; padding-bottom: 14px; border-bottom: 1px solid var(--border-color);">
@@ -1361,7 +1521,7 @@
                                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
                                 1. Дані отримувача
                             </div>
-                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+                            <div class="order-name-phone-grid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
                                 <div>
                                     <label style="display: block; font-size: 0.82rem; font-weight: 600; color: var(--text-muted); margin-bottom: 5px;">ПІБ отримувача *</label>
                                     <input type="text" id="orderBuyerName" required placeholder="Шевченко Тарас" style="width: 100%; box-sizing: border-box; background: var(--bg-color); border: 1.5px solid var(--border-color); border-radius: 10px; padding: 11px 14px; color: var(--text-main); font-size: 0.92rem; outline: none;">
@@ -2485,7 +2645,29 @@
                 }
 
                 const content = document.getElementById('productContent');
-                if (content) content.style.display = 'grid';
+                if (content) content.style.display = window.innerWidth <= 992 ? 'flex' : 'grid';
+
+                // Автоматичне відновлення модального вікна замовлення після повернення з авторизації
+                const urlParams = new URLSearchParams(window.location.search);
+                if (urlParams.get('action') === 'buy' && localStorage.getItem('loopToken')) {
+                    setTimeout(() => {
+                        if (typeof openOrderModal === 'function') {
+                            openOrderModal();
+                            if (window.LoopToast) {
+                                LoopToast.success('✨ Ласкаво просимо! Продовжуємо оформлення замовлення.');
+                            }
+                        }
+                    }, 400);
+                } else if (urlParams.get('action') === 'service_order' && localStorage.getItem('loopToken')) {
+                    setTimeout(() => {
+                        if (typeof openServiceOrderModal === 'function') {
+                            openServiceOrderModal();
+                            if (window.LoopToast) {
+                                LoopToast.success('✨ Ласкаво просимо! Продовжуємо бронювання послуги.');
+                            }
+                        }
+                    }, 400);
+                }
 
             } catch (error) {
                 console.error('Error loading listing:', error);
@@ -2947,8 +3129,15 @@
         window.openOrderModal = function() {
             let token = localStorage.getItem('loopToken');
             if (!token) {
-                LoopToast.info('Щоб оформити замовлення, увійдіть у свій акаунт.');
-                window.location.href = '/login.html';
+                if (window.LoopToast) {
+                    LoopToast.info('Щоб оформити замовлення, будь ласка, увійдіть або зареєструйтесь.');
+                }
+                const currentSearch = window.location.search || '';
+                const sep = currentSearch ? (currentSearch.includes('?') ? '&' : '?') : '?';
+                const returnUrl = encodeURIComponent(window.location.pathname + currentSearch + (currentSearch.includes('action=buy') ? '' : sep + 'action=buy'));
+                setTimeout(() => {
+                    window.location.href = '/login.html?returnUrl=' + returnUrl;
+                }, 500);
                 return;
             }
 
@@ -3016,6 +3205,9 @@
                 selectPayment('Накладений платіж (при отриманні)');
                 loadWarehousesForCity(cityInput.value, 'Branch');
 
+                const mobSticky = document.getElementById('mobileStickyBar');
+                if (mobSticky) mobSticky.style.display = 'none';
+
                 modal.style.display = 'flex';
                 const mapBox = document.getElementById('serviceOrderMapBox');
                 const badge = document.getElementById('serviceOrderMapBadge');
@@ -3033,6 +3225,10 @@
         window.closeOrderModal = function() {
             document.getElementById('orderModal').style.display = 'none';
             document.getElementById('citySuggestionsDropdown').style.display = 'none';
+            const mobSticky = document.getElementById('mobileStickyBar');
+            if (mobSticky && window.innerWidth <= 768) {
+                mobSticky.style.display = 'flex';
+            }
         };
 
         // Автоматична спроба оновлення токена (Refresh Token Rotation - Етап 5)
@@ -3300,10 +3496,19 @@
         window.openServiceOrderModal = function() {
             let token = localStorage.getItem('loopToken');
             if (!token) {
-                LoopToast.info('Щоб оформити послугу, увійдіть у свій акаунт.');
-                window.location.href = '/login.html';
+                if (window.LoopToast) {
+                    LoopToast.info('Щоб замовити послугу, будь ласка, увійдіть або зареєструйтесь.');
+                }
+                const currentSearch = window.location.search || '';
+                const sep = currentSearch ? (currentSearch.includes('?') ? '&' : '?') : '?';
+                const returnUrl = encodeURIComponent(window.location.pathname + currentSearch + (currentSearch.includes('action=service_order') ? '' : sep + 'action=service_order'));
+                setTimeout(() => {
+                    window.location.href = '/login.html?returnUrl=' + returnUrl;
+                }, 500);
                 return;
             }
+            const mobSticky = document.getElementById('mobileStickyBar');
+            if (mobSticky) mobSticky.style.display = 'none';
 
             let currentUserId = null;
             try {
@@ -3430,6 +3635,10 @@
         window.closeServiceOrderModal = function() {
             const modal = document.getElementById('serviceOrderModal');
             if (modal) modal.style.display = 'none';
+            const mobSticky = document.getElementById('mobileStickyBar');
+            if (mobSticky && window.innerWidth <= 768) {
+                mobSticky.style.display = 'flex';
+            }
         };
 
         window.changeServiceHours = function(delta) {
