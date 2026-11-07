@@ -85,4 +85,22 @@ public class SecurityAndAuthorizationTests : IClassFixture<CustomWebApplicationF
         // RBAC: роль Buyer повинна отримувати 403 Forbidden!
         Assert.Equal(HttpStatusCode.Forbidden, adminRes.StatusCode);
     }
+
+    [Fact]
+    public async Task AdminApi_UnauthenticatedVisitor_ShouldReturnUnauthorized401()
+    {
+        var client = _factory.CreateClient();
+        client.DefaultRequestHeaders.Authorization = null;
+
+        var response = await client.GetAsync("/api/admin/audit-logs");
+        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task NotFoundPage_ShouldBeAccessible()
+    {
+        var client = _factory.CreateClient();
+        var response = await client.GetAsync("/404.html");
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+    }
 }

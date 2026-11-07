@@ -340,7 +340,7 @@ using (var scope = app.Services.CreateScope())
 
 // RFC 7807 Exception Handler
 app.UseExceptionHandler();
-app.UseStatusCodePages();
+app.UseStatusCodePagesWithReExecute("/404.html");
 
 // Заголовки безпеки (OWASP Security Headers)
 app.Use(async (context, next) =>
