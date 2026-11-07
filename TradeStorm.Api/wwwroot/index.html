@@ -2196,10 +2196,12 @@
         }
 
         /* ОЧИЩЕННЯ ТА СПРОЩЕННЯ ФІЛЬТРІВ НА ГОЛОВНІЙ */
-        @media (max-width: 768px) {
+        @media (max-width: 860px) {
             .mobile-menu-btn {
                 display: flex !important;
+                flex-shrink: 0 !important;
             }
+            .btn-create-top,
             .btn-create-mobile {
                 display: none !important; /* Прибираємо з тісної шапки, оскільки є в нижній навігації та в меню */
             }
@@ -3454,7 +3456,6 @@
         }
 
         window.enterMobileSearchMode = function() {
-            if (window.innerWidth > 768) return;
             document.body.classList.add('mobile-search-active');
             const overlay = document.getElementById('mobileSearchOverlay');
             const backBtn = document.getElementById('mobileSearchBackBtn');
@@ -3469,6 +3470,29 @@
 
             updateMobileLiveSearch(input ? input.value : '');
         };
+
+        window.openMobileSearchMode = function() {
+            if (window.innerWidth <= 768) {
+                enterMobileSearchMode();
+                const mInput = document.getElementById('mobileTopSearchInput');
+                if (mInput) {
+                    mInput.focus();
+                }
+            } else {
+                const dInput = document.getElementById('searchInput');
+                if (dInput) {
+                    dInput.focus();
+                    dInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }
+            }
+        };
+
+        // Перевіряємо параметр ?search=true при переході з інших сторінок
+        if (new URLSearchParams(window.location.search).get('search') === 'true') {
+            setTimeout(() => {
+                window.openMobileSearchMode();
+            }, 200);
+        }
 
         window.exitMobileSearchMode = function() {
             document.body.classList.remove('mobile-search-active');
@@ -3838,27 +3862,35 @@
     <script src="/js/cookie-consent.js"></script>
     <script>
         // ==================== БОКОВЕ МЕНЮ "ТРИ ПОЛОСКИ" ====================
-        window.toggleMobileNavDrawer = function() {
-            const drawer = document.getElementById('mobileNavDrawer');
-            const backdrop = document.getElementById('mobileDrawerBackdrop');
-            if (!drawer || !backdrop) return;
-            const isOpen = drawer.classList.contains('active');
-            if (isOpen) {
-                closeMobileNavDrawer();
+        window.toggleMobileNavDrawer = function(e) {
+            if (window.toggleMobileDrawer) {
+                window.toggleMobileDrawer(e);
             } else {
-                renderDrawerUserInfo();
-                drawer.classList.add('active');
-                backdrop.classList.add('active');
-                document.body.style.overflow = 'hidden';
+                const drawer = document.getElementById('mobileNavDrawer');
+                const backdrop = document.getElementById('mobileDrawerBackdrop');
+                if (!drawer || !backdrop) return;
+                const isOpen = drawer.classList.contains('active');
+                if (isOpen) {
+                    closeMobileNavDrawer();
+                } else {
+                    renderDrawerUserInfo();
+                    drawer.classList.add('active');
+                    backdrop.classList.add('active');
+                    document.body.style.overflow = 'hidden';
+                }
             }
         };
 
-        window.closeMobileNavDrawer = function() {
-            const drawer = document.getElementById('mobileNavDrawer');
-            const backdrop = document.getElementById('mobileDrawerBackdrop');
-            if (drawer) drawer.classList.remove('active');
-            if (backdrop) backdrop.classList.remove('active');
-            document.body.style.overflow = '';
+        window.closeMobileNavDrawer = function(e) {
+            if (window.closeMobileDrawer) {
+                window.closeMobileDrawer(e);
+            } else {
+                const drawer = document.getElementById('mobileNavDrawer');
+                const backdrop = document.getElementById('mobileDrawerBackdrop');
+                if (drawer) drawer.classList.remove('active');
+                if (backdrop) backdrop.classList.remove('active');
+                document.body.style.overflow = '';
+            }
         };
 
         function renderDrawerUserInfo() {

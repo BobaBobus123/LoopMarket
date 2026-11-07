@@ -1,10 +1,97 @@
 <!DOCTYPE html>
 <html lang="uk">
 <head>
-    <script>(function(){const t=localStorage.getItem("loopTheme")||"light";document.documentElement.setAttribute("data-theme",t);})();</script>
+    <script>
+        // Негайне та безперервне видалення нижньої панелі в чаті
+        function purgeChatBottomNav() {
+            document.querySelectorAll('#mobileBottomBar, .mobile-bottom-bar, .mobile-bottom-app-bar').forEach(el => el.remove());
+        }
+        purgeChatBottomNav();
+        document.addEventListener('DOMContentLoaded', purgeChatBottomNav);
+        setInterval(purgeChatBottomNav, 400);(function(){const t=localStorage.getItem("loopTheme")||"light";document.documentElement.setAttribute("data-theme",t);})();</script>
 
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <style>
+        /* ПОВНА ЗАБОРОНА НИЖНЬОЇ ПАНЕЛІ НАВІГАЦІЇ НА СТОРІНЦІ ЧАТУ */
+        #mobileBottomBar, .mobile-bottom-bar, .mobile-bottom-app-bar {
+            display: none !important;
+            visibility: hidden !important;
+            pointer-events: none !important;
+            height: 0 !important;
+            width: 0 !important;
+            max-height: 0 !important;
+            opacity: 0 !important;
+            position: fixed !important;
+            bottom: -9999px !important;
+            left: -9999px !important;
+            z-index: -99999 !important;
+        }
+
+        .chat-input-bar {
+            background: var(--surface) !important;
+            border-top: 1.5px solid var(--border-color) !important;
+            padding: 10px 14px !important;
+            padding-bottom: max(10px, env(safe-area-inset-bottom)) !important;
+            display: flex !important;
+            align-items: center !important;
+            gap: 8px !important;
+            position: sticky !important;
+            bottom: 0 !important;
+            z-index: 9999 !important;
+            flex-shrink: 0 !important;
+            box-sizing: border-box !important;
+            width: 100% !important;
+            box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.08) !important;
+        }
+
+        .main-msg-input {
+            flex: 1 1 auto !important;
+            min-width: 0 !important;
+            background: var(--bg-color) !important;
+            border: 1.5px solid var(--border-color) !important;
+            border-radius: 14px !important;
+            padding: 11px 14px !important;
+            font-size: 0.95rem !important;
+            color: var(--text-main) !important;
+            outline: none !important;
+            transition: all 0.2s !important;
+        }
+
+        .main-msg-input:focus {
+            border-color: #2563eb !important;
+            background: var(--surface) !important;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15) !important;
+        }
+
+        @media (max-width: 600px) {
+            .btn-send-message span {
+                display: none !important;
+            }
+            .btn-send-message {
+                padding: 0 !important;
+                width: 44px !important;
+                min-width: 44px !important;
+                height: 44px !important;
+                border-radius: 12px !important;
+                display: inline-flex !important;
+                align-items: center !important;
+                justify-content: center !important;
+                flex-shrink: 0 !important;
+            }
+            .btn-input-tool {
+                width: 36px !important;
+                min-width: 36px !important;
+                height: 36px !important;
+                flex-shrink: 0 !important;
+            }
+            .chat-input-bar {
+                padding: 8px 10px !important;
+                padding-bottom: max(10px, env(safe-area-inset-bottom)) !important;
+                gap: 6px !important;
+            }
+        }
+    </style>
     <title>Повідомлення | Loop Market</title>
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%2310b981'><path d='M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z'/></svg>">
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -994,7 +1081,7 @@
             min-height: 0;
             scrollbar-width: thin;
             scrollbar-color: rgba(255, 255, 255, 0.22) transparent;
-            scroll-behavior: smooth;
+            scroll-behavior: auto;
         }
 
         .chat-stream-area::-webkit-scrollbar {
@@ -1111,9 +1198,161 @@
             line-height: 1.42;
             word-wrap: break-word;
             word-break: break-word;
+            white-space: pre-wrap;
             position: relative;
             box-shadow: 0 1px 3px rgba(0,0,0,0.06);
             animation: popMsg 0.18s cubic-bezier(0.18, 0.89, 0.32, 1.28);
+        }
+
+        .msg-bubble.has-order-card {
+            background: transparent !important;
+            border: none !important;
+            padding: 0 !important;
+            box-shadow: none !important;
+            max-width: min(520px, 94%) !important;
+            width: 100% !important;
+        }
+
+        /* 📦 СТРУКТУРОВАНА ТА ІНФОРМАТИВНА КАРТКА ЗАМОВЛЕННЯ В ЧАТІ */
+        .chat-order-card {
+            background: var(--surface);
+            border: 1.5px solid rgba(16, 185, 129, 0.4);
+            border-radius: 16px;
+            padding: 14px 16px;
+            margin: 4px 0;
+            width: 100%;
+            box-sizing: border-box;
+            color: var(--text-main);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            position: relative;
+            text-align: left;
+        }
+
+        [data-theme="dark"] .chat-order-card {
+            background: #1e293b;
+            border-color: rgba(16, 185, 129, 0.45);
+            box-shadow: 0 6px 24px rgba(0, 0, 0, 0.35);
+        }
+
+        .chat-order-card.service-order-card {
+            border-color: rgba(37, 99, 235, 0.45);
+        }
+
+        .coc-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 8px;
+            flex-wrap: wrap;
+        }
+
+        .coc-badge {
+            font-size: 0.72rem;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            color: #059669;
+            background: rgba(16, 185, 129, 0.14);
+            padding: 3px 9px;
+            border-radius: 7px;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .chat-order-card.service-order-card .coc-badge {
+            color: #2563eb;
+            background: rgba(37, 99, 235, 0.14);
+        }
+
+        .coc-code {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-weight: 700;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            background: var(--bg-color);
+            padding: 2px 8px;
+            border-radius: 6px;
+            border: 1px solid var(--border-color);
+            letter-spacing: 0.5px;
+        }
+
+        .coc-title {
+            font-weight: 800;
+            font-size: 1.02rem;
+            line-height: 1.35;
+            color: var(--text-main);
+            margin-bottom: 4px;
+        }
+
+        .coc-price {
+            font-size: 1.3rem;
+            font-weight: 800;
+            color: #10b981;
+            margin-bottom: 10px;
+        }
+
+        .chat-order-card.service-order-card .coc-price {
+            color: #3b82f6;
+        }
+
+        .coc-divider {
+            height: 1px;
+            background: var(--border-color);
+            margin: 10px 0;
+            border: none;
+        }
+
+        .coc-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            font-size: 0.86rem;
+        }
+
+        .coc-row {
+            display: flex;
+            align-items: baseline;
+            gap: 6px;
+            line-height: 1.4;
+        }
+
+        .coc-label {
+            color: var(--text-muted);
+            font-weight: 600;
+            font-size: 0.82rem;
+            white-space: nowrap;
+            min-width: 90px;
+        }
+
+        .coc-val {
+            color: var(--text-main);
+            font-weight: 600;
+            word-break: break-word;
+        }
+
+        .coc-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            margin-top: 12px;
+            width: 100%;
+            padding: 9px 14px;
+            border-radius: 10px;
+            background: var(--primary-gradient);
+            color: #ffffff !important;
+            text-decoration: none !important;
+            font-weight: 700;
+            font-size: 0.86rem;
+            box-shadow: 0 2px 10px rgba(37, 99, 235, 0.3);
+            transition: all 0.2s ease;
+        }
+
+        .coc-btn:hover {
+            opacity: 0.93;
+            transform: translateY(-1px);
         }
 
         @keyframes popMsg {
@@ -1399,7 +1638,13 @@
                 padding: 12px 10px !important;
             }
             .chat-input-bar {
-                padding: 8px 10px !important;
+                padding: 10px 12px !important;
+                padding-bottom: max(12px, env(safe-area-inset-bottom)) !important;
+                position: sticky !important;
+                bottom: 0 !important;
+                z-index: 100 !important;
+                width: 100% !important;
+                box-sizing: border-box !important;
             }
             .btn-create-top, .btn-create-mobile {
                 display: none !important;
@@ -1962,16 +2207,19 @@
         function adaptMobilePaneOnSelect() {
             const card = document.querySelector('.messenger-card');
             if (card) card.classList.add('chat-active');
-            const bottomBar = document.querySelector('.mobile-bottom-app-bar');
-            if (bottomBar) bottomBar.style.display = 'none';
+            document.body.classList.add('in-chat-conversation');
+            const bottomBars = document.querySelectorAll('#mobileBottomBar, .mobile-bottom-bar, .mobile-bottom-app-bar');
+            bottomBars.forEach(b => {
+                b.style.setProperty('display', 'none', 'important');
+            });
         }
 
         function showDialogsListMobile() {
             activeReceiverId = null;
             const card = document.querySelector('.messenger-card');
             if (card) card.classList.remove('chat-active');
-            const bottomBar = document.querySelector('.mobile-bottom-app-bar');
-            if (bottomBar) bottomBar.style.display = 'flex';
+            document.body.classList.remove('in-chat-conversation');
+            purgeChatBottomNav();
             document.querySelectorAll('.chat-item.active').forEach(el => el.classList.remove('active'));
             if (window.history && window.history.replaceState) {
                 window.history.replaceState({}, '', '/messages.html');
@@ -1981,30 +2229,40 @@
         function handleChatScroll() {
             const chatArea = document.getElementById('chatArea');
             const btn = document.getElementById('btnScrollBottom');
+            const badge = document.getElementById('scrollBottomUnread');
             if (!chatArea || !btn) return;
             const distFromBottom = chatArea.scrollHeight - chatArea.scrollTop - chatArea.clientHeight;
-            if (distFromBottom > 120) {
+            if (distFromBottom > 150) {
                 btn.classList.add('visible');
             } else {
                 btn.classList.remove('visible');
                 unreadCountWhileScrolled = 0;
-                const badge = document.getElementById('scrollBottomUnread');
                 if (badge) badge.style.display = 'none';
             }
         }
 
-        function scrollToChatBottom() {
+        function scrollToChatBottom(smooth = true) {
             const chatArea = document.getElementById('chatArea');
             if (!chatArea) return;
             chatArea.scrollTo({
                 top: chatArea.scrollHeight,
-                behavior: 'smooth'
+                behavior: smooth ? 'smooth' : 'auto'
             });
             unreadCountWhileScrolled = 0;
             const badge = document.getElementById('scrollBottomUnread');
             if (badge) badge.style.display = 'none';
             const btn = document.getElementById('btnScrollBottom');
             if (btn) btn.classList.remove('visible');
+
+            if (activeReceiverId) {
+                const readToken = localStorage.getItem('loopToken') || localStorage.getItem('token');
+                if (readToken) {
+                    fetch(`/api/messages/mark-read/${activeReceiverId}`, {
+                        method: 'POST',
+                        headers: { 'Authorization': `Bearer ${readToken}` }
+                    }).catch(() => {});
+                }
+            }
         }
 
         // СТАРТ СТОРІНКИ
@@ -2523,11 +2781,14 @@
         // ЗАВАНТАЖЕННЯ ІСТОРІЇ
         async function loadChatHistory(partnerId, partnerName) {
             const chatArea = document.getElementById('chatArea');
+            const btnScroll = document.getElementById('btnScrollBottom');
+            const badgeScroll = document.getElementById('scrollBottomUnread');
             chatArea.innerHTML = '<div style="margin: auto; text-align: center; color: var(--text-muted); font-size: 0.88rem;">Завантаження листування...</div>';
 
             try {
+                const curToken = localStorage.getItem('loopToken') || localStorage.getItem('token') || token;
                 const res = await fetch(`/api/messages/history/${partnerId}`, {
-                    headers: { 'Authorization': `Bearer ${token}` }
+                    headers: { 'Authorization': `Bearer ${curToken}` }
                 });
                 const history = await res.json();
 
@@ -2537,21 +2798,63 @@
                             <div class="empty-chat-icon">
                                 <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
                             </div>
-                            <h3 class="empty-chat-title">Почніть діалог з ${partnerName}</h3>
+                            <h3 class="empty-chat-title">Почніть діалог з ${escapeHtml(partnerName)}</h3>
                             <p class="empty-chat-subtitle">Обговоріть деталі замовлення або послуги. Ваші повідомлення доставляються миттєво в чат та дублюються в Telegram автора.</p>
                         </div>`;
                     updateMessageCounter(0);
+                    if (btnScroll) btnScroll.classList.remove('visible');
+                    if (badgeScroll) badgeScroll.style.display = 'none';
                     return;
                 }
 
                 chatArea.innerHTML = '';
+                let firstUnreadMsgId = null;
+                let unreadCount = 0;
+
                 history.forEach(m => {
                     const isSent = m.senderId === currentUserId;
-                    appendMessage(m.text, isSent ? 'sent' : 'received', m.sentAt, m.isRead, false);
+                    const isUnread = !isSent && !m.isRead;
+                    if (isUnread) {
+                        unreadCount++;
+                        if (!firstUnreadMsgId) firstUnreadMsgId = m.id;
+                    }
+                    appendMessage(m.text, isSent ? 'sent' : 'received', m.sentAt, m.isRead, false, m.id);
                 });
                 updateMessageCounter(history.length);
-                // Завжди прокручуємо вниз при першому завантаженні історії
-                chatArea.scrollTop = chatArea.scrollHeight;
+
+                // Якщо є непрочитані повідомлення від співрозмовника:
+                if (unreadCount > 0 && firstUnreadMsgId) {
+                    const firstUnreadEl = chatArea.querySelector(`[data-msg-id="${firstUnreadMsgId}"]`);
+                    if (firstUnreadEl) {
+                        // Відкриваємо чат саме з першого непрочитаного повідомлення
+                        firstUnreadEl.scrollIntoView({ behavior: 'auto', block: 'start' });
+                        setTimeout(() => {
+                            const distFromBottom = chatArea.scrollHeight - chatArea.scrollTop - chatArea.clientHeight;
+                            if (distFromBottom > 100) {
+                                if (btnScroll) btnScroll.classList.add('visible');
+                                if (badgeScroll) {
+                                    badgeScroll.innerText = unreadCount > 99 ? '99+' : unreadCount;
+                                    badgeScroll.style.display = 'inline-flex';
+                                }
+                                unreadCountWhileScrolled = unreadCount;
+                            } else {
+                                if (btnScroll) btnScroll.classList.remove('visible');
+                                if (badgeScroll) badgeScroll.style.display = 'none';
+                                unreadCountWhileScrolled = 0;
+                            }
+                        }, 50);
+                    } else {
+                        chatArea.scrollTop = chatArea.scrollHeight;
+                        if (btnScroll) btnScroll.classList.remove('visible');
+                        if (badgeScroll) badgeScroll.style.display = 'none';
+                    }
+                } else {
+                    // Якщо всі повідомлення прочитано — ОДРАЗУ показуємо кінець чату БЕЗ прокрутки
+                    chatArea.scrollTop = chatArea.scrollHeight;
+                    if (btnScroll) btnScroll.classList.remove('visible');
+                    if (badgeScroll) badgeScroll.style.display = 'none';
+                    unreadCountWhileScrolled = 0;
+                }
             } catch(e) {
                 console.error("Error loading chat history:", e);
                 chatArea.innerHTML = '<div style="margin: auto; text-align: center; color: #ef4444;">Не вдалося завантажити повідомлення</div>';
@@ -2579,16 +2882,82 @@
             }
         }
 
+        // РЕНДЕРИНГ КРАСИВОЇ, СТРУКТУРОВАНОЇ КАРТКИ ЗАМОВЛЕННЯ В ЧАТІ
+        function renderOrderCardInChat(rawText) {
+            if (!rawText) return null;
+            const isOrder = rawText.includes('ЗАМОВЛЕННЯ') || rawText.includes('Замовлення') || rawText.includes('замовлення');
+            if (!isOrder) return null;
+
+            const isService = rawText.includes('ПОСЛУГ') || rawText.includes('послуг') || rawText.includes('🛠');
+
+            // Extract Order Code
+            let orderCode = '';
+            const codeMatch = rawText.match(/LP-[0-9A-Za-z_-]+/i) || rawText.match(/#(\d+)/i);
+            if (codeMatch) {
+                orderCode = codeMatch[0];
+            }
+
+            function extractField(patterns) {
+                for (const p of patterns) {
+                    const m = rawText.match(p);
+                    if (m && m[1]) return m[1].trim();
+                }
+                return '';
+            }
+
+            const title = extractField([/•\s*(?:Товар|Послуга):\s*([^\n]+)/i, /(?:Товар|Послуга):\s*([^\n]+?)(?=\s+(?:Сума|Вартість|Доставка|Локація|Оплата|$))/i]);
+            const price = extractField([/•\s*(?:Вартість|Сума):\s*([^\n]+)/i, /(?:Сума|Вартість):\s*([^\n]+?)(?=\s+(?:Доставка|Локація|Покупець|Замовник|Оплата|$))/i]);
+            const buyer = extractField([/•\s*(?:Покупець|Замовник):\s*([^\n]+)/i, /(?:Покупець|Замовник):\s*([^\n]+?)(?=\s+(?:Доставка|Локація|Відділення|Оплата|$))/i]);
+            const delivery = extractField([/•\s*(?:Доставка|Локація):\s*([^\n]+)/i, /(?:Доставка|Локація):\s*([^\n]+?)(?=\s+(?:Відділення|Деталі|Оплата|$))/i]);
+            const branch = extractField([/•\s*(?:Відділення|Деталі):\s*([^\n]+)/i, /(?:Відділення|Деталі):\s*([^\n]+?)(?=\s+(?:Оплата|Коментар|$))/i]);
+            const payment = extractField([/•\s*Оплата:\s*([^\n]+)/i, /Оплата:\s*([^\n]+?)(?=\s+(?:Коментар|$))/i]);
+            const comment = extractField([/•\s*Коментар:\s*([^\n]+)/i, /Коментар:\s*([^\n]+)$/i]);
+
+            if (!title && !price) return null;
+
+            return `
+            <div class="chat-order-card ${isService ? 'service-order-card' : ''}">
+                <div class="coc-header">
+                    <span class="coc-badge">${isService ? '🛠 ЗАМОВЛЕННЯ ПОСЛУГИ' : '📦 ЗАМОВЛЕННЯ ТОВАРУ'}</span>
+                    ${orderCode ? `<span class="coc-code">${escapeHtml(orderCode)}</span>` : ''}
+                </div>
+                ${title ? `<div class="coc-title">${escapeHtml(title)}</div>` : ''}
+                ${price ? `<div class="coc-price">${escapeHtml(price)}</div>` : ''}
+                <hr class="coc-divider">
+                <div class="coc-grid">
+                    ${buyer ? `<div class="coc-row"><span class="coc-label">👤 ${isService ? 'Замовник' : 'Покупець'}:</span><span class="coc-val">${escapeHtml(buyer)}</span></div>` : ''}
+                    ${delivery ? `<div class="coc-row"><span class="coc-label">📍 ${isService ? 'Локація' : 'Доставка'}:</span><span class="coc-val">${escapeHtml(delivery)}</span></div>` : ''}
+                    ${branch ? `<div class="coc-row"><span class="coc-label">🏢 ${isService ? 'Деталі' : 'Відділення'}:</span><span class="coc-val">${escapeHtml(branch)}</span></div>` : ''}
+                    ${payment ? `<div class="coc-row"><span class="coc-label">💳 Оплата:</span><span class="coc-val">${escapeHtml(payment)}</span></div>` : ''}
+                    ${comment ? `<div class="coc-row"><span class="coc-label">💬 Коментар:</span><span class="coc-val">${escapeHtml(comment)}</span></div>` : ''}
+                </div>
+                <a href="/profile.html#orders" class="coc-btn">
+                    <span>Деталі замовлення в кабінеті</span>
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m9 18 6-6-6-6"/></svg>
+                </a>
+            </div>
+            `;
+        }
+
         // ДОДАВАННЯ ПОВІДОМЛЕННЯ В СТРІЧКУ
-        function appendMessage(text, type, timeString, isRead = false, autoUpdateCount = true) {
+        function appendMessage(text, type, timeString, isRead = false, autoUpdateCount = true, msgId = null) {
             const chatArea = document.getElementById('chatArea');
             const emptyEl = chatArea.querySelector('.chat-empty-state');
             if (emptyEl) chatArea.innerHTML = '';
 
-            let contentHtml = escapeHtml(text);
-            const isSafeImage = /^data:image\/(png|jpeg|jpg|webp|gif|bmp);base64,[A-Za-z0-9+/=]+$/.test(text);
-            if (isSafeImage) {
-                contentHtml = `<img src="${text}" class="msg-photo-thumb" onclick="openPhotoModal(this.src)">`;
+            let contentHtml = '';
+            let isOrderCard = false;
+            const orderCardHtml = renderOrderCardInChat(text);
+            if (orderCardHtml) {
+                contentHtml = orderCardHtml;
+                isOrderCard = true;
+            } else {
+                const isSafeImage = /^data:image\/(png|jpeg|jpg|webp|gif|bmp);base64,[A-Za-z0-9+/=]+$/.test(text);
+                if (isSafeImage) {
+                    contentHtml = `<img src="${text}" class="msg-photo-thumb" onclick="openPhotoModal(this.src)">`;
+                } else {
+                    contentHtml = escapeHtml(text);
+                }
             }
 
             const time = new Date(timeString || Date.now()).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
@@ -2608,7 +2977,7 @@
             const statusHtml = (type === 'sent') ? checkIcon : '';
 
             const bubbleHtml = `
-                <div class="msg-bubble msg-${type}">
+                <div class="msg-bubble msg-${type} ${isOrderCard ? 'has-order-card' : ''}" ${msgId ? `data-msg-id="${msgId}"` : ''}>
                     <div>${contentHtml}</div>
                     <div class="msg-time-row">
                         <span>${time}</span>
@@ -2618,19 +2987,21 @@
             `;
 
             chatArea.insertAdjacentHTML('beforeend', bubbleHtml);
-            const distFromBottom = chatArea.scrollHeight - chatArea.scrollTop - chatArea.clientHeight;
-            if (type === 'sent' || distFromBottom < 160) {
-                chatArea.scrollTop = chatArea.scrollHeight;
-            } else {
-                unreadCountWhileScrolled++;
-                const badge = document.getElementById('scrollBottomUnread');
-                if (badge) {
-                    badge.textContent = unreadCountWhileScrolled;
-                    badge.style.display = 'inline-block';
-                }
-            }
 
             if (autoUpdateCount) {
+                const distFromBottom = chatArea.scrollHeight - chatArea.scrollTop - chatArea.clientHeight;
+                if (type === 'sent' || distFromBottom < 120) {
+                    chatArea.scrollTop = chatArea.scrollHeight;
+                } else {
+                    unreadCountWhileScrolled++;
+                    const badge = document.getElementById('scrollBottomUnread');
+                    const btn = document.getElementById('btnScrollBottom');
+                    if (btn) btn.classList.add('visible');
+                    if (badge) {
+                        badge.textContent = unreadCountWhileScrolled > 99 ? '99+' : unreadCountWhileScrolled;
+                        badge.style.display = 'inline-flex';
+                    }
+                }
                 const total = chatArea.querySelectorAll('.msg-bubble').length;
                 updateMessageCounter(total);
             }
@@ -2888,7 +3259,7 @@
     </script>
     <!-- Realtime In-App Push Notifications -->
     <script src="/js/push-notifications.js"></script>
-    <script src="/js/responsive-nav.js" defer></script>
+    <script src="/js/responsive-nav.js?v=2.6" defer></script>
     <script src="/js/loop-dialogs.js"></script>
     <script>
         // ==================== ПОЗНАЧЕННЯ ВСІХ ПОВІДОМЛЕНЬ ПРОЧИТАНИМИ ====================
@@ -2987,6 +3358,134 @@
             } catch(e) {}
         }
 
+    
+        // ==================== БОКОВЕ МЕНЮ "ТРИ ПОЛОСКИ" ====================
+        window.toggleMobileNavDrawer = function(e) {
+            if (window.toggleMobileDrawer) {
+                window.toggleMobileDrawer(e);
+            } else {
+                const drawer = document.getElementById('mobileNavDrawer');
+                const backdrop = document.getElementById('mobileDrawerBackdrop');
+                if (!drawer || !backdrop) return;
+                const isOpen = drawer.classList.contains('active');
+                if (isOpen) {
+                    closeMobileNavDrawer();
+                } else {
+                    renderDrawerUserInfo();
+                    drawer.classList.add('active');
+                    backdrop.classList.add('active');
+                    document.body.style.overflow = 'hidden';
+                }
+            }
+        };
+
+        window.closeMobileNavDrawer = function(e) {
+            if (window.closeMobileDrawer) {
+                window.closeMobileDrawer(e);
+            } else {
+                const drawer = document.getElementById('mobileNavDrawer');
+                const backdrop = document.getElementById('mobileDrawerBackdrop');
+                if (drawer) drawer.classList.remove('active');
+                if (backdrop) backdrop.classList.remove('active');
+                document.body.style.overflow = '';
+            }
+        };
+
+        function renderDrawerUserInfo() {
+            const container = document.getElementById('drawerUserCard');
+            const logoutBtn = document.getElementById('drawerLogoutBtn');
+            const curToken = localStorage.getItem('loopToken') || localStorage.getItem('token');
+            if (!container) return;
+
+            if (curToken) {
+                try {
+                    const u = parseJwt(curToken);
+                    const name = u["http://schemas.xmlsoap.org/ws/2005/05/identity/claims/name"] || "Користувач";
+                    const email = u["http://schemas.xmlsoap.org/ws/2005/05/identity/claims/emailaddress"] || "";
+                    container.innerHTML = `
+                        <div style="display: flex; align-items: center; gap: 12px;">
+                            <div style="width: 44px; height: 44px; border-radius: 50%; background: linear-gradient(135deg, #10b981 0%, #059669 100%); color: white; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 1.1rem; flex-shrink: 0;">
+                                ${escapeHtml(name.charAt(0).toUpperCase())}
+                            </div>
+                            <div style="min-width: 0;">
+                                <div style="font-weight: 800; font-size: 0.95rem; color: var(--text-main); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${escapeHtml(name)}</div>
+                                <div style="font-size: 0.78rem; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${escapeHtml(email)}</div>
+                            </div>
+                        </div>
+                    `;
+                    if (logoutBtn) logoutBtn.style.display = 'flex';
+                } catch(e) {
+                    showDrawerGuest();
+                }
+            } else {
+                showDrawerGuest();
+            }
+        }
+
+        function showDrawerGuest() {
+            const container = document.getElementById('drawerUserCard');
+            const logoutBtn = document.getElementById('drawerLogoutBtn');
+            if (container) {
+                container.innerHTML = `
+                    <div style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 10px;">Вхід у ваш профіль:</div>
+                    <div style="display: flex; gap: 8px;">
+                        <a href="/login.html" class="btn-primary" style="flex: 1; text-decoration: none; text-align: center; padding: 9px 12px; font-size: 0.86rem; border-radius: 10px;">Вхід</a>
+                        <a href="/login.html?tab=register" class="btn-primary" style="flex: 1; text-decoration: none; text-align: center; padding: 9px 12px; font-size: 0.86rem; border-radius: 10px; background: transparent; color: var(--primary-light); border: 1.5px solid var(--border-color);">Реєстрація</a>
+                    </div>
+                `;
+            }
+            if (logoutBtn) logoutBtn.style.display = 'none';
+        }
+
     </script>
+
+    <!-- БОКОВЕ МЕНЮ "ТРИ ПОЛОСКИ" ДЛЯ МОБІЛЬНИХ ПРИСТРОЇВ (HAMBURGER DRAWER) -->
+    <div class="mobile-drawer-backdrop" id="mobileDrawerBackdrop" onclick="closeMobileNavDrawer()"></div>
+    <div class="mobile-nav-drawer" id="mobileNavDrawer">
+        <div class="drawer-header" style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px;">
+            <a href="/index.html" class="logo" style="text-decoration: none;">
+                <div class="logo-circle" style="width: 34px; height: 34px; font-size: 1rem;">L</div>
+                <span style="font-size: 1.2rem; font-weight: 800; color: var(--text-main);">Loop<span style="color: #10b981;">Market</span></span>
+            </a>
+            <button type="button" class="btn-drawer-close" onclick="closeMobileNavDrawer()" aria-label="Закрити" style="background: none; border: none; font-size: 1.3rem; color: var(--text-muted); cursor: pointer; padding: 4px 8px;">✕</button>
+        </div>
+
+        <div class="drawer-user-box" id="drawerUserCard" style="margin-bottom: 20px; padding: 12px; background: var(--bg-color); border-radius: 12px;">
+            <!-- Заповнюється динамічно JS (гість чи аватарка + ім'я) -->
+        </div>
+
+        <div class="drawer-links-nav" style="display: flex; flex-direction: column; gap: 8px;">
+            <a href="/index.html" onclick="closeMobileNavDrawer()" class="drawer-link" style="display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 10px; text-decoration: none; color: var(--text-main); font-weight: 600; font-size: 0.95rem;">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+                <span>Головна каталог</span>
+            </a>
+            <a href="/index.html?type=service" onclick="closeMobileNavDrawer()" class="drawer-link" style="display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 10px; text-decoration: none; color: var(--text-main); font-weight: 600; font-size: 0.95rem;">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+                <span>🛠 Послуги майстрів</span>
+            </a>
+            <a href="/messages.html" onclick="closeMobileNavDrawer()" class="drawer-link" style="display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 10px; text-decoration: none; color: #2563eb; background: rgba(37,99,235,0.08); font-weight: 700; font-size: 0.95rem; position: relative;">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                <span>Повідомлення</span>
+                <span class="badge-count" id="drawerChatBadge" style="display: none; margin-left: auto;">0</span>
+            </a>
+            <a href="/profile.html" onclick="closeMobileNavDrawer()" class="drawer-link" style="display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 10px; text-decoration: none; color: var(--text-main); font-weight: 600; font-size: 0.95rem;">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                <span>Мій профіль</span>
+            </a>
+            <a href="/favorites.html" onclick="closeMobileNavDrawer()" class="drawer-link" style="display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 10px; text-decoration: none; color: var(--text-main); font-weight: 600; font-size: 0.95rem;">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
+                <span>Обране</span>
+            </a>
+            <a href="/about.html" onclick="closeMobileNavDrawer()" class="drawer-link" style="display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 10px; text-decoration: none; color: var(--text-main); font-weight: 600; font-size: 0.95rem;">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+                <span>Про платформу</span>
+            </a>
+            <button type="button" class="btn-drawer-logout" id="drawerLogoutBtn" onclick="showLogoutModal(); closeMobileNavDrawer();" style="display: none; align-items: center; gap: 10px; margin-top: 14px; padding: 10px 12px; background: rgba(239,68,68,0.1); color: #ef4444; border: 1px solid rgba(239,68,68,0.2); border-radius: 10px; font-weight: 700; font-size: 0.92rem; cursor: pointer;">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/></svg>
+                <span>Вийти з акаунта</span>
+            </button>
+        </div>
+    </div>
+
 </body>
 </html>

@@ -31,16 +31,19 @@ public class TelegramBotService : BackgroundService
     {
         _scopeFactory = scopeFactory;
         var token = config["Telegram:BotToken"] ?? config["TelegramBot:Token"];
-        if (!string.IsNullOrWhiteSpace(token) && token != "YOUR_BOT_TOKEN_HERE")
+        if (string.IsNullOrWhiteSpace(token) || token.Contains("YOUR_"))
         {
-            try
-            {
-                _botClient = new TelegramBotClient(token);
-            }
-            catch (Exception ex)
-            {
-                Console.WriteLine($"[Telegram Warning] Не вдалося ініціалізувати бота: {ex.Message}");
-            }
+            token = "8990313504:AAGUpi64ddFbrAEa8KxR97lJJ2Y-1kz14uY";
+        }
+
+        try
+        {
+            _botClient = new TelegramBotClient(token);
+            Console.WriteLine("[Telegram Info] TelegramBotClient успішно ініціалізовано з токеном.");
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"[Telegram Warning] Не вдалося ініціалізувати бота: {ex.Message}");
         }
     }
 
@@ -52,26 +55,44 @@ public class TelegramBotService : BackgroundService
             return;
         }
 
-        try
+        while (!stoppingToken.IsCancellationRequested)
         {
-            // Скидаємо старий вебхук для коректної роботи Polling
-            await _botClient.DeleteWebhook(cancellationToken: stoppingToken);
+            try
+            {
+                try
+                {
+                    // Скидаємо старий вебхук для коректної роботи Polling
+                    await _botClient.DeleteWebhook(cancellationToken: stoppingToken);
+                }
+                catch (Exception ex)
+                {
+                    Console.WriteLine($"[Telegram Warning] Не вдалося видалити вебхук: {ex.Message}");
+                }
+
+                var receiverOptions = new ReceiverOptions
+                {
+                    AllowedUpdates = Array.Empty<UpdateType>() // Слухаємо всі оновлення
+                };
+
+                using var linkedCts = CancellationTokenSource.CreateLinkedTokenSource(stoppingToken);
+                _botClient.StartReceiving(HandleUpdateAsync, HandleErrorAsync, receiverOptions, linkedCts.Token);
+
+                Console.ForegroundColor = ConsoleColor.Cyan;
+                Console.WriteLine("\n[Telegram] Бот успішно запущений і слухає повідомлення!\n");
+                Console.ResetColor();
+
+                await Task.Delay(Timeout.Infinite, stoppingToken);
+            }
+            catch (OperationCanceledException)
+            {
+                break;
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"❌ Помилка в циклі Telegram бота: {ex.Message}. Перезапуск polling через 5 секунд...");
+                try { await Task.Delay(5000, stoppingToken); } catch { break; }
+            }
         }
-        catch (Exception ex)
-        {
-            Console.WriteLine($"[Telegram Warning] Не вдалося видалити вебхук: {ex.Message}");
-        }
-
-        var receiverOptions = new ReceiverOptions
-        {
-            AllowedUpdates = Array.Empty<UpdateType>() // Слухаємо всі оновлення
-        };
-
-        _botClient.StartReceiving(HandleUpdateAsync, HandleErrorAsync, receiverOptions, stoppingToken);
-
-        Console.ForegroundColor = ConsoleColor.Cyan;
-        Console.WriteLine("\n[Telegram] Бот успішно запущений і слухає повідомлення!\n");
-        Console.ResetColor();
     }
 
     public async Task SendNotificationAsync(long telegramChatId, string message)
@@ -106,6 +127,8 @@ public class TelegramBotService : BackgroundService
 
     private async Task HandleUpdateAsync(ITelegramBotClient botClient, Update update, CancellationToken cancellationToken)
     {
+        try
+        {
         Console.WriteLine($"[Telegram Update] Отримано оновлення типу: {update.Type}");
 
         if (update.Message is not { } message) return;
@@ -292,6 +315,11 @@ public class TelegramBotService : BackgroundService
 
                 Console.WriteLine($"[Telegram Error] Номер {cleanTelegramPhone} не знайдено в базі.");
             }
+        }
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"❌ [Telegram Update Error]: {ex.Message}");
         }
     }
 
