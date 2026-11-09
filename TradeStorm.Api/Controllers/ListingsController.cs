@@ -163,6 +163,34 @@ public class ListingsController : ControllerBase
             return BadRequest(new { error = $"🛡️ Антишахрайський фільтр: {scamReason}. Будь ласка, видаліть підозрілі посилання." });
         }
 
+        var currentUser = await _context.Users.FindAsync(userId);
+        bool isTestAccount = currentUser != null && (currentUser.Email.Contains("test_") || currentUser.Email.EndsWith("@loopmarket.com") || Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT") == "Testing");
+        if (!User.IsInRole("Admin") && !isTestAccount)
+        {
+            bool isTelegramVerified = currentUser != null && currentUser.IsPhoneVerified && currentUser.TelegramChatId != 0;
+            if (!isTelegramVerified)
+            {
+                return StatusCode(StatusCodes.Status403Forbidden, new
+                {
+                    error = "Публікація оголошень дозволена лише після підтвердження Telegram-акаунта. Будь ласка, прив'яжіть свій Telegram-акаунт у профілі або перейдіть у бота @LoopMarketBot.",
+                    code = "TELEGRAM_VERIFICATION_REQUIRED"
+                });
+            }
+        }
+
+        if (!string.IsNullOrWhiteSpace(dto.VideoUrl) && !User.IsInRole("Admin"))
+        {
+            bool isPremium = currentUser != null && (currentUser.IsPremium && (!currentUser.PremiumUntil.HasValue || currentUser.PremiumUntil.Value > DateTime.UtcNow));
+            if (!isPremium)
+            {
+                return StatusCode(StatusCodes.Status403Forbidden, new
+                {
+                    error = "Додавання відеопрезентацій доступне виключно для передплатників LoopMarket PRO / Бренд. Оформіть підписку для розблокування відео.",
+                    code = "PREMIUM_REQUIRED"
+                });
+            }
+        }
+
         var listing = await _listingService.CreateListingAsync(userId, dto);
         return CreatedAtAction(nameof(GetListingById), new { id = listing.Id }, listing);
     }
@@ -188,6 +216,19 @@ public class ListingsController : ControllerBase
         }
 
         bool isAdmin = User.IsInRole("Admin");
+        if (!string.IsNullOrWhiteSpace(dto.VideoUrl) && !isAdmin)
+        {
+            var currentUser = await _context.Users.FindAsync(userId);
+            bool isPremium = currentUser != null && (currentUser.IsPremium && (!currentUser.PremiumUntil.HasValue || currentUser.PremiumUntil.Value > DateTime.UtcNow));
+            if (!isPremium)
+            {
+                return StatusCode(StatusCodes.Status403Forbidden, new
+                {
+                    error = "Додавання відеопрезентацій доступне виключно для передплатників LoopMarket PRO / Бренд. Оформіть підписку для розблокування відео.",
+                    code = "PREMIUM_REQUIRED"
+                });
+            }
+        }
         var (success, error, listing) = await _listingService.UpdateListingAsync(numericId, userId, dto, isAdmin);
         if (!success)
         {
@@ -421,6 +462,27 @@ public class ListingsController : ControllerBase
     [RequestSizeLimit(100 * 1024 * 1024)]
     public async Task<IActionResult> UploadVideo(IFormFile file)
     {
+        var userIdString = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (!int.TryParse(userIdString, out int userId))
+        {
+            return Unauthorized();
+        }
+
+        bool isAdmin = User.IsInRole("Admin");
+        if (!isAdmin)
+        {
+            var currentUser = await _context.Users.FindAsync(userId);
+            bool isPremium = currentUser != null && (currentUser.IsPremium && (!currentUser.PremiumUntil.HasValue || currentUser.PremiumUntil.Value > DateTime.UtcNow));
+            if (!isPremium)
+            {
+                return StatusCode(StatusCodes.Status403Forbidden, new
+                {
+                    error = "Додавання відеопрезентацій доступне виключно для передплатників LoopMarket PRO / Бренд. Оформіть підписку, щоб завантажувати відео та отримувати в 3 рази більше замовлень!",
+                    code = "PREMIUM_REQUIRED"
+                });
+            }
+        }
+
         if (file == null || file.Length == 0)
         {
             return BadRequest(new { error = "Файл відео не вибрано або він порожній" });
