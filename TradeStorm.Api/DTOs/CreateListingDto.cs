@@ -20,9 +20,16 @@ public class CreateListingDto
 
     public List<string>? ImageUrls { get; set; }
 
+    public string? VideoUrl { get; set; }
+
     public string? Condition { get; set; }
 
     public string? Location { get; set; }
 
     public bool IsShippingAvailable { get; set; }
+
+    // BotShield anti-bot protection
+    public string? HoneypotTrap { get; set; }
+    public string? CaptchaToken { get; set; }
+    public string? CaptchaAnswer { get; set; }
 }
