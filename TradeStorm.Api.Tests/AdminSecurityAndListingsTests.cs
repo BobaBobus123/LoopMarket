@@ -193,4 +193,185 @@ public class AdminSecurityAndListingsTests : IClassFixture<CustomWebApplicationF
         Assert.True(doc.RootElement.GetProperty("totalListings").GetInt32() >= 1);
         Assert.Equal(JsonValueKind.Array, doc.RootElement.GetProperty("listings").ValueKind);
     }
+
+    [Fact]
+    public async Task Admin_CanDeleteUser_AndCascadeDeletesAllRelatedData()
+    {
+        var (adminClient, _, _) = await CreateUserWithRoleAsync(UserRoles.Admin);
+        var (sellerClient, _, sellerUser) = await CreateUserWithRoleAsync(UserRoles.Seller);
+        var (buyerClient, _, buyerUser) = await CreateUserWithRoleAsync(UserRoles.Buyer);
+
+        // Seller creates listing
+        var createListingDto = new CreateListingDto
+        {
+            Title = "Товар для перевірки видалення",
+            Description = "Опис товару",
+            Price = 1200,
+            CategoryId = 1,
+            Condition = "Нове"
+        };
+        var createRes = await sellerClient.PostAsJsonAsync("/api/listings", createListingDto);
+        createRes.EnsureSuccessStatusCode();
+        var listingJson = await createRes.Content.ReadAsStringAsync();
+        using var listingDoc = JsonDocument.Parse(listingJson);
+        int listingId = listingDoc.RootElement.GetProperty("id").GetInt32();
+
+        // Buyer favorites the listing
+        var favRes = await buyerClient.PostAsync($"/api/favorites/{listingId}", null);
+        favRes.EnsureSuccessStatusCode();
+
+        // Admin deletes seller
+        var delRes = await adminClient.DeleteAsync($"/api/users/admin/{sellerUser.Id}");
+        Assert.Equal(HttpStatusCode.OK, delRes.StatusCode);
+
+        // Verify seller and their listing are deleted
+        using (var scope = _factory.Services.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+            var u = await db.Users.FindAsync(sellerUser.Id);
+            Assert.Null(u);
+
+            var l = await db.Listings.FindAsync(listingId);
+            Assert.Null(l);
+        }
+    }
+
+    [Fact]
+    public async Task Admin_CanToggleUserVerification_AndUpdatesBothEmailAndPhone()
+    {
+        var (adminClient, _, _) = await CreateUserWithRoleAsync(UserRoles.Admin);
+        var (_, _, targetUser) = await CreateUserWithRoleAsync(UserRoles.Buyer);
+
+        // Initially ensure target user has IsPhoneVerified = false, IsEmailVerified = false
+        using (var scope = _factory.Services.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+            var u = await db.Users.FindAsync(targetUser.Id);
+            Assert.NotNull(u);
+            u.IsPhoneVerified = false;
+            u.IsEmailVerified = false;
+            u.EmailVerificationCode = "123456";
+            await db.SaveChangesAsync();
+        }
+
+        // Admin toggles verification ON
+        var patchRes = await adminClient.PatchAsJsonAsync($"/api/users/admin/{targetUser.Id}/verify", new AdminToggleVerifyDto
+        {
+            IsVerified = true
+        });
+        Assert.Equal(HttpStatusCode.OK, patchRes.StatusCode);
+
+        // Verify in DB that both are now true, and verification code cleared
+        using (var scope = _factory.Services.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+            var u = await db.Users.FindAsync(targetUser.Id);
+            Assert.NotNull(u);
+            Assert.True(u.IsPhoneVerified);
+            Assert.True(u.IsEmailVerified);
+            Assert.Null(u.EmailVerificationCode);
+        }
+
+        // Admin toggles verification OFF
+        var patchOffRes = await adminClient.PatchAsJsonAsync($"/api/users/admin/{targetUser.Id}/verify", new AdminToggleVerifyDto
+        {
+            IsVerified = false
+        });
+        Assert.Equal(HttpStatusCode.OK, patchOffRes.StatusCode);
+
+        using (var scope = _factory.Services.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+            var u = await db.Users.FindAsync(targetUser.Id);
+            Assert.NotNull(u);
+            Assert.False(u.IsPhoneVerified);
+            Assert.False(u.IsEmailVerified);
+        }
+    }
+
+    [Fact]
+    public async Task Admin_CanUpdateUser_WithEmailAndPhoneVerification()
+    {
+        var (adminClient, _, _) = await CreateUserWithRoleAsync(UserRoles.Admin);
+        var (_, _, targetUser) = await CreateUserWithRoleAsync(UserRoles.Buyer);
+
+        var updateDto = new UpdateUserAdminDto
+        {
+            FirstName = "Оновлений",
+            LastName = "Користувач",
+            PhoneNumber = "+380501234567",
+            Role = UserRoles.Seller,
+            IsPhoneVerified = true,
+            IsEmailVerified = true
+        };
+
+        var putRes = await adminClient.PutAsJsonAsync($"/api/users/admin/{targetUser.Id}", updateDto);
+        Assert.Equal(HttpStatusCode.OK, putRes.StatusCode);
+
+        using (var scope = _factory.Services.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+            var u = await db.Users.FindAsync(targetUser.Id);
+            Assert.NotNull(u);
+            Assert.Equal("Оновлений", u.FirstName);
+            Assert.True(u.IsPhoneVerified);
+            Assert.True(u.IsEmailVerified);
+            Assert.Equal(UserRoles.Seller, u.Role);
+        }
+    }
+
+    [Fact]
+    public async Task User_AvatarUpload_PersistsAcrossProfileUpdates_AndCanBeRemoved()
+    {
+        var (client, _, user) = await CreateUserWithRoleAsync(UserRoles.Buyer);
+
+        // 1. Upload avatar
+        var uploadRes = await client.PostAsJsonAsync("/api/users/upload-avatar", new
+        {
+            avatarUrl = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEASABIAAD/2wBD..."
+        });
+        Assert.Equal(HttpStatusCode.OK, uploadRes.StatusCode);
+
+        // Verify avatar in DB
+        using (var scope = _factory.Services.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+            var u = await db.Users.FindAsync(user.Id);
+            Assert.NotNull(u);
+            Assert.False(string.IsNullOrEmpty(u.AvatarUrl));
+        }
+
+        // 2. Update profile with firstName and lastName, WITHOUT avatarUrl
+        var updateRes = await client.PutAsJsonAsync("/api/users/profile", new UpdateProfileDto
+        {
+            FirstName = "НовеІм'я",
+            LastName = "НовеПрізвище",
+            Bio = "Мій новий опис"
+        });
+        Assert.Equal(HttpStatusCode.OK, updateRes.StatusCode);
+
+        // Verify avatar was NOT wiped out
+        using (var scope = _factory.Services.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+            var u = await db.Users.FindAsync(user.Id);
+            Assert.NotNull(u);
+            Assert.Equal("НовеІм'я", u.FirstName);
+            Assert.Equal("НовеПрізвище", u.LastName);
+            Assert.Equal("Мій новий опис", u.Bio);
+            Assert.False(string.IsNullOrEmpty(u.AvatarUrl), "AvatarUrl should not be wiped when updating profile without avatarUrl");
+        }
+
+        // 3. User explicitly deletes avatar
+        var delAvatarRes = await client.DeleteAsync("/api/users/avatar");
+        Assert.Equal(HttpStatusCode.OK, delAvatarRes.StatusCode);
+
+        using (var scope = _factory.Services.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+            var u = await db.Users.FindAsync(user.Id);
+            Assert.NotNull(u);
+            Assert.Null(u.AvatarUrl);
+        }
+    }
 }

@@ -14,7 +14,49 @@ using Microsoft.AspNetCore.ResponseCompression;
 
 AppContext.SetSwitch("Npgsql.EnableLegacyTimestampBehavior", true);
 
+// Завантаження локального .env файлу, якщо присутній
+try
+{
+    var candidatePaths = new[]
+    {
+        Path.Combine(Directory.GetCurrentDirectory(), ".env"),
+        Path.Combine(AppContext.BaseDirectory, ".env"),
+        Path.Combine(Directory.GetCurrentDirectory(), "..", ".env")
+    };
+    foreach (var path in candidatePaths)
+    {
+        if (File.Exists(path))
+        {
+            foreach (var line in File.ReadAllLines(path))
+            {
+                var trimmed = line.Trim();
+                if (string.IsNullOrWhiteSpace(trimmed) || trimmed.StartsWith("#")) continue;
+                var eqIdx = trimmed.IndexOf('=');
+                if (eqIdx > 0)
+                {
+                    var k = trimmed.Substring(0, eqIdx).Trim();
+                    var v = trimmed.Substring(eqIdx + 1).Trim();
+                    if (string.IsNullOrEmpty(Environment.GetEnvironmentVariable(k)))
+                    {
+                        Environment.SetEnvironmentVariable(k, v);
+                    }
+                }
+            }
+            break;
+        }
+    }
+}
+catch { }
+
 var builder = WebApplication.CreateBuilder(args);
+
+// Завжди підключаємо локальні конфігурації для розробки (якщо не в юніт-тестах)
+if (!builder.Environment.IsEnvironment("Testing") && !AppDomain.CurrentDomain.FriendlyName.Contains("testhost", StringComparison.OrdinalIgnoreCase))
+{
+    builder.Configuration
+        .AddJsonFile("appsettings.Development.json", optional: true, reloadOnChange: true)
+        .AddJsonFile("appsettings.Local.json", optional: true, reloadOnChange: true);
+}
 
 // Конфігурація EF Core (Підтримка SQLite та PostgreSQL / Neon Cloud)
 var pgEnvUrl = Environment.GetEnvironmentVariable("DATABASE_URL") ?? builder.Configuration["DATABASE_URL"];
@@ -157,13 +199,15 @@ builder.Services.AddRateLimiter(options =>
         }, cancellationToken: token);
     };
 
-    // Обмеження для автентифікації та реєстрації (15 запитів на хвилину на IP)
+    var isTestEnvironment = builder.Environment.IsEnvironment("Testing") || AppDomain.CurrentDomain.FriendlyName.Contains("testhost");
+
+    // Обмеження для автентифікації та реєстрації (15 запитів на хвилину на IP у продакшені, безліміт у тестах)
     options.AddPolicy("AuthRateLimit", httpContext =>
         RateLimitPartition.GetFixedWindowLimiter(
             httpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown",
             _ => new FixedWindowRateLimiterOptions
             {
-                PermitLimit = 15,
+                PermitLimit = isTestEnvironment ? 5000 : 15,
                 Window = TimeSpan.FromMinutes(1),
                 QueueLimit = 0
             }));
