@@ -87,11 +87,17 @@ public class OrderService : IOrderService
         };
         _context.Notifications.Add(notif);
 
+        var listingPhoto = !string.IsNullOrWhiteSpace(listing.ImageUrl)
+            ? listing.ImageUrl.Split(';', StringSplitOptions.RemoveEmptyEntries).FirstOrDefault()?.Trim()
+            : null;
+        var photoLine = !string.IsNullOrWhiteSpace(listingPhoto) ? $"• Фото: {listingPhoto.Trim()}\n" : "";
+
         // Структуроване, красиве та інформативне повідомлення в чат між покупцем і продавцем
         var chatMsgText = isService
             ? $"🛠 ЗАМОВЛЕННЯ ПОСЛУГИ {displayCode}\n\n" +
               $"• Послуга: {listing.Title}\n" +
               $"• Вартість: {totalPrice:N0} ₴\n" +
+              photoLine +
               $"• Замовник: {dto.BuyerName}\n" +
               $"• Локація: {dto.DeliveryCity}\n" +
               $"• Деталі: {dto.DeliveryBranch}\n" +
@@ -100,6 +106,7 @@ public class OrderService : IOrderService
             : $"📦 ЗАМОВЛЕННЯ ТОВАРУ {displayCode}\n\n" +
               $"• Товар: {listing.Title}\n" +
               $"• Вартість: {totalPrice:N0} ₴\n" +
+              photoLine +
               $"• Покупець: {dto.BuyerName}\n" +
               $"• Доставка: {dto.DeliveryCity}\n" +
               $"• Відділення: {dto.DeliveryBranch}\n" +
@@ -151,7 +158,7 @@ public class OrderService : IOrderService
             });
         }
 
-        return MapToDto(order, listing.Title, listing.ImageUrl, $"{listing.Seller?.FirstName} {listing.Seller?.LastName}".Trim(), listing.Seller?.PhoneNumber, isService);
+        return MapToDto(order, listing.Title, listingPhoto, $"{listing.Seller?.FirstName} {listing.Seller?.LastName}".Trim(), listing.Seller?.PhoneNumber, isService);
     }
 
     public async Task<List<OrderDto>> GetBuyerOrdersAsync(int buyerId)
@@ -163,13 +170,7 @@ public class OrderService : IOrderService
             .OrderByDescending(o => o.CreatedAt)
             .ToListAsync();
 
-        return orders.Select(o => MapToDto(
-            o,
-            o.Listing?.Title ?? "Товар видалено",
-            o.Listing?.ImageUrl,
-            $"{o.Seller?.FirstName} {o.Seller?.LastName}".Trim(),
-            o.Seller?.PhoneNumber
-        )).ToList();
+        return orders.Select(o => MapToDto(o)).ToList();
     }
 
     public async Task<List<OrderDto>> GetSellerOrdersAsync(int sellerId)
@@ -186,7 +187,8 @@ public class OrderService : IOrderService
             o.Listing?.Title ?? "Товар видалено",
             o.Listing?.ImageUrl,
             $"{o.Buyer?.FirstName} {o.Buyer?.LastName}".Trim(),
-            o.Buyer?.PhoneNumber
+            o.Buyer?.PhoneNumber,
+            o.Listing?.CategoryId == 8 || (o.Listing?.Title ?? "").Contains("Послуг", StringComparison.OrdinalIgnoreCase) || (!string.IsNullOrEmpty(o.DeliveryBranch) && o.DeliveryBranch.Contains("год"))
         )).ToList();
     }
 
@@ -207,14 +209,7 @@ public class OrderService : IOrderService
                 return null;
         }
 
-        return MapToDto(
-            order,
-            order.Listing?.Title ?? "Товар видалено",
-            order.Listing?.ImageUrl,
-            $"{order.Seller?.FirstName} {order.Seller?.LastName}".Trim(),
-            order.Seller?.PhoneNumber,
-            order.Listing?.CategoryId == 8 || (order.Listing?.Title ?? "").Contains("Послуг", StringComparison.OrdinalIgnoreCase) || order.DeliveryBranch.Contains("год")
-        );
+        return MapToDto(order);
     }
 
     public async Task<OrderDto> UpdateOrderStatusAsync(int orderId, int userId, string newStatus, string? trackingNumber = null)
@@ -297,14 +292,7 @@ public class OrderService : IOrderService
                 await _botService.SendNotificationAsync(order.Buyer.TelegramChatId, buyerText);
             });
         }
-        return MapToDto(
-            order,
-            order.Listing?.Title ?? "Товар видалено",
-            order.Listing?.ImageUrl,
-            $"{order.Seller?.FirstName} {order.Seller?.LastName}".Trim(),
-            order.Seller?.PhoneNumber,
-            order.Listing?.CategoryId == 8 || (order.Listing?.Title ?? "").Contains("Послуг", StringComparison.OrdinalIgnoreCase) || order.DeliveryBranch.Contains("год")
-        );
+        return MapToDto(order);
     }
 
     private static OrderDto MapToDto(Order o) => MapToDto(

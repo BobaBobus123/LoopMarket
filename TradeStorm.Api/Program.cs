@@ -120,14 +120,14 @@ builder.Services.AddMemoryCache();
 // HTTP-клієнт із тайм-аутом для виклику зовнішніх REST-сервісів (Етап 4)
 builder.Services.AddHttpClient("NbuApiClient", client =>
 {
-    client.Timeout = TimeSpan.FromSeconds(5);
+    client.Timeout = TimeSpan.FromSeconds(15);
 });
 builder.Services.AddScoped<ICurrencyService, CurrencyService>();
 
 // HTTP-клієнт для інтеграції з API Нової Пошти (Етап 2 та 4)
 builder.Services.AddHttpClient("NovaPoshtaClient", client =>
 {
-    client.Timeout = TimeSpan.FromSeconds(5);
+    client.Timeout = TimeSpan.FromSeconds(15);
 });
 builder.Services.AddScoped<INovaPoshtaService, NovaPoshtaService>();
 
@@ -388,6 +388,7 @@ using (var scope = app.Services.CreateScope())
             try { db.Database.ExecuteSqlRaw(@"ALTER TABLE SiteAnnouncements ADD COLUMN ExpiresAt TEXT;"); } catch {}
             try { db.Database.ExecuteSqlRaw(@"ALTER TABLE SiteAnnouncements ADD COLUMN ActionText TEXT;"); } catch {}
             try { db.Database.ExecuteSqlRaw(@"ALTER TABLE SiteAnnouncements ADD COLUMN ActionUrl TEXT;"); } catch {}
+            try { db.Database.ExecuteSqlRaw(@"ALTER TABLE SiteAnnouncements ADD COLUMN ImageUrl TEXT;"); } catch {}
         }
         catch {}
     }
@@ -413,6 +414,7 @@ using (var scope = app.Services.CreateScope())
             try { db.Database.ExecuteSqlRaw(@"ALTER TABLE ""SiteAnnouncements"" ADD COLUMN IF NOT EXISTS ""ExpiresAt"" timestamp with time zone;"); } catch {}
             try { db.Database.ExecuteSqlRaw(@"ALTER TABLE ""SiteAnnouncements"" ADD COLUMN IF NOT EXISTS ""ActionText"" VARCHAR(100);"); } catch {}
             try { db.Database.ExecuteSqlRaw(@"ALTER TABLE ""SiteAnnouncements"" ADD COLUMN IF NOT EXISTS ""ActionUrl"" VARCHAR(500);"); } catch {}
+            try { db.Database.ExecuteSqlRaw(@"ALTER TABLE ""SiteAnnouncements"" ADD COLUMN IF NOT EXISTS ""ImageUrl"" TEXT;"); } catch {}
         }
         catch {}
     }
