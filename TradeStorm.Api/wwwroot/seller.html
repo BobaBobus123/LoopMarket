@@ -705,7 +705,7 @@
             }
         }
     </style>
-    <link rel="stylesheet" href="/css/global.css?v=5.1">
+    <link rel="stylesheet" href="/css/global.css?v=5.5">
     <link rel="stylesheet" href="/css/loop-dialogs.css">
 </head>
 <body>
@@ -883,7 +883,7 @@
                 <h4>Безпека</h4>
                 <a href="/safety.html">Центр безпеки</a>
                 <a href="/safety.html#tips">Поради покупцям</a>
-                <a href="/safety.html#guarantee">Loop Захист</a>
+                <a href="/safety.html">Правила безпеки</a>
             </div>
             <div class="footer-col">
                 <h4>Підтримка</h4>
@@ -1153,12 +1153,15 @@
                 }
 
                 // Кнопка дзвінка
-                const phone = sellerInfo ? (sellerInfo.phoneNumber || (sellerListings[0] && sellerListings[0].seller ? sellerListings[0].seller.phoneNumber : null)) : null;
+                const rawPhone = sellerInfo ? (sellerInfo.phoneNumber || (sellerListings[0] && sellerListings[0].seller ? sellerListings[0].seller.phoneNumber : null)) : null;
+                const normalizedPhone = formatPhoneSinglePlus(rawPhone);
                 const contactBtn = document.getElementById('sellerContactBtn');
                 if (contactBtn) {
-                    if (phone) {
-                        contactBtn.innerHTML = `<a href="tel:+${phone}" class="contact-btn">${ICONS.phone} Зателефонувати (+${phone})</a>`;
+                    if (normalizedPhone) {
+                        window._sellerProfilePhone = normalizedPhone;
+                        contactBtn.innerHTML = `<button type="button" id="btnRevealSellerPhone" class="contact-btn" style="cursor:pointer;" onclick="revealSellerProfilePhone(this)">${ICONS.phone} Показати номер телефону</button>`;
                     } else {
+                        window._sellerProfilePhone = '';
                         contactBtn.innerHTML = '';
                     }
                 }
@@ -1207,6 +1210,24 @@
             p.textContent = str;
             return p.innerHTML;
         }
+
+        function formatPhoneSinglePlus(raw) {
+            if (!raw) return '';
+            const str = String(raw).trim();
+            const digits = str.replace(/\D/g, '');
+            if (digits) return '+' + digits;
+            const stripped = str.replace(/^\++/, '');
+            return stripped ? '+' + stripped : '';
+        }
+        window.revealSellerProfilePhone = function(btn) {
+            const phone = window._sellerProfilePhone;
+            if (!phone || !btn) return;
+            const link = document.createElement('a');
+            link.href = 'tel:' + phone;
+            link.className = 'contact-btn';
+            link.innerHTML = `${ICONS.phone} ${escapeHtml(phone)} <span style="opacity:0.8;font-weight:600;font-size:0.82em;">(Зателефонувати)</span>`;
+            btn.replaceWith(link);
+        };
 
         
         function renderSellerReviewsData(data) {
@@ -1353,7 +1374,10 @@
             const favs = getFavorites();
 
             container.innerHTML = listingsToRender.map(item => {
-                const imgUrl = item.imageUrl ? item.imageUrl.split(';')[0] : '/images/placeholder.svg';
+                const rawImg = item.imageUrl ? item.imageUrl.split(';')[0].trim() : '';
+                const hasRealImg = Boolean(rawImg && !rawImg.includes('placeholder') && !rawImg.includes('no-photo'));
+                const hasVideo = Boolean(item.videoUrl && item.videoUrl.trim());
+                const imgUrl = hasRealImg ? rawImg : '/images/placeholder.svg';
                 const locationText = item.location ? item.location.split(',')[0] : 'Кременчук';
                 const isFav = favs.includes(item.id);
                 const favIcon = isFav ? ICONS.heartFilled : ICONS.heartOutline;
@@ -1361,8 +1385,48 @@
 
                 return `
                     <div class="card">
-                        <div class="card-img-wrapper">
-                            <img src="${imgUrl}" class="card-img" onclick="window.location.href='/details.html?id=${item.code || item.id}'" onerror="this.onerror=null; this.src='/images/placeholder.svg';">
+                        <div class="card-img-wrapper" onclick="window.location.href='/details.html?id=${item.code || item.id}'">
+                            ${!hasRealImg && hasVideo ? (() => {
+                                const vUrl = item.videoUrl.trim();
+                                const ytMatch = vUrl.match(/(?:youtu\.be\/|youtube\.com\/(?:embed\/|v\/|watch\?v=|watch\?.+&v=|shorts\/))([a-zA-Z0-9_\-]{11})/i);
+                                if (ytMatch && ytMatch[1]) {
+                                    return `
+                                        <img src="https://img.youtube.com/vi/${ytMatch[1]}/hqdefault.jpg" class="card-img" alt="${escapeHtml(item.title)}">
+                                        <div style="position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; pointer-events: none;">
+                                            <div style="width: 40px; height: 40px; border-radius: 50%; background: rgba(0,0,0,0.55); display: flex; align-items: center; justify-content: center; color: white; font-size: 1.1rem;">▶</div>
+                                        </div>
+                                    `;
+                                }
+                                if (vUrl.startsWith('/uploads/') || vUrl.match(/\.(mp4|webm|mov|m4v)(\?.*)?$/i)) {
+                                    return `
+                                        <div class="card-media-box">
+                                            <video src="${escapeHtml(vUrl)}#t=0.5" preload="metadata" muted playsinline style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none;"></video>
+                                            <div style="position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; pointer-events: none;">
+                                                <div style="width: 40px; height: 40px; border-radius: 50%; background: rgba(0,0,0,0.55); display: flex; align-items: center; justify-content: center; color: white; font-size: 1.1rem;">▶</div>
+                                            </div>
+                                        </div>
+                                    `;
+                                }
+                                const igMatch = vUrl.match(/(?:instagram\.com|instagr\.am)\/(?:p|reel|reels|tv)\/([a-zA-Z0-9_\-]+)/i);
+                                if (igMatch) {
+                                    return `
+                                        <div class="card-media-box">
+                                            <iframe src="https://www.instagram.com/p/${igMatch[1]}/embed/" style="position: absolute; top: -64px; left: -2px; width: calc(100% + 4px); height: calc(100% + 160px); border: none; pointer-events: none;" scrolling="no" frameborder="0" loading="lazy"></iframe>
+                                            <div style="position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; pointer-events: none; z-index: 2;">
+                                                <div style="width: 42px; height: 42px; border-radius: 50%; background: rgba(0,0,0,0.55); backdrop-filter: blur(4px); display: flex; align-items: center; justify-content: center; color: white; font-size: 1.15rem; box-shadow: 0 4px 14px rgba(0,0,0,0.4);">▶</div>
+                                            </div>
+                                        </div>
+                                    `;
+                                }
+                                return `
+                                    <div class="card-media-box" style="display: flex; flex-direction: column; align-items: center; justify-content: center; background: #0f172a; color: white; text-align: center;">
+                                        <div style="width: 42px; height: 42px; border-radius: 50%; background: rgba(255,255,255,0.15); display: flex; align-items: center; justify-content: center; font-size: 1.2rem;">▶</div>
+                                        <span style="font-size: 0.72rem; font-weight: 800; letter-spacing: 0.6px; margin-top: 4px;">ВІДЕО</span>
+                                    </div>
+                                `;
+                            })() : `
+                                <img src="${imgUrl}" class="card-img" onerror="this.onerror=null; this.src='/images/placeholder.svg';">
+                            `}
                             <button onclick="toggleFavorite(${item.id}, event)" class="btn-fav" title="Додати в обране">${favIcon}</button>
                             ${isService ? '<span style="position: absolute; top: 10px; left: 10px; background: #2563eb; color: white; font-size: 0.72rem; font-weight: 800; padding: 4px 8px; border-radius: 6px;">🛠 Послуга</span>' : ''}
                             ${item.videoUrl ? '<span class="card-badge-video" title="Є відеопрезентація"><svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor"><path d="M5 3l14 9-14 9V3z"/></svg> Відео</span>' : ''}
@@ -1400,7 +1464,7 @@
     </script>
     <!-- Realtime In-App Push Notifications -->
     <script src="/js/push-notifications.js"></script>
-    <script src="/js/responsive-nav.js?v=3.0" defer></script>
+    <script src="/js/responsive-nav.js?v=3.3" defer></script>
     <script src="/js/loop-dialogs.js"></script>
 </body>
 </html>

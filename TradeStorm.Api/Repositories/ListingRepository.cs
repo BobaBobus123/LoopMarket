@@ -30,7 +30,8 @@ public class ListingRepository : Repository<Listing>, IListingRepository
         string? status,
         string? sortBy,
         int? page,
-        int? pageSize)
+        int? pageSize,
+        bool includeDrafts = false)
     {
         var query = _dbSet
             .AsNoTracking()
@@ -73,6 +74,10 @@ public class ListingRepository : Repository<Listing>, IListingRepository
         if (!string.IsNullOrWhiteSpace(status))
         {
             query = query.Where(l => l.Status == status);
+        }
+        else if (!includeDrafts)
+        {
+            query = query.Where(l => l.Status != "Draft");
         }
 
         int totalCount = await query.CountAsync();
@@ -145,7 +150,14 @@ public class ListingRepository : Repository<Listing>, IListingRepository
             l.categoryId,
             l.sellerId,
             l.viewsCount,
-            l.seller
+            seller = l.seller != null ? new
+            {
+                l.seller.id,
+                l.seller.firstName,
+                l.seller.lastName,
+                l.seller.avatarUrl,
+                phoneNumber = TradeStorm.Api.Services.PhoneNumberHelper.Normalize(l.seller.phoneNumber)
+            } : null
         }).ToList();
 
         return (totalCount, items);

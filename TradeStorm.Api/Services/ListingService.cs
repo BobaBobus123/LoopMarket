@@ -27,10 +27,11 @@ public class ListingService : IListingService
         string? status,
         string? sortBy,
         int? page,
-        int? pageSize)
+        int? pageSize,
+        bool includeDrafts = false)
     {
         return await _listingRepository.GetPagedListingsAsync(
-            search, categoryId, minPrice, maxPrice, condition, sellerId, status, sortBy, page, pageSize);
+            search, categoryId, minPrice, maxPrice, condition, sellerId, status, sortBy, page, pageSize, includeDrafts);
     }
 
     public async Task<Listing?> GetListingByIdAsync(int id)
@@ -38,17 +39,41 @@ public class ListingService : IListingService
         return await _listingRepository.GetByIdWithDetailsAsync(id);
     }
 
+    private static string? ResolveListingImageUrl(List<string>? imageUrls, string? videoUrl, int categoryId, string title)
+    {
+        var cleanUrls = imageUrls?
+            .Where(u => !string.IsNullOrWhiteSpace(u) && !u.Contains("placeholder") && !u.Contains("no-photo"))
+            .Select(u => u.Trim())
+            .ToList();
+
+        if (cleanUrls != null && cleanUrls.Count > 0)
+        {
+            return string.Join(";", cleanUrls);
+        }
+
+        if (!string.IsNullOrWhiteSpace(videoUrl))
+        {
+            var ytMatch = System.Text.RegularExpressions.Regex.Match(videoUrl, @"(?:youtu\.be\/|youtube\.com\/(?:embed\/|v\/|watch\?v=|watch\?.+&v=|shorts\/))([a-zA-Z0-9_\-]{11})");
+            if (ytMatch.Success)
+            {
+                return $"https://img.youtube.com/vi/{ytMatch.Groups[1].Value}/hqdefault.jpg";
+            }
+            return null;
+        }
+
+        return (categoryId == 8 || title.Contains("Послуг")) ? "/images/placeholder-service.svg" : "/images/placeholder.svg";
+    }
+
     public async Task<Listing> CreateListingAsync(int sellerId, CreateListingDto dto)
     {
+        var video = string.IsNullOrWhiteSpace(dto.VideoUrl) ? null : dto.VideoUrl.Trim();
         var listing = new Listing
         {
             Title = dto.Title.Trim(),
             Description = dto.Description.Trim(),
             Price = dto.Price,
-            ImageUrl = dto.ImageUrls != null && dto.ImageUrls.Any() 
-                ? string.Join(";", dto.ImageUrls) 
-                : (dto.CategoryId == 8 || dto.Title.Contains("Послуг") ? "/images/placeholder-service.svg" : "/images/placeholder.svg"),
-            VideoUrl = string.IsNullOrWhiteSpace(dto.VideoUrl) ? null : dto.VideoUrl.Trim(),
+            ImageUrl = ResolveListingImageUrl(dto.ImageUrls, video, dto.CategoryId, dto.Title),
+            VideoUrl = video,
             CategoryId = dto.CategoryId,
             Condition = dto.Condition,
             Location = string.IsNullOrWhiteSpace(dto.Location) ? "Не вказано" : dto.Location.Trim(),
@@ -74,6 +99,25 @@ public class ListingService : IListingService
             return (false, "Ви не маєте права редагувати чуже оголошення", null);
         }
 
+        var video = dto.VideoUrl != null ? (string.IsNullOrWhiteSpace(dto.VideoUrl) ? null : dto.VideoUrl.Trim()) : listing.VideoUrl;
+        string? nextImageUrl = dto.ImageUrls != null
+            ? ResolveListingImageUrl(dto.ImageUrls, video, dto.CategoryId, dto.Title)
+            : listing.ImageUrl;
+
+        bool hasExplicitStatus = !string.IsNullOrWhiteSpace(dto.Status);
+        string targetStatus = hasExplicitStatus ? dto.Status!.Trim() : listing.Status;
+
+        // Чернетка з доданим медіа автоматично публікується, якщо інший статус явно не передано
+        if (!hasExplicitStatus && string.Equals(listing.Status, "Draft", StringComparison.OrdinalIgnoreCase) && ListingMediaHelper.HasValidMediaRaw(nextImageUrl, video))
+        {
+            targetStatus = "Active";
+        }
+
+        if (!string.Equals(targetStatus, "Draft", StringComparison.OrdinalIgnoreCase) && !ListingMediaHelper.HasValidMediaRaw(nextImageUrl, video))
+        {
+            return (false, "MEDIA_REQUIRED:" + ListingMediaHelper.MediaRequiredMessage, null);
+        }
+
         listing.Title = dto.Title.Trim();
         listing.Description = dto.Description.Trim();
         listing.Price = dto.Price;
@@ -81,23 +125,9 @@ public class ListingService : IListingService
         listing.Condition = dto.Condition;
         listing.Location = string.IsNullOrWhiteSpace(dto.Location) ? "Не вказано" : dto.Location.Trim();
         listing.IsShippingAvailable = dto.IsShippingAvailable;
-
-        if (dto.ImageUrls != null)
-        {
-            listing.ImageUrl = dto.ImageUrls.Any() 
-                ? string.Join(";", dto.ImageUrls) 
-                : (listing.CategoryId == 8 || listing.Title.Contains("Послуг") ? "/images/placeholder-service.svg" : "/images/placeholder.svg");
-        }
-
-        if (dto.VideoUrl != null)
-        {
-            listing.VideoUrl = string.IsNullOrWhiteSpace(dto.VideoUrl) ? null : dto.VideoUrl.Trim();
-        }
-
-        if (!string.IsNullOrWhiteSpace(dto.Status))
-        {
-            listing.Status = dto.Status.Trim();
-        }
+        listing.VideoUrl = video;
+        listing.ImageUrl = nextImageUrl;
+        listing.Status = targetStatus;
 
         if (dto.IsFeatured.HasValue && isAdmin)
         {
@@ -121,10 +151,15 @@ public class ListingService : IListingService
             return (false, "Ви не маєте права змінювати статус чужого оголошення");
         }
 
-        var validStatuses = new[] { "Active", "Sold", "Reserved" };
+        var validStatuses = new[] { "Active", "Sold", "Reserved", "Draft" };
         if (!validStatuses.Contains(status))
         {
-            return (false, "Неприпустимий статус. Дозволені: Active, Sold, Reserved");
+            return (false, "Неприпустимий статус. Дозволені: Active, Sold, Reserved, Draft");
+        }
+
+        if (!string.Equals(status, "Draft", StringComparison.OrdinalIgnoreCase) && !ListingMediaHelper.HasValidMediaRaw(listing.ImageUrl, listing.VideoUrl))
+        {
+            return (false, "MEDIA_REQUIRED:" + ListingMediaHelper.MediaRequiredMessage);
         }
 
         listing.Status = status;

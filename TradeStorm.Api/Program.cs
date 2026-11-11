@@ -403,6 +403,8 @@ using (var scope = app.Services.CreateScope())
             try { db.Database.ExecuteSqlRaw(@"ALTER TABLE SiteAnnouncements ADD COLUMN ActionText TEXT;"); } catch {}
             try { db.Database.ExecuteSqlRaw(@"ALTER TABLE SiteAnnouncements ADD COLUMN ActionUrl TEXT;"); } catch {}
             try { db.Database.ExecuteSqlRaw(@"ALTER TABLE SiteAnnouncements ADD COLUMN ImageUrl TEXT;"); } catch {}
+            try { db.Database.ExecuteSqlRaw(@"CREATE INDEX IF NOT EXISTS IX_Messages_Sender_Receiver_Id ON Messages(SenderId, ReceiverId, Id);"); } catch {}
+            try { db.Database.ExecuteSqlRaw(@"CREATE INDEX IF NOT EXISTS IX_Messages_Receiver_IsRead ON Messages(ReceiverId, IsRead);"); } catch {}
         }
         catch {}
     }
@@ -429,6 +431,8 @@ using (var scope = app.Services.CreateScope())
             try { db.Database.ExecuteSqlRaw(@"ALTER TABLE ""SiteAnnouncements"" ADD COLUMN IF NOT EXISTS ""ActionText"" VARCHAR(100);"); } catch {}
             try { db.Database.ExecuteSqlRaw(@"ALTER TABLE ""SiteAnnouncements"" ADD COLUMN IF NOT EXISTS ""ActionUrl"" VARCHAR(500);"); } catch {}
             try { db.Database.ExecuteSqlRaw(@"ALTER TABLE ""SiteAnnouncements"" ADD COLUMN IF NOT EXISTS ""ImageUrl"" TEXT;"); } catch {}
+            try { db.Database.ExecuteSqlRaw(@"CREATE INDEX IF NOT EXISTS ""IX_Messages_Sender_Receiver_Id"" ON ""Messages""(""SenderId"", ""ReceiverId"", ""Id"");"); } catch {}
+            try { db.Database.ExecuteSqlRaw(@"CREATE INDEX IF NOT EXISTS ""IX_Messages_Receiver_IsRead"" ON ""Messages""(""ReceiverId"", ""IsRead"");"); } catch {}
         }
         catch {}
     }
@@ -508,6 +512,47 @@ app.UseAuthorization();
 app.MapHealthChecks("/health");
 
 app.MapControllers();
+
+// Ендпоінт автоматичного відновлення збережених медіафайлів із бази даних (захист від втрати даних на Render)
+app.MapGet("/uploads/{fileName}", async (string fileName, TradeStorm.Api.Data.AppDbContext db, IWebHostEnvironment env) =>
+{
+    var cleanFileName = Path.GetFileName(fileName);
+    var webRoot = env.WebRootPath ?? Path.Combine(Directory.GetCurrentDirectory(), "wwwroot");
+    var uploadsFolder = Path.Combine(webRoot, "uploads");
+    var filePath = Path.Combine(uploadsFolder, cleanFileName);
+
+    if (File.Exists(filePath))
+    {
+        var ext = Path.GetExtension(cleanFileName).ToLowerInvariant();
+        var ct = ext switch
+        {
+            ".jpg" or ".jpeg" => "image/jpeg",
+            ".png" => "image/png",
+            ".webp" => "image/webp",
+            ".gif" => "image/gif",
+            ".jfif" => "image/jpeg",
+            ".svg" => "image/svg+xml",
+            ".mp4" => "video/mp4",
+            _ => "application/octet-stream"
+        };
+        return Results.File(filePath, ct);
+    }
+
+    var stored = await db.StoredFiles.FirstOrDefaultAsync(f => f.FileName == cleanFileName);
+    if (stored != null && stored.Data != null && stored.Data.Length > 0)
+    {
+        try
+        {
+            if (!Directory.Exists(uploadsFolder)) Directory.CreateDirectory(uploadsFolder);
+            await File.WriteAllBytesAsync(filePath, stored.Data);
+        }
+        catch { }
+
+        return Results.Bytes(stored.Data, stored.ContentType);
+    }
+
+    return Results.NotFound();
+});
 
 
 
@@ -689,6 +734,19 @@ using (var scope = app.Services.CreateScope())
             db.SaveChanges();
             Console.WriteLine($"👑 Користувачу {firstUser.Email} надано роль Admin для захисту лабораторних робіт!");
         }
+    }
+
+    try
+    {
+        int seededDrafts = TradeStorm.Api.Data.ListingSeeder.SeedDraftProductTemplates(db, onlyIfNoneSeeded: true);
+        if (seededDrafts > 0)
+        {
+            Console.WriteLine($"📝 Створено {seededDrafts} чернеток оголошень по всіх товарних категоріях (очікують фото/відео).");
+        }
+    }
+    catch (Exception ex)
+    {
+        Console.WriteLine($"Listing seeding notice: {ex.Message}");
     }
 }
 
