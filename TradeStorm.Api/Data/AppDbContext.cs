@@ -19,11 +19,33 @@ public class AppDbContext : DbContext
     public DbSet<AdminAuditLog> AdminAuditLogs { get; set; }
     public DbSet<SiteAnnouncement> SiteAnnouncements { get; set; }
     public DbSet<StoredFile> StoredFiles { get; set; }
+    public DbSet<Brand> Brands { get; set; }
     public DbSet<PasswordResetSession> PasswordResetSessions { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
+
+        // Налаштування зв'язків брендів
+        modelBuilder.Entity<Brand>()
+            .HasIndex(b => b.Slug)
+            .IsUnique();
+
+        modelBuilder.Entity<Brand>()
+            .HasOne(b => b.Seller)
+            .WithMany()
+            .HasForeignKey(b => b.SellerId)
+            .OnDelete(DeleteBehavior.SetNull);
+
+        modelBuilder.Entity<Listing>()
+            .HasOne(l => l.Brand)
+            .WithMany(b => b.Listings)
+            .HasForeignKey(l => l.BrandId)
+            .OnDelete(DeleteBehavior.SetNull);
+
+        modelBuilder.Entity<Listing>()
+            .HasIndex(l => l.BrandId);
+
 
         // Унікальний індекс для обраного: користувач не може двічі додати один товар в обране
         modelBuilder.Entity<Favorite>()

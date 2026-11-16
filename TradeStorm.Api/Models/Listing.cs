@@ -34,4 +34,8 @@ public class Listing
     public string Status { get; set; } = "Active"; // Active, Sold, Reserved
     public bool IsFeatured { get; set; } = false;
     public int ViewsCount { get; set; } = 0;
+
+    public int? BrandId { get; set; }
+    public Brand? Brand { get; set; }
+
 }

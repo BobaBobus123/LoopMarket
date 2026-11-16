@@ -557,6 +557,155 @@
             overflow: hidden;
         }
 
+        /* ==================== EXPANDED SIDEBAR FILTERS ==================== */
+        .filter-section-title {
+            font-size: 0.88rem;
+            font-weight: 700;
+            color: var(--text-main);
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        /* Стан товару - сучасні плашки з іконками */
+        .condition-pills-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 6px;
+            background: var(--bg-canvas, #f8fafc);
+            padding: 4px;
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+        }
+
+        [data-theme="dark"] .condition-pills-grid {
+            background: rgba(15, 23, 42, 0.55);
+        }
+
+        .cond-pill {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            padding: 8px 4px;
+            background: transparent;
+            border: none;
+            border-radius: 9px;
+            color: var(--text-muted);
+            font-size: 0.76rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            user-select: none;
+        }
+
+        .cond-pill .cond-icon {
+            transition: transform 0.2s ease, stroke 0.2s ease;
+        }
+
+        .cond-pill:hover {
+            color: var(--text-main);
+            background: var(--surface);
+        }
+
+        .cond-pill:hover .cond-icon {
+            transform: scale(1.12);
+        }
+
+        .cond-pill.active {
+            background: var(--surface) !important;
+            color: var(--text-main) !important;
+            font-weight: 700;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        }
+
+        [data-theme="dark"] .cond-pill.active {
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+        }
+
+        .cond-pill.active .cond-icon {
+            transform: scale(1.15);
+        }
+
+        .cond-pill.active[data-condition=""] {
+            color: #f59e0b !important;
+        }
+
+        .cond-pill.active[data-condition="Нове"] {
+            color: #10b981 !important;
+        }
+
+        .cond-pill.active[data-condition="Вживане"] {
+            color: #3b82f6 !important;
+        }
+
+        /* Цінові пресети */
+        .price-presets-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+            margin-top: 8px;
+        }
+
+        .price-preset-pill {
+            background: transparent;
+            border: 1px solid var(--border-color);
+            color: var(--text-muted);
+            font-size: 0.74rem;
+            font-weight: 600;
+            padding: 4px 8px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .price-preset-pill:hover {
+            border-color: var(--primary-light);
+            color: var(--primary-light);
+            background: var(--bg-canvas, #f1f5f9);
+        }
+
+        .price-preset-pill.active {
+            background: var(--primary-light) !important;
+            border-color: var(--primary-light) !important;
+            color: #ffffff !important;
+            font-weight: 700;
+        }
+
+        /* Поле пошуку міста / локації з введенням вручну та підказками */
+        .city-filter-wrap {
+            position: relative;
+            width: 100%;
+        }
+
+        .city-input-wrap {
+            position: relative;
+            width: 100%;
+            display: flex;
+            align-items: center;
+        }
+
+        .city-clear-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .city-clear-btn:hover {
+            color: var(--text-main);
+            background: var(--border-color);
+        }
+
         /* SEARCH HISTORY STYLES */
         .search-history-dropdown-panel {
             padding: 6px 0;
@@ -1065,7 +1214,7 @@
             align-items: stretch;
             gap: 16px;
             overflow-x: auto;
-            padding-bottom: 12px;
+            padding: 4px 6px 14px 4px;
             scroll-behavior: smooth;
             scrollbar-width: thin;
             width: 100%;
@@ -2970,6 +3119,10 @@
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
                     Головна
                 </a>
+                <a href="/brands.html" class="nav-link" id="navBrands">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
+                    <span>Бренди</span>
+                </a>
                 <a href="/index.html#services" class="nav-link" id="navServices" onclick="setCatalogMode('services', event)">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
                     Послуги
@@ -3198,15 +3351,14 @@
                 <button class="btn-reset-filters" onclick="resetFilters()">Скинути всі</button>
             </div>
 
-            <div class="search-box" style="position: relative;">
-                <span class="search-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></span>
-                <input type="text" id="searchInput" class="search-input" style="padding-left: 44px !important;" placeholder="Пошук за назвою... (натисніть /)" autocomplete="off">
-                <div id="searchAutocompleteDropdown" class="search-autocomplete-dropdown" style="display: none; position: absolute; top: calc(100% + 6px); left: 0; right: 0; background: var(--surface); border: 1.5px solid var(--border-color); border-radius: 12px; box-shadow: 0 16px 36px rgba(0,0,0,0.25); z-index: 500; overflow: hidden;"></div>
-            </div>
+            <!-- Прихований інпут для сумісності з JS -->
+            <input type="hidden" id="searchInput" value="">
 
-            <!-- Блок фильтра цен -->
+            <!-- Блок фільтра цін з пресетами -->
             <div class="filter-section">
-                <h3>Ціна</h3>
+                <div class="filter-section-title">
+                    <span>Ціна</span>
+                </div>
                 <div class="price-inputs">
                     <div class="price-input-wrap">
                         <input type="number" id="minPrice" class="search-input" placeholder="Від" min="0">
@@ -3217,21 +3369,68 @@
                         <span class="currency-symbol">₴</span>
                     </div>
                 </div>
+                <div class="price-presets-row">
+                    <button type="button" class="price-preset-pill" onclick="setPricePreset(0, 500, this)">до 500 ₴</button>
+                    <button type="button" class="price-preset-pill" onclick="setPricePreset(500, 1500, this)">500–1500 ₴</button>
+                    <button type="button" class="price-preset-pill" onclick="setPricePreset(1500, 5000, this)">1.5k–5k ₴</button>
+                    <button type="button" class="price-preset-pill" onclick="setPricePreset(5000, null, this)">від 5k ₴</button>
+                </div>
             </div>
 
-            <!-- Блок фильтра состояния -->
+            <!-- Блок стану товару (з SVG іконками: будь-який, нове, вживане) -->
             <div class="filter-section">
-                <h3>Стан товару</h3>
-                <select id="conditionFilter" class="search-input">
-                    <option value="">Будь-який стан</option>
-                    <option value="Нове">Нове</option>
-                    <option value="Вживане">Вживане</option>
-                </select>
+                <div class="filter-section-title">
+                    <span>Стан товару</span>
+                </div>
+                <div class="condition-pills-grid" id="conditionPillsGroup">
+                    <button type="button" class="cond-pill active" data-condition="" onclick="setConditionFilter('', this)" title="Будь-який стан товару">
+                        <svg class="cond-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/>
+                        </svg>
+                        <span>Будь-який</span>
+                    </button>
+                    <button type="button" class="cond-pill" data-condition="Нове" onclick="setConditionFilter('Нове', this)" title="Тільки новий товар">
+                        <svg class="cond-icon cond-icon-new" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/>
+                            <polyline points="3.27 6.96 12 12.01 20.73 6.96"/>
+                            <line x1="12" y1="22.08" x2="12" y2="12"/>
+                        </svg>
+                        <span>Нове</span>
+                    </button>
+                    <button type="button" class="cond-pill" data-condition="Вживане" onclick="setConditionFilter('Вживане', this)" title="Вживаний товар (б/в)">
+                        <svg class="cond-icon cond-icon-used" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+                            <path d="M3 3v5h5"/>
+                            <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/>
+                            <path d="M16 16h5v5"/>
+                        </svg>
+                        <span>Вживане</span>
+                    </button>
+                </div>
+                <input type="hidden" id="conditionFilter" value="">
             </div>
 
-            <!-- Блок категорий -->
+            <!-- Блок міста та локації (введення міста вручну з підказками) -->
             <div class="filter-section">
-                <h3>Категорії</h3>
+                <div class="filter-section-title">
+                    <span>Місто або локація</span>
+                </div>
+                <div class="city-filter-wrap">
+                    <div class="city-input-wrap">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--text-muted); pointer-events: none;"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+                        <input type="text" id="cityFilter" class="search-input" style="padding-left: 36px; padding-right: 32px;" placeholder="Введіть ваше місто..." list="citySuggestionsList" autocomplete="off" oninput="handleCityInput(this.value)">
+                        <button type="button" id="cityFilterClear" class="city-clear-btn" style="display: none; position: absolute; right: 8px; top: 50%; transform: translateY(-50%);" onclick="clearCityFilter()" title="Очистити місто">
+                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Блок категорій -->
+            <div class="filter-section">
+                <div class="filter-section-title">
+                    <span>Категорії</span>
+                </div>
                 <ul class="category-list" id="categoryList">
                     <li class="category-item active" data-category="" onclick="filterByCategory(null, this)">Всі оголошення</li>
                 </ul>
@@ -3371,9 +3570,30 @@
             <div class="sheet-group">
                 <div class="sheet-group-title">Стан товару</div>
                 <div class="sheet-pills-row" id="mConditionPills">
-                    <button type="button" class="sheet-cond-pill active" data-condition="" onclick="selectSheetCondition('', this)">Будь-який</button>
-                    <button type="button" class="sheet-cond-pill" data-condition="Нове" onclick="selectSheetCondition('Нове', this)">Нове</button>
-                    <button type="button" class="sheet-cond-pill" data-condition="Вживане" onclick="selectSheetCondition('Вживане', this)">Вживане</button>
+                    <button type="button" class="sheet-cond-pill active" data-condition="" onclick="selectSheetCondition('', this)">
+                        <svg class="cond-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:4px;"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/></svg>
+                        Будь-який
+                    </button>
+                    <button type="button" class="sheet-cond-pill" data-condition="Нове" onclick="selectSheetCondition('Нове', this)">
+                        <svg class="cond-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:4px;"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+                        Нове
+                    </button>
+                    <button type="button" class="sheet-cond-pill" data-condition="Вживане" onclick="selectSheetCondition('Вживане', this)">
+                        <svg class="cond-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#3b82f6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:4px;"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+                        Вживане
+                    </button>
+                </div>
+            </div>
+
+            <!-- Місто або локація (введення міста вручну) -->
+            <div class="sheet-group">
+                <div class="sheet-group-title">Місто або локація</div>
+                <div class="city-input-wrap">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--text-muted); pointer-events: none;"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+                    <input type="text" id="mCityFilter" class="sheet-input" style="padding-left: 36px; padding-right: 32px;" placeholder="Введіть ваше місто..." list="citySuggestionsList" autocomplete="off" oninput="handleMobileCityInput(this.value)">
+                    <button type="button" id="mCityFilterClear" class="city-clear-btn" style="display: none; position: absolute; right: 8px; top: 50%; transform: translateY(-50%);" onclick="clearMobileCityFilter()" title="Очистити місто">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+                    </button>
                 </div>
             </div>
 
@@ -3401,6 +3621,40 @@
             <button type="button" class="sheet-btn-apply" onclick="applyMobileFiltersAndClose()">Застосувати фільтри</button>
         </div>
     </div>
+
+    <!-- ДАТАЛІСТ МІСТ ДЛЯ ШВИДКОГО ВВЕДЕННЯ ТА ПІДКАЗОК -->
+    <datalist id="citySuggestionsList">
+        <option value="Київ"></option>
+        <option value="Кременчук"></option>
+        <option value="Харків"></option>
+        <option value="Львів"></option>
+        <option value="Дніпро"></option>
+        <option value="Одеса"></option>
+        <option value="Запоріжжя"></option>
+        <option value="Полтава"></option>
+        <option value="Вінниця"></option>
+        <option value="Черкаси"></option>
+        <option value="Івано-Франківськ"></option>
+        <option value="Тернопіль"></option>
+        <option value="Чернігів"></option>
+        <option value="Суми"></option>
+        <option value="Житомир"></option>
+        <option value="Хмельницький"></option>
+        <option value="Рівне"></option>
+        <option value="Чернівці"></option>
+        <option value="Кропивницький"></option>
+        <option value="Ужгород"></option>
+        <option value="Луцьк"></option>
+        <option value="Миколаїв"></option>
+        <option value="Горішні Плавні"></option>
+        <option value="Світловодськ"></option>
+        <option value="Бровари"></option>
+        <option value="Ірпінь"></option>
+        <option value="Буча"></option>
+        <option value="Біла Церква"></option>
+        <option value="Кам'янське"></option>
+        <option value="Кривий Ріг"></option>
+    </datalist>
 
     <footer>
         <div class="footer-content" style="max-width: 1400px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 30px;">
@@ -3966,14 +4220,14 @@
             const isNew = item.condition === 'Нове';
 
             let priceDisplay = formatPrice(item.price);
-            let actionBtnText = 'Купити / Деталі →';
+            let actionBtnText = 'Деталі →';
             let actionBtnStyle = 'font-weight: 700; color: var(--primary-light);';
             let categoryDisplay = item.categoryName || 'Товар';
             let serviceTag = '';
 
             if (isService) {
                 categoryDisplay = '<svg class="loop-svg-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="margin-right:4px;"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>Послуга від майстра';
-                actionBtnText = 'Замовити послугу →';
+                actionBtnText = 'Замовити →';
                 actionBtnStyle = 'font-weight: 800; color: #2563eb;';
 
                 if (item.condition && item.condition.includes('Фіксован')) {
@@ -4018,6 +4272,7 @@
                 const response = await fetch('/api/listings');
                 const data = await response.json();
                 allListings = data.listings || [];
+                updateCityDatalist(allListings);
 
                 applyFilters();
 
@@ -4179,12 +4434,122 @@
             applyFilters();
         };
 
+        // Обробка введення міста вручну (десктоп)
+        let cityDebounceTimer = null;
+        window.handleCityInput = function(val) {
+            const clearBtn = document.getElementById('cityFilterClear');
+            if (clearBtn) clearBtn.style.display = val && val.trim().length > 0 ? 'inline-flex' : 'none';
+            const mCity = document.getElementById('mCityFilter');
+            if (mCity && mCity.value !== val) mCity.value = val;
+
+            clearTimeout(cityDebounceTimer);
+            cityDebounceTimer = setTimeout(() => {
+                applyFilters();
+            }, 150);
+        };
+
+        window.clearCityFilter = function() {
+            const input = document.getElementById('cityFilter');
+            if (input) input.value = '';
+            const clearBtn = document.getElementById('cityFilterClear');
+            if (clearBtn) clearBtn.style.display = 'none';
+            const mCity = document.getElementById('mCityFilter');
+            if (mCity) mCity.value = '';
+            const mClearBtn = document.getElementById('mCityFilterClear');
+            if (mClearBtn) mClearBtn.style.display = 'none';
+            applyFilters();
+        };
+
+        // Обробка введення міста вручну (мобільні)
+        window.handleMobileCityInput = function(val) {
+            const clearBtn = document.getElementById('mCityFilterClear');
+            if (clearBtn) clearBtn.style.display = val && val.trim().length > 0 ? 'inline-flex' : 'none';
+            const dCity = document.getElementById('cityFilter');
+            if (dCity && dCity.value !== val) dCity.value = val;
+            const dClearBtn = document.getElementById('cityFilterClear');
+            if (dClearBtn) dClearBtn.style.display = val && val.trim().length > 0 ? 'inline-flex' : 'none';
+        };
+
+        window.clearMobileCityFilter = function() {
+            const mCity = document.getElementById('mCityFilter');
+            if (mCity) mCity.value = '';
+            const clearBtn = document.getElementById('mCityFilterClear');
+            if (clearBtn) clearBtn.style.display = 'none';
+            const dCity = document.getElementById('cityFilter');
+            if (dCity) dCity.value = '';
+            const dClearBtn = document.getElementById('cityFilterClear');
+            if (dClearBtn) dClearBtn.style.display = 'none';
+        };
+
+        // Динамічне наповнення підказок міст з усіх оголошень
+        function updateCityDatalist(listings) {
+            const datalist = document.getElementById('citySuggestionsList');
+            if (!datalist || !listings || !listings.length) return;
+            const citiesSet = new Set([
+                'Київ', 'Кременчук', 'Харків', 'Львів', 'Дніпро', 'Одеса', 'Запоріжжя', 'Полтава',
+                'Вінниця', 'Черкаси', 'Івано-Франківськ', 'Тернопіль', 'Чернігів', 'Суми', 'Житомир',
+                'Хмельницький', 'Рівне', 'Чернівці', 'Кропивницький', 'Ужгород', 'Луцьк', 'Миколаїв',
+                'Горішні Плавні', 'Світловодськ', 'Бровари', 'Ірпінь', 'Буча', 'Біла Церква', 'Кам\'янське', 'Кривий Ріг'
+            ]);
+            listings.forEach(item => {
+                if (item.location) {
+                    const cityName = item.location.split(',')[0].trim();
+                    if (cityName && cityName.length > 2) citiesSet.add(cityName);
+                }
+            });
+            datalist.innerHTML = Array.from(citiesSet).sort().map(c => `<option value="${escapeHtml(c)}"></option>`).join('');
+        }
+
+        // Функція вибору стану товару на десктопі
+        window.setConditionFilter = function(condition, btn) {
+            const val = condition || '';
+            const condInput = document.getElementById('conditionFilter');
+            if (condInput) condInput.value = val;
+
+            document.querySelectorAll('.cond-pill').forEach(b => {
+                b.classList.toggle('active', (b.getAttribute('data-condition') || '') === val);
+            });
+
+            document.querySelectorAll('#mConditionPills .sheet-cond-pill').forEach(b => {
+                b.classList.toggle('active', (b.getAttribute('data-condition') || '') === val);
+            });
+
+            applyFilters();
+        };
+
+        // Функція швидких цінових пресетів
+        window.setPricePreset = function(min, max, btn) {
+            const minInput = document.getElementById('minPrice');
+            const maxInput = document.getElementById('maxPrice');
+            const isCurrentActive = btn && btn.classList.contains('active');
+
+            document.querySelectorAll('.price-preset-pill').forEach(b => b.classList.remove('active'));
+
+            if (isCurrentActive) {
+                if (minInput) minInput.value = '';
+                if (maxInput) maxInput.value = '';
+            } else {
+                if (minInput) minInput.value = (min !== null && min > 0) ? min : '';
+                if (maxInput) maxInput.value = max !== null ? max : '';
+                if (btn) btn.classList.add('active');
+            }
+            applyFilters();
+        };
+
         function applyFilters(resetPage = true) {
-            const query = document.getElementById('searchInput').value.toLowerCase().trim();
-            const minPrice = parseFloat(document.getElementById('minPrice').value) || 0;
-            const maxPrice = parseFloat(document.getElementById('maxPrice').value) || Infinity;
-            const condition = document.getElementById('conditionFilter').value;
+            const heroInput = document.getElementById('heroSearchInput');
+            const mobileInput = document.getElementById('mobileTopSearchInput');
+            const legacyInput = document.getElementById('searchInput');
+            const query = (heroInput?.value || mobileInput?.value || legacyInput?.value || '').toLowerCase().trim();
+
+            const minPrice = parseFloat(document.getElementById('minPrice')?.value) || 0;
+            const maxPrice = parseFloat(document.getElementById('maxPrice')?.value) || Infinity;
+            const condition = document.getElementById('conditionFilter')?.value || '';
             const sortBy = document.getElementById('sortFilter')?.value || 'newest';
+
+            const city = (document.getElementById('cityFilter')?.value || document.getElementById('mCityFilter')?.value || '').toLowerCase().trim();
+            const shippingOnly = Boolean(activeQuickTags.shipping);
+            const vipOnly = Boolean(activeQuickTags.vip);
 
             let filtered = allListings.filter(item => {
                 const isService = isItemService(item);
@@ -4223,11 +4588,17 @@
                 if (activeQuickTags.onlyNew && item.condition !== 'Нове') return false;
                 if (condition && item.condition !== condition) return false;
 
-                // 5. Швидкий фільтр доставки
-                if (activeQuickTags.shipping && !item.isShippingAvailable) return false;
+                // 5. Фільтр доставки (з верхніх тегів або фільтрів)
+                if (shippingOnly && !item.isShippingAvailable) return false;
 
-                // 6. Швидкий фільтр ТОП
-                if (activeQuickTags.vip && !item.isFeatured) return false;
+                // 6. Тільки ТОП / VIP
+                if (vipOnly && !item.isFeatured) return false;
+
+                // 7. Пошук міста або локації (пошук за частковим збігом введеного міста)
+                if (city) {
+                    const itemLoc = (item.location || '').toLowerCase();
+                    if (!itemLoc.includes(city)) return false;
+                }
 
                 return true;
             });
@@ -4346,6 +4717,19 @@
             const heroClear = document.getElementById('heroSearchClear');
             if (heroClear) heroClear.style.display = 'none';
 
+            // Скидаємо розширені фільтри
+            document.querySelectorAll('.price-preset-pill').forEach(b => b.classList.remove('active'));
+            setConditionFilter('');
+
+            const cityF = document.getElementById('cityFilter');
+            if (cityF) cityF.value = '';
+            const mCityF = document.getElementById('mCityFilter');
+            if (mCityF) mCityF.value = '';
+            const cClear = document.getElementById('cityFilterClear');
+            if (cClear) cClear.style.display = 'none';
+            const mcClear = document.getElementById('mCityFilterClear');
+            if (mcClear) mcClear.style.display = 'none';
+
             // Скидаємо швидкі теги
             activeQuickTags = { onlyNew: false, shipping: false, under1000: false, vip: false };
             syncQuickTagButtons();
@@ -4430,10 +4814,17 @@
         };
 
         window.selectSheetCondition = function(condition, btn) {
-            document.querySelectorAll('.sheet-cond-pill').forEach(b => b.classList.remove('active'));
-            if (btn) btn.classList.add('active');
-            const condSelect = document.getElementById('conditionFilter');
-            if (condSelect) condSelect.value = condition;
+            const val = condition || '';
+            const condInput = document.getElementById('conditionFilter');
+            if (condInput) condInput.value = val;
+
+            document.querySelectorAll('#mConditionPills .sheet-cond-pill').forEach(b => {
+                b.classList.toggle('active', (b.getAttribute('data-condition') || '') === val);
+            });
+
+            document.querySelectorAll('.cond-pill').forEach(b => {
+                b.classList.toggle('active', (b.getAttribute('data-condition') || '') === val);
+            });
         };
 
         window.updateSheetCurr = function(btn) {

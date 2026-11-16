@@ -159,6 +159,16 @@ public class ListingsController : ControllerBase
             createdAt = l.CreatedAt,
             viewsCount = l.ViewsCount,
             categoryName = l.Category != null ? l.Category.Name : null,
+            brandId = l.BrandId,
+            brand = l.Brand != null ? new
+            {
+                id = l.Brand.Id,
+                name = l.Brand.Name,
+                slug = l.Brand.Slug,
+                logoUrl = l.Brand.LogoUrl,
+                bannerUrl = l.Brand.BannerUrl,
+                isVerified = l.Brand.IsVerified
+            } : null,
             categoryId = l.CategoryId,
             sellerId = l.SellerId,
             seller = l.Seller != null ? new

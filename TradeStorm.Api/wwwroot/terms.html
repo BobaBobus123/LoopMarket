@@ -455,6 +455,35 @@
                 display: none;
             }
         }
+
+        @media (max-width: 768px) {
+            main {
+                padding: 1.2rem 10px !important;
+            }
+            .content-card {
+                padding: 20px 14px !important;
+                border-radius: 14px !important;
+            }
+            h1 {
+                font-size: 1.35rem !important;
+                line-height: 1.3 !important;
+            }
+            h2 {
+                font-size: 1.15rem !important;
+                margin-top: 22px !important;
+            }
+            header .nav-actions .nav-link,
+            header .nav-actions .btn-create-top,
+            header .nav-actions #btnLogoutHeader {
+                display: none !important;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .content-card {
+                padding: 16px 12px !important;
+            }
+        }
     
         /* UNIFIED LOOPMARKET BRAND LOGO */
         .logo {
@@ -859,5 +888,6 @@
     </script>
     <script src="/js/responsive-nav.js?v=3.7" defer></script>
     <script src="/js/loop-dialogs.js?v=1.1"></script>
+    <script src="/js/cookie-consent.js?v=1.1"></script>
 </body>
 </html>

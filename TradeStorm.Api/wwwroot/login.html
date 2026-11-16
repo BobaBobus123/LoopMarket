@@ -9,6 +9,8 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Manrope:wght@600;700;800&subset=cyrillic,cyrillic-ext&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/global.css?v=5.8">
+    <link rel="stylesheet" href="/css/loop-dialogs.css">
 
     <meta charset="UTF-8">
 
@@ -629,6 +631,41 @@
 
             .auth-card { padding: 30px 20px; }
 
+        }
+
+        @media (max-width: 480px) {
+            main {
+                padding: 16px 10px !important;
+            }
+            .auth-wrapper {
+                border-radius: 18px !important;
+                width: 100% !important;
+                max-width: 100% !important;
+            }
+            .auth-card {
+                padding: 22px 14px !important;
+            }
+            .tab {
+                font-size: 0.95rem !important;
+                padding: 10px 0 !important;
+            }
+            .form-group input {
+                padding: 12px 14px !important;
+                font-size: 16px !important; /* iOS zoom prevention */
+            }
+            .btn-submit {
+                padding: 12px !important;
+                font-size: 0.95rem !important;
+            }
+        }
+
+        @media (max-width: 360px) {
+            .auth-card {
+                padding: 18px 10px !important;
+            }
+            .tab {
+                font-size: 0.88rem !important;
+            }
         }
 
         .fp-label-row {
