@@ -3578,6 +3578,130 @@ public class UsersController : ControllerBase
 
 
 
+    /// <summary>
+    /// Самостійне видалення акаунта користувачем (Право на забуття / GDPR ст. 17 та ст. 8 ЗУ «Про захист персональних даних»)
+    /// </summary>
+    [HttpPost("delete-my-account")]
+    [Authorize]
+    [EnableRateLimiting("AuthRateLimit")]
+    public async Task<IActionResult> DeleteMyAccount([FromBody] DeleteMyAccountDto? dto)
+    {
+        var userIdString = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (!int.TryParse(userIdString, out int userId)) return Unauthorized();
+
+        var user = await _context.Users.FindAsync(userId);
+        if (user == null) return NotFound(new { error = "Користувача не знайдено" });
+
+        // Захист адміністраторів від випадкового самовидалення через інтерфейс клієнта
+        if (string.Equals(user.Email, "nikitazhidenko@gmail.com", StringComparison.OrdinalIgnoreCase) ||
+            string.Equals(user.Email, "nikitazidenko@gmail.com", StringComparison.OrdinalIgnoreCase) ||
+            user.Role == UserRoles.Admin)
+        {
+            return BadRequest(new { error = "Акаунт адміністратора не може бути видалено через загальну форму користувача. Зверніться до технічної підтримки." });
+        }
+
+        // Якщо у користувача встановлено пароль, перевіряємо його
+        if (!string.IsNullOrEmpty(user.PasswordHash))
+        {
+            if (string.IsNullOrWhiteSpace(dto?.Password))
+            {
+                return BadRequest(new { error = "Для підтвердження видалення введіть ваш поточний пароль." });
+            }
+
+            var verifyResult = _passwordHasher.VerifyHashedPassword(user, user.PasswordHash, dto.Password);
+            if (verifyResult == PasswordVerificationResult.Failed && user.PasswordHash != dto.Password)
+            {
+                return BadRequest(new { error = "Невірний пароль. Видалення акаунта відхилено." });
+            }
+        }
+
+        // Перевірка на активні угоди / замовлення
+        var hasActiveOrders = await _context.Orders.AnyAsync(o =>
+            (o.BuyerId == userId || o.SellerId == userId) &&
+            (o.Status == OrderStatus.Pending || o.Status == OrderStatus.Confirmed || o.Status == OrderStatus.Shipped));
+
+        if (hasActiveOrders)
+        {
+            return BadRequest(new { error = "Неможливо видалити профіль, поки є активні замовлення в процесі виконання або доставки. Будь ласка, завершіть або скасуйте всі угоди перед видаленням." });
+        }
+
+        using var transaction = await _context.Database.BeginTransactionAsync();
+        try
+        {
+            var userEmail = user.Email;
+
+            // 1. Отримуємо всі ID оголошень користувача
+            var listingIds = await _context.Listings
+                .Where(l => l.SellerId == userId)
+                .Select(l => l.Id)
+                .ToListAsync();
+
+            // 2. Обрані товари
+            var favs = await _context.Favorites
+                .Where(f => f.UserId == userId || (listingIds.Count > 0 && listingIds.Contains(f.ListingId)))
+                .ToListAsync();
+            if (favs.Count > 0) _context.Favorites.RemoveRange(favs);
+
+            // 3. Скарги
+            var comps = await _context.Complaints
+                .Where(c => c.ReporterId == userId || c.TargetUserId == userId || (c.ListingId.HasValue && listingIds.Contains(c.ListingId.Value)))
+                .ToListAsync();
+            if (comps.Count > 0) _context.Complaints.RemoveRange(comps);
+
+            // 4. Відгуки
+            var revs = await _context.Reviews
+                .Where(r => r.AuthorId == userId || r.TargetUserId == userId || (r.ListingId.HasValue && listingIds.Contains(r.ListingId.Value)))
+                .ToListAsync();
+            if (revs.Count > 0) _context.Reviews.RemoveRange(revs);
+
+            // 5. Повідомлення
+            var msgs = await _context.Messages
+                .Where(m => m.SenderId == userId || m.ReceiverId == userId)
+                .ToListAsync();
+            if (msgs.Count > 0) _context.Messages.RemoveRange(msgs);
+
+            // 6. Сповіщення
+            var notifs = await _context.Notifications
+                .Where(n => n.UserId == userId)
+                .ToListAsync();
+            if (notifs.Count > 0) _context.Notifications.RemoveRange(notifs);
+
+            // 7. Замовлення (завершені або скасовані)
+            var orders = await _context.Orders
+                .Where(o => o.BuyerId == userId || o.SellerId == userId || (listingIds.Count > 0 && listingIds.Contains(o.ListingId)))
+                .ToListAsync();
+            if (orders.Count > 0) _context.Orders.RemoveRange(orders);
+
+            await _context.SaveChangesAsync();
+
+            // 8. Оголошення
+            var listings = await _context.Listings
+                .Where(l => l.SellerId == userId)
+                .ToListAsync();
+            if (listings.Count > 0) _context.Listings.RemoveRange(listings);
+            await _context.SaveChangesAsync();
+
+            // 9. Видалення користувача
+            _context.Users.Remove(user);
+            await _context.SaveChangesAsync();
+
+            await transaction.CommitAsync();
+
+            ClearAuthCookies();
+
+            await LogAuditAsync("UserSelfDeletedGDPR", "User", userId, $"Користувач {userEmail} самостійно видалив акаунт згідно з правом на забуття (GDPR / ст. 8 ЗУ №2297-VI)");
+
+            return Ok(new { message = "Ваш профіль та персональні дані повністю видалені. Дякуємо, що були з нами!" });
+        }
+        catch (Exception ex)
+        {
+            await transaction.RollbackAsync();
+            var details = ex.InnerException != null ? $"{ex.Message} -> {ex.InnerException.Message}" : ex.Message;
+            return StatusCode(500, new { error = $"Помилка бази даних при видаленні акаунта: {details}" });
+        }
+    }
+
+
     private async Task LogAuditAsync(string action, string? targetType = null, int? targetId = null, string? details = null)
 
     {
@@ -3662,4 +3786,8 @@ public class ResendRegistrationCodeDto
 
     public string Ticket { get; set; } = string.Empty;
 
+}
+public class DeleteMyAccountDto
+{
+    public string? Password { get; set; }
 }

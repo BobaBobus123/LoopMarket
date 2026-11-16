@@ -54,6 +54,38 @@ public class MessagesController : ControllerBase
         if (receiver == null)
             return NotFound(new { error = "Отримувача не знайдено" });
 
+        // 🛡️ АНТИШАХРАЙСЬКИЙ ФІЛЬТР: Перевірка на фішинг, підроблені сайти оплат та скорочувачі посилань
+        if (PhishingGuard.IsPhishingOrScam(dto.Text, out var scamReason))
+        {
+            Console.WriteLine($"🚨 [Антифрод REST] Заблоковано фішингове повідомлення від ID {senderId}: '{dto.Text}' ({scamReason})");
+
+            var autoComplaint = new Complaint
+            {
+                ReporterId = dto.ReceiverId,
+                TargetUserId = senderId,
+                Reason = "Автоматичний захист: спроба фішингу або підозріле платіжне посилання",
+                Details = $"Виявлена загроза: {scamReason}\nТекст: {dto.Text.Trim()}",
+                Status = ComplaintStatus.Pending,
+                CreatedAt = DateTime.UtcNow
+            };
+            _context.Complaints.Add(autoComplaint);
+
+            var auditLog = new AdminAuditLog
+            {
+                AdminId = 1,
+                AdminEmail = "security-guard@loopmarket.ua",
+                Action = "ANTIFRAUD_PHISHING_BLOCKED",
+                TargetType = "User",
+                TargetId = senderId,
+                Details = $"Спроба надсилання фішингу користувачу {dto.ReceiverId} через REST. Причина: {scamReason}. Текст: {dto.Text.Trim()}",
+                CreatedAt = DateTime.UtcNow
+            };
+            _context.AdminAuditLogs.Add(auditLog);
+            await _context.SaveChangesAsync();
+
+            return BadRequest(new { error = $"🛡️ Повідомлення заблоковано системою безпеки Loop Захист! {scamReason}. Для вашої безпеки надсилання сторонніх платіжних та підозрілих посилань суворо заборонено." });
+        }
+
         var msg = new Message
         {
             SenderId = senderId,
