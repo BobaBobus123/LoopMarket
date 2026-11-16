@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Unbounded:wght@500;600;700;800;900&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Manrope:wght@600;700;800&subset=cyrillic,cyrillic-ext&display=swap');
 
 /**
  * LOOP MARKET - Global Enterprise Design System
@@ -22,7 +22,7 @@
     --brand-emerald-border: rgba(16, 185, 129, 0.3);
 
     /* Canvas & Surfaces (Soft Comfort Light Theme, no hospital glare) */
-    --bg-canvas: #f1f5f9;               /* Slate 100 - comfortable, familiar background */
+    --bg-canvas: #f8fafc;               /* Slate 100 - comfortable, familiar background */
     --bg-subtle: #e2e8f0;               /* Slate 200 */
     --surface-card: #ffffff;
     --surface-elevated: #ffffff;
@@ -37,7 +37,7 @@
 
     /* Borders & Distinct Edges */
     --border-subtle: #e2e8f0;
-    --border-default: #cbd5e1;          /* Slate 300 - clear, high-contrast borders */
+    --border-default: #e2e8f0;          /* Slate 300 - clear, high-contrast borders */
     --border-strong: #94a3b8;
     --border-focus: #10b981;
 
@@ -188,7 +188,7 @@ html, body {
 }
 
 body {
-    font-family: 'Manrope', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     font-size: 0.9375rem;
     line-height: 1.55;
     color: var(--text-primary);
@@ -1019,26 +1019,40 @@ header {
 .cat-pill {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
+    gap: 7px;
     padding: 8px 16px;
-    border-radius: 999px;
+    border-radius: 10px;
     background: var(--surface-card);
     border: 1px solid var(--border-default);
-    color: var(--text-primary);
+    color: var(--text-secondary);
     font-size: 0.84rem;
     font-weight: 600;
     text-decoration: none;
     white-space: nowrap;
     cursor: pointer;
-    transition: all 0.2s;
+    transition: all 0.15s ease;
     user-select: none;
 }
 
-.cat-pill:hover, .cat-pill.active {
-    background: var(--brand-emerald-soft);
-    border-color: var(--brand-emerald);
-    color: var(--brand-emerald);
-    transform: translateY(-1px);
+.cat-pill:hover {
+    background: var(--bg-subtle);
+    border-color: var(--border-strong);
+    color: var(--text-primary);
+}
+
+.cat-pill.active {
+    background: #0f172a !important;
+    border-color: #0f172a !important;
+    color: #ffffff !important;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.15);
+    font-weight: 700;
+}
+
+[data-theme="dark"] .cat-pill.active {
+    background: #10b981 !important;
+    border-color: #10b981 !important;
+    color: #0b0f19 !important;
+    box-shadow: 0 2px 8px rgba(16, 185, 129, 0.25);
 }
 
 /* Mobile Filter Bar & Trigger */
@@ -1763,23 +1777,26 @@ body.has-sticky-bar .mobile-bottom-bar {
 
 
 /* ==========================================================================
-   2.1 BRAND IDENTITY & SOUL TYPOGRAPHY SYSTEM
+   2.1 BRAND IDENTITY & HUMAN TYPOGRAPHY SYSTEM (CRAFTED MODERN SANS)
    ========================================================================== */
 h1, h2, h3, .heading-brand, .hero-title, .section-title, .modal-title {
-    font-family: 'Unbounded', system-ui, -apple-system, sans-serif !important;
+    font-family: 'Manrope', 'Inter', system-ui, -apple-system, sans-serif !important;
     letter-spacing: -0.025em;
     font-weight: 700;
 }
 
 .logo, .nav-logo {
-    font-family: 'Unbounded', system-ui, -apple-system, sans-serif !important;
+    font-family: 'Manrope', 'Inter', system-ui, -apple-system, sans-serif !important;
     font-weight: 800 !important;
-    letter-spacing: -0.035em !important;
+    letter-spacing: -0.03em !important;
 }
 
 .card-price, .listing-card-price, .price-tag, .stat-num, .order-price-num, .details-price, .price {
-    font-family: 'Unbounded', system-ui, -apple-system, sans-serif !important;
+    font-family: 'Inter', system-ui, -apple-system, sans-serif !important;
+    font-feature-settings: 'tnum' 1, 'lnum' 1;
+    font-variant-numeric: tabular-nums;
     letter-spacing: -0.02em;
+    font-weight: 800;
 }
 
 /* Tactile Human Feel for Cards */
