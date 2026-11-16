@@ -557,6 +557,192 @@
             overflow: hidden;
         }
 
+        /* SEARCH HISTORY STYLES */
+        .search-history-dropdown-panel {
+            padding: 6px 0;
+        }
+
+        .search-history-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 8px 16px 8px 14px;
+            font-size: 0.76rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .search-history-title {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn-clear-history {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            font-size: 0.74rem;
+            font-weight: 600;
+            cursor: pointer;
+            padding: 2px 6px;
+            border-radius: 6px;
+            transition: all 0.15s ease;
+        }
+
+        .btn-clear-history:hover {
+            color: #ef4444;
+            background: rgba(239, 68, 68, 0.08);
+        }
+
+        .search-history-list {
+            max-height: 280px;
+            overflow-y: auto;
+        }
+
+        .search-history-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 9px 14px;
+            cursor: pointer;
+            transition: background 0.15s ease;
+            font-size: 0.9rem;
+            color: var(--text-main);
+            border-bottom: 1px solid rgba(0, 0, 0, 0.03);
+        }
+
+        [data-theme="dark"] .search-history-item {
+            border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+        }
+
+        .search-history-item:hover {
+            background: rgba(16, 185, 129, 0.08);
+            color: var(--primary-light);
+        }
+
+        .search-history-item-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 0;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            flex: 1 1 auto;
+        }
+
+        .search-history-item-left svg {
+            color: var(--text-muted);
+            flex-shrink: 0;
+        }
+
+        .search-history-item:hover .search-history-item-left svg {
+            color: var(--primary-light);
+        }
+
+        .search-history-text {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            font-weight: 500;
+        }
+
+        .btn-remove-history-item {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            padding: 4px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            margin-left: 8px;
+            transition: all 0.15s ease;
+        }
+
+        .btn-remove-history-item:hover {
+            color: #ef4444;
+            background: rgba(239, 68, 68, 0.14);
+            transform: scale(1.1);
+        }
+
+        .search-history-empty {
+            padding: 16px 14px;
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 0.86rem;
+        }
+
+        /* MOBILE SEARCH HISTORY */
+        .mobile-history-wrap {
+            margin-bottom: 18px;
+            padding-bottom: 14px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .mobile-history-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            font-size: 0.8rem;
+            font-weight: 800;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .mobile-history-chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .history-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 12px;
+            border-radius: 999px;
+            background: var(--surface);
+            border: 1px solid var(--border-color);
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: var(--text-main);
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .history-chip:hover {
+            border-color: var(--primary-light);
+            background: var(--bg-canvas, #f1f5f9);
+        }
+
+        .history-chip-del {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            color: var(--text-muted);
+            margin-left: 2px;
+            font-size: 11px;
+            line-height: 1;
+            transition: all 0.15s ease;
+        }
+
+        .history-chip-del:hover {
+            color: #ef4444;
+            background: rgba(239, 68, 68, 0.15);
+        }
+
         .hero-chips-row {
             display: flex;
             align-items: center;
@@ -2861,6 +3047,18 @@
     <div class="mobile-search-overlay" id="mobileSearchOverlay" style="display: none;">
         <!-- Стан 1: Швидкі популярні запити та категорії -->
         <div id="mobileSearchSuggestionsDefault">
+            <!-- Блок історії пошуку на мобільних -->
+            <div id="mobileSearchHistoryWrap" class="mobile-history-wrap" style="display: none;">
+                <div class="mobile-history-header">
+                    <span style="display: inline-flex; align-items: center; gap: 6px;">
+                        <svg class="loop-svg-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                        Нещодавні пошуки
+                    </span>
+                    <button type="button" class="btn-clear-history" onclick="clearAllSearchHistory(event)">Очистити</button>
+                </div>
+                <div class="mobile-history-chips" id="mobileSearchHistoryChips"></div>
+            </div>
+
             <div style="font-size: 0.8rem; font-weight: 800; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 10px;">
                 <svg class="loop-svg-icon" width="14" height="14" viewBox="0 0 24 24" fill="#f97316" fill-opacity="0.22" stroke="#f97316" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="margin-right:4px;"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>Популярні пошуки
             </div>
@@ -4357,20 +4555,15 @@
         };
 
         window.submitMobileSearch = function() {
+            const input = document.getElementById('mobileTopSearchInput');
+            const q = input ? input.value.trim() : '';
+            if (q) addSearchHistory(q);
             exitMobileSearchMode();
             applyFilters();
-            const grid = document.getElementById('gridTitle') || document.getElementById('listingsContainer');
+            const grid = document.getElementById('gridTitle') || document.getElementById('listingsContainer') || document.querySelector('.main-layout') || document.getElementById('listingsGrid');
             if (grid) {
                 grid.scrollIntoView({ behavior: 'smooth', block: 'start' });
             }
-        };
-
-        window.applyQuickSearch = function(text) {
-            const mSearch = document.getElementById('mobileTopSearchInput');
-            const dSearch = document.getElementById('searchInput');
-            if (mSearch) mSearch.value = text;
-            if (dSearch) dSearch.value = text;
-            submitMobileSearch();
         };
 
         window.updateMobileLiveSearch = function(query) {
@@ -4574,8 +4767,157 @@
     <script src="/js/loop-dialogs.js?v=1.1"></script>
     <script>
         // ========================================================
-        // 🔍 LIVE INSTANT SEARCH & AUTOCOMPLETE
+        // 🕒 SEARCH HISTORY SYSTEM (ІСТОРІЯ ПОШУКУ) & AUTOCOMPLETE
         // ========================================================
+        const SEARCH_HISTORY_KEY = 'loopmarket_search_history';
+        const MAX_SEARCH_HISTORY = 10;
+
+        function getSearchHistory() {
+            try {
+                const raw = localStorage.getItem(SEARCH_HISTORY_KEY);
+                if (!raw) return [];
+                const parsed = JSON.parse(raw);
+                return Array.isArray(parsed) ? parsed : [];
+            } catch (e) {
+                return [];
+            }
+        }
+
+        function saveSearchHistory(history) {
+            try {
+                localStorage.setItem(SEARCH_HISTORY_KEY, JSON.stringify(history.slice(0, MAX_SEARCH_HISTORY)));
+            } catch (e) {}
+        }
+
+        window.addSearchHistory = function(query) {
+            if (!query) return;
+            const clean = String(query).trim();
+            if (clean.length < 2) return;
+
+            let history = getSearchHistory();
+            history = history.filter(item => item.trim().toLowerCase() !== clean.toLowerCase());
+            history.unshift(clean);
+            saveSearchHistory(history);
+
+            refreshSearchHistoryUI();
+        };
+
+        window.removeSearchHistoryItem = function(query, event) {
+            if (event) {
+                event.stopPropagation();
+                event.preventDefault();
+            }
+            let history = getSearchHistory();
+            history = history.filter(item => item.trim().toLowerCase() !== String(query).trim().toLowerCase());
+            saveSearchHistory(history);
+
+            refreshSearchHistoryUI();
+        };
+
+        window.clearAllSearchHistory = function(event) {
+            if (event) {
+                event.stopPropagation();
+                event.preventDefault();
+            }
+            try {
+                localStorage.removeItem(SEARCH_HISTORY_KEY);
+            } catch (e) {}
+
+            refreshSearchHistoryUI();
+        };
+
+        function renderSearchHistoryDropdown(targetEl, mode = 'hero') {
+            if (!targetEl) return;
+            const history = getSearchHistory();
+
+            if (!history.length) {
+                targetEl.innerHTML = `
+                    <div class="search-history-dropdown-panel">
+                        <div class="search-history-empty">
+                            <div style="font-size: 0.85rem; font-weight: 600; color: var(--text-muted); margin-bottom: 6px;">
+                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px; margin-right:4px;"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                                Історія пошуку порожня
+                            </div>
+                            <div style="font-size: 0.76rem; color: var(--text-muted);">
+                                Ваші нещодавні запити зберігатимуться тут для швидкого повторного пошуку
+                            </div>
+                        </div>
+                    </div>
+                `;
+                targetEl.style.display = 'block';
+                return;
+            }
+
+            const itemsHtml = history.map(item => {
+                const safeItem = escapeHtml(item);
+                const jsItem = safeItem.replace(/'/g, "\\'");
+                return `
+                    <div class="search-history-item" onclick="applyQuickSearch('${jsItem}')">
+                        <span class="search-history-item-left">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                            <span class="search-history-text">${safeItem}</span>
+                        </span>
+                        <button type="button" class="btn-remove-history-item" onclick="removeSearchHistoryItem('${jsItem}', event)" title="Видалити запит">
+                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+                        </button>
+                    </div>
+                `;
+            }).join('');
+
+            targetEl.innerHTML = `
+                <div class="search-history-dropdown-panel">
+                    <div class="search-history-header">
+                        <span class="search-history-title">
+                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                            Нещодавні пошуки
+                        </span>
+                        <button type="button" class="btn-clear-history" onclick="clearAllSearchHistory(event)">Очистити все</button>
+                    </div>
+                    <div class="search-history-list">
+                        ${itemsHtml}
+                    </div>
+                </div>
+            `;
+            targetEl.style.display = 'block';
+        }
+
+        function renderMobileSearchHistory() {
+            const wrap = document.getElementById('mobileSearchHistoryWrap');
+            const chipsContainer = document.getElementById('mobileSearchHistoryChips');
+            if (!wrap || !chipsContainer) return;
+
+            const history = getSearchHistory();
+            if (!history.length) {
+                wrap.style.display = 'none';
+                chipsContainer.innerHTML = '';
+                return;
+            }
+
+            chipsContainer.innerHTML = history.map(item => {
+                const safeItem = escapeHtml(item);
+                const jsItem = safeItem.replace(/'/g, "\\'");
+                return `
+                    <div class="history-chip" onclick="applyQuickSearch('${jsItem}')">
+                        <svg class="loop-svg-icon" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                        <span>${safeItem}</span>
+                        <span class="history-chip-del" onclick="removeSearchHistoryItem('${jsItem}', event)" title="Видалити">✕</span>
+                    </div>
+                `;
+            }).join('');
+
+            wrap.style.display = 'block';
+        }
+
+        function refreshSearchHistoryUI() {
+            if (heroSuggestDropdownEl && heroSearchInputEl && (document.activeElement === heroSearchInputEl || heroSuggestDropdownEl.style.display === 'block') && heroSearchInputEl.value.trim().length < 2) {
+                renderSearchHistoryDropdown(heroSuggestDropdownEl, 'hero');
+            }
+            if (suggestDropdownEl && searchInputEl && (document.activeElement === searchInputEl || suggestDropdownEl.style.display === 'block') && searchInputEl.value.trim().length < 2) {
+                renderSearchHistoryDropdown(suggestDropdownEl, 'sidebar');
+            }
+            renderMobileSearchHistory();
+        }
+
         let searchDebounceTimer = null;
         let selectedSuggestIndex = -1;
         let currentSuggestions = [];
@@ -4598,6 +4940,7 @@
         window.submitHeroSearch = function() {
             const heroInput = document.getElementById('heroSearchInput');
             const q = heroInput ? heroInput.value.trim() : '';
+            if (q) addSearchHistory(q);
             const sInput = document.getElementById('searchInput');
             if (sInput) sInput.value = q;
             hideHeroSuggestions();
@@ -4621,20 +4964,25 @@
         };
 
         window.applyQuickSearch = function(text) {
+            if (!text) return;
+            const cleanText = text.trim();
+            addSearchHistory(cleanText);
+
             const heroInput = document.getElementById('heroSearchInput');
             const heroClear = document.getElementById('heroSearchClear');
             const sInput = document.getElementById('searchInput');
             const mInput = document.getElementById('mobileTopSearchInput');
 
             if (heroInput) {
-                heroInput.value = text;
+                heroInput.value = cleanText;
                 if (heroClear) heroClear.style.display = 'inline-flex';
             }
-            if (sInput) sInput.value = text;
-            if (mInput) mInput.value = text;
+            if (sInput) sInput.value = cleanText;
+            if (mInput) mInput.value = cleanText;
 
             hideHeroSuggestions();
             hideSuggestions();
+            if (window.exitMobileSearchMode) exitMobileSearchMode();
             applyFilters(true);
 
             const targetEl = document.querySelector('.main-layout') || document.querySelector('.catalog-header') || document.getElementById('listingsGrid');
@@ -4644,6 +4992,18 @@
         };
 
         if (heroSearchInputEl) {
+            heroSearchInputEl.addEventListener('focus', function() {
+                if (this.value.trim().length < 2) {
+                    renderSearchHistoryDropdown(heroSuggestDropdownEl, 'hero');
+                }
+            });
+
+            heroSearchInputEl.addEventListener('click', function() {
+                if (this.value.trim().length < 2) {
+                    renderSearchHistoryDropdown(heroSuggestDropdownEl, 'hero');
+                }
+            });
+
             heroSearchInputEl.addEventListener('input', function() {
                 const query = this.value.trim();
                 const sideInput = document.getElementById('searchInput');
@@ -4654,7 +5014,7 @@
 
                 clearTimeout(searchDebounceTimer);
                 if (query.length < 2) {
-                    hideHeroSuggestions();
+                    renderSearchHistoryDropdown(heroSuggestDropdownEl, 'hero');
                     return;
                 }
 
@@ -4688,8 +5048,10 @@
                             return;
                         } else if (e.key === 'Enter') {
                             if (selectedSuggestIndex >= 0 && selectedSuggestIndex < currentSuggestions.length) {
+                                const selectedItem = currentSuggestions[selectedSuggestIndex];
+                                addSearchHistory(selectedItem.title);
                                 e.preventDefault();
-                                window.location.href = `/details.html?id=${currentSuggestions[selectedSuggestIndex].id}`;
+                                window.location.href = `/details.html?id=${selectedItem.id}`;
                                 return;
                             }
                         }
@@ -4719,6 +5081,18 @@
                     if (heroSearchClearEl) heroSearchClearEl.style.display = this.value ? 'inline-flex' : 'none';
                 }
             });
+
+            searchInputEl.addEventListener('focus', function() {
+                if (this.value.trim().length < 2 && suggestDropdownEl) {
+                    renderSearchHistoryDropdown(suggestDropdownEl, 'sidebar');
+                }
+            });
+
+            searchInputEl.addEventListener('click', function() {
+                if (this.value.trim().length < 2 && suggestDropdownEl) {
+                    renderSearchHistoryDropdown(suggestDropdownEl, 'sidebar');
+                }
+            });
         }
 
         if (searchInputEl && suggestDropdownEl) {
@@ -4727,7 +5101,7 @@
                 clearTimeout(searchDebounceTimer);
 
                 if (query.length < 2) {
-                    hideSuggestions();
+                    renderSearchHistoryDropdown(suggestDropdownEl, 'sidebar');
                     return;
                 }
 
@@ -4761,10 +5135,15 @@
                     updateSuggestHighlight(items);
                 } else if (e.key === 'Enter') {
                     if (selectedSuggestIndex >= 0 && selectedSuggestIndex < currentSuggestions.length) {
+                        const selectedItem = currentSuggestions[selectedSuggestIndex];
+                        addSearchHistory(selectedItem.title);
                         e.preventDefault();
-                        window.location.href = `/details.html?id=${currentSuggestions[selectedSuggestIndex].id}`;
+                        window.location.href = `/details.html?id=${selectedItem.id}`;
                     } else {
+                        const q = searchInputEl.value.trim();
+                        if (q) addSearchHistory(q);
                         hideSuggestions();
+                        applyFilters(true);
                     }
                 } else if (e.key === 'Escape') {
                     hideSuggestions();
@@ -4777,6 +5156,20 @@
                 }
             });
         }
+
+        // Mobile search input enter handler
+        const mobileTopSearchInputEl = document.getElementById('mobileTopSearchInput');
+        if (mobileTopSearchInputEl) {
+            mobileTopSearchInputEl.addEventListener('keydown', function(e) {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    submitMobileSearch();
+                }
+            });
+        }
+
+        // Ініціалізація історії пошуку на мобільних
+        renderMobileSearchHistory();
 
         function updateSuggestHighlight(items) {
             items.forEach((item, idx) => {
@@ -4817,7 +5210,7 @@
                 const priceFormatted = item.price > 0 ? `${item.price.toLocaleString('uk-UA')} ₴` : 'Договірна';
 
                 return `
-                    <div class="suggest-item" onclick="saveListingScrollPosition(); window.location.href='/details.html?id=${item.code || item.id}'" style="display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 14px; cursor: pointer; border-bottom: 1px solid var(--border-color); transition: background 0.15s;">
+                    <div class="suggest-item" onclick="addSearchHistory('${item.title.replace(/'/g, "\\\'")}'); saveListingScrollPosition(); window.location.href='/details.html?id=${item.code || item.id}'" style="display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 14px; cursor: pointer; border-bottom: 1px solid var(--border-color); transition: background 0.15s;">
                         <div style="display: flex; align-items: center; gap: 10px; min-width: 0;">
                             <img src="${img}" style="width: 38px; height: 38px; border-radius: 8px; object-fit: cover; border: 1px solid var(--border-color); flex-shrink: 0;" onerror="this.onerror=null; this.src='/images/placeholder.svg';">
                             <div style="min-width: 0;">
@@ -4833,7 +5226,7 @@
             }).join('');
 
             const footerHtml = `
-                <div onclick="hideSuggestions(); hideHeroSuggestions(); applyFilters();" style="padding: 10px 14px; background: var(--bg-color); font-size: 0.8rem; font-weight: 700; color: var(--primary-light); cursor: pointer; display: flex; align-items: center; justify-content: space-between; border-top: 1px solid var(--border-color);">
+                <div onclick="addSearchHistory('${query.replace(/'/g, "\\\'")}'); hideSuggestions(); hideHeroSuggestions(); applyFilters();" style="padding: 10px 14px; background: var(--bg-color); font-size: 0.8rem; font-weight: 700; color: var(--primary-light); cursor: pointer; display: flex; align-items: center; justify-content: space-between; border-top: 1px solid var(--border-color);">
                     <span>Показати всі результати за запитом</span>
                     <span>↵</span>
                 </div>
