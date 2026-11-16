@@ -295,6 +295,9 @@ public class ListingsController : ControllerBase
             return StatusCode(403, new { error });
         }
 
+        if (listing == null)
+            return StatusCode(500, new { error = "Не вдалося оновити оголошення" });
+
         return Ok(new
         {
             id = listing.Id,
