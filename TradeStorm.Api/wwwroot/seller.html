@@ -704,6 +704,72 @@
                 position: static;
             }
         }
+
+        @media (max-width: 768px) {
+            body {
+                padding-bottom: 80px !important;
+            }
+            header {
+                padding: 0 14px !important;
+                height: 60px !important;
+            }
+            .nav-actions .nav-link,
+            .nav-actions .btn-create-top,
+            .nav-actions #btnLogoutHeader {
+                display: none !important;
+            }
+            main {
+                grid-template-columns: 1fr !important;
+                padding: 12px 10px 40px !important;
+                gap: 16px !important;
+                width: 100% !important;
+            }
+            .profile-sidebar {
+                position: static !important;
+                padding: 18px 14px !important;
+                border-radius: 16px !important;
+            }
+            .listings-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+                gap: 10px !important;
+            }
+            .card {
+                border-radius: 12px !important;
+            }
+            .card-img-wrapper {
+                height: 130px !important;
+            }
+            .card-content {
+                padding: 8px 8px 10px !important;
+            }
+            .card-title {
+                font-size: 0.85rem !important;
+                height: 2.7em !important;
+                line-height: 1.35 !important;
+                margin-bottom: 4px !important;
+            }
+            .card-price {
+                font-size: 1rem !important;
+                margin-bottom: 6px !important;
+            }
+            .card-footer {
+                font-size: 0.7rem !important;
+                padding-top: 6px !important;
+            }
+            .btn-view {
+                padding: 4px 8px !important;
+                font-size: 0.72rem !important;
+            }
+        }
+
+        @media (max-width: 360px) {
+            .listings-grid {
+                grid-template-columns: 1fr !important;
+            }
+            .card-img-wrapper {
+                height: 170px !important;
+            }
+        }
     </style>
     <link rel="stylesheet" href="/css/global.css?v=5.8">
     <link rel="stylesheet" href="/css/loop-dialogs.css">
@@ -1491,5 +1557,6 @@
     <script src="/js/push-notifications.js?v=1.2"></script>
     <script src="/js/responsive-nav.js?v=3.7" defer></script>
     <script src="/js/loop-dialogs.js?v=1.1"></script>
+    <script src="/js/cookie-consent.js?v=1.1"></script>
 </body>
 </html>

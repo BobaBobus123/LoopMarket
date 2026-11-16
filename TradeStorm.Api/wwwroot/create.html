@@ -1070,6 +1070,31 @@
             .page-title {
                 font-size: 1.4rem;
             }
+            header .nav-actions .nav-link,
+            header .nav-actions .btn-create-top,
+            header .nav-actions #btnLogoutHeader {
+                display: none !important;
+            }
+        }
+
+        @media (max-width: 480px) {
+            main {
+                padding: 14px 8px 80px !important;
+            }
+            .form-section-card, .page-header-box, .publish-card {
+                padding: 16px 12px !important;
+                border-radius: 14px !important;
+            }
+            .page-title {
+                font-size: 1.22rem !important;
+            }
+            .type-option-card {
+                padding: 12px !important;
+            }
+            .type-icon-circle {
+                width: 40px !important;
+                height: 40px !important;
+            }
         }
     </style>
     <link rel="stylesheet" href="/css/global.css?v=5.8">
@@ -3072,3 +3097,6 @@
             </div>
         </div>
     </div>
+    <script src="/js/cookie-consent.js?v=1.1"></script>
+</body>
+</html>

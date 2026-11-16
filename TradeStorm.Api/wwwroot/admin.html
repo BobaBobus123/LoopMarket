@@ -611,6 +611,15 @@
             .stats-grid { grid-template-columns: 1fr 1fr; }
             .complaints-grid { grid-template-columns: 1fr; }
         }
+
+        @media (max-width: 480px) {
+            .stats-grid { grid-template-columns: 1fr !important; }
+            .admin-header { flex-direction: column !important; align-items: flex-start !important; gap: 10px !important; }
+            .panel-toolbar { flex-direction: column !important; align-items: stretch !important; gap: 8px !important; }
+            .panel-toolbar .search-input-wrap,
+            .panel-toolbar select,
+            .panel-toolbar button { width: 100% !important; min-width: 0 !important; }
+        }
     </style>
     <script src="/js/loop-icons.js?v=1.0"></script>
 </head>
@@ -4525,5 +4534,6 @@ async function loadAnnouncementsList() {
     </div>
 
     <script src="/js/responsive-nav.js?v=3.7" defer></script>
+    <script src="/js/cookie-consent.js?v=1.1"></script>
 </body>
 </html>

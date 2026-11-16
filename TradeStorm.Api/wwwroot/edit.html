@@ -533,12 +533,35 @@
         }
 
         @media (max-width: 768px) {
-            .two-columns {
-                grid-template-columns: 1fr;
+            main {
+                padding: 1.2rem 10px 40px !important;
             }
+            .creation-card {
+                padding: 20px 14px !important;
+                border-radius: 14px !important;
+                width: 100% !important;
+                max-width: 100% !important;
+            }
+            .two-columns {
+                grid-template-columns: 1fr !important;
+            }
+            .header-center,
+            header .nav-actions .nav-link,
+            header .nav-actions .btn-create-top,
+            header .nav-actions #btnLogoutHeader {
+                display: none !important;
+            }
+            input, select, textarea {
+                font-size: 16px !important; /* iOS zoom prevention */
+            }
+        }
 
-            .header-center {
-                display: none;
+        @media (max-width: 480px) {
+            .creation-card {
+                padding: 16px 12px !important;
+            }
+            h1#pageHeading {
+                font-size: 1.3rem !important;
             }
         }
     
@@ -2305,3 +2328,6 @@
             </div>
         </div>
     </div>
+    <script src="/js/cookie-consent.js?v=1.1"></script>
+</body>
+</html>
