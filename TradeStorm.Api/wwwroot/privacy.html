@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>Політика конфіденційності та Умови використання | Loop Market</title>
+    <title>Політика конфіденційності та захисту персональних даних | Loop Market</title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -46,7 +46,7 @@
         body {
             background-color: var(--bg-color);
             color: var(--text-main);
-            line-height: 1.6;
+            line-height: 1.65;
             padding: 24px 16px;
         }
 
@@ -55,23 +55,17 @@
                 padding: 28px 164px;
             }
             .container {
-                max-width: 1548px !important;
+                max-width: 1100px !important;
                 width: 100%;
             }
         }
 
-        @media (min-width: 1400px) {
-            body {
-                padding: 28px 186px;
-            }
-        }
-
         .container {
-            max-width: 860px;
+            max-width: 960px;
             margin: 0 auto;
             background: var(--surface);
-            padding: 36px 32px;
-            border-radius: 16px;
+            padding: 38px 34px;
+            border-radius: 20px;
             border: 1px solid var(--border-color);
             box-shadow: var(--card-shadow);
         }
@@ -80,19 +74,36 @@
             display: flex;
             align-items: center;
             justify-content: space-between;
-            padding-bottom: 24px;
+            padding-bottom: 22px;
             border-bottom: 1px solid var(--border-color);
-            margin-bottom: 28px;
+            margin-bottom: 26px;
+            flex-wrap: wrap;
+            gap: 12px;
         }
 
         .logo {
-            font-size: 1.5rem;
+            font-size: 1.45rem;
             font-weight: 800;
-            color: var(--primary-light);
+            color: var(--text-main);
             text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .logo-circle {
+            width: 38px;
+            height: 38px;
+            background: linear-gradient(135deg, #10b981 0%, #2563eb 100%);
+            border-radius: 11px;
             display: flex;
             align-items: center;
-            gap: 8px;
+            justify-content: center;
+            color: white;
+            font-weight: 900;
+            font-size: 1.25rem;
+            box-shadow: 0 4px 14px rgba(16, 185, 129, 0.35);
+            flex-shrink: 0;
         }
 
         .btn-back {
@@ -105,6 +116,9 @@
             font-size: 0.9rem;
             border: 1px solid var(--border-color);
             transition: 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
         }
 
         .btn-back:hover {
@@ -113,10 +127,11 @@
         }
 
         h1 {
-            font-size: 1.8rem;
+            font-size: 1.85rem;
             font-weight: 800;
-            margin-bottom: 12px;
+            margin-bottom: 10px;
             color: var(--text-main);
+            line-height: 1.3;
         }
 
         .updated-date {
@@ -128,7 +143,7 @@
         h2 {
             font-size: 1.25rem;
             font-weight: 700;
-            margin: 28px 0 12px;
+            margin: 30px 0 12px;
             color: var(--text-main);
             border-left: 4px solid var(--primary-light);
             padding-left: 12px;
@@ -154,11 +169,26 @@
             gap: 6px;
             background: rgba(16, 185, 129, 0.12);
             color: var(--primary-light);
-            padding: 6px 12px;
+            padding: 6px 14px;
             border-radius: 20px;
-            font-size: 0.8rem;
+            font-size: 0.82rem;
             font-weight: 700;
             margin-bottom: 20px;
+            border: 1px solid rgba(16, 185, 129, 0.28);
+        }
+
+        .info-callout {
+            background: var(--bg-color);
+            border: 1px solid var(--border-color);
+            border-left: 4px solid #2563eb;
+            border-radius: 12px;
+            padding: 16px 20px;
+            margin: 20px 0;
+            font-size: 0.92rem;
+        }
+
+        .info-callout b {
+            color: var(--text-main);
         }
     </style>
 </head>
@@ -166,61 +196,109 @@
     <div class="container">
         <div class="header">
             <a href="/index.html" class="logo">
-                <span><svg class="loop-svg-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="margin-right:6px;"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg>Loop Market</span>
+                <div class="logo-circle">L</div>
+                <span>Loop<span style="color: #10b981;">Market</span></span>
             </a>
-            <a href="/index.html" class="btn-back">← На головну</a>
+            <div style="display: flex; gap: 10px; align-items: center;">
+                <a href="/terms.html" class="btn-back">Умови використання</a>
+                <a href="/index.html" class="btn-back">← На головну</a>
+            </div>
         </div>
 
         <div class="badge-secure">
-            <svg class="loop-svg-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="margin-right:6px;"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" fill="#10b981" fill-opacity="0.18"/><path d="m9 12 2 2 4-4"/></svg>Захист персональних даних відповідно до GDPR та Закону України «Про захист персональних даних»
+            <svg class="loop-svg-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" fill="#10b981" fill-opacity="0.18"/><path d="m9 12 2 2 4-4"/></svg>
+            Захист персональних даних згідно із Законом України № 2297-VI та міжнародними стандартами GDPR
         </div>
 
         <h1>Політика конфіденційності та обробки персональних даних</h1>
-        <div class="updated-date">Останнє оновлення: Листопад 2026 р.</div>
+        <div class="updated-date">Останнє оновлення: Листопад 2026 року • Статус платформи: Відкрите некомерційне бета-тестування</div>
 
         <p>
-            Ласкаво просимо до <strong>Loop Market</strong>. Ми з повагою ставимося до вашої приватності та гарантуємо найвищий рівень захисту ваших персональних даних. Ця політика пояснює, які дані ми збираємо, з якою метою, як їх обробляємо та які права ви маєте відповідно до законодавства України та загального регламенту захисту даних (GDPR).
+            Ласкаво просимо до <strong>Loop Market</strong>. Ми з максимальною повагою ставимося до приватності кожного користувача та гарантуємо суворе дотримання законодавства України у сфері захисту персональних даних. Цей документ детально роз'яснює, яку інформацію ми збираємо, з якою метою, як гарантуємо її цілісність і безпеку, а також які невід'ємні права має кожен суб'єкт даних.
         </p>
 
-        <h2>1. Які дані ми збираємо</h2>
-        <p>Для забезпечення безпечної та надійної роботи маркетплейсу ми обробляємо такі категорії даних:</p>
-        <ul>
-            <li><strong>Облікові дані:</strong> ім'я, прізвище, адреса електронної пошти, криптографічно хешований пароль (BCrypt/PBKDF2).</li>
-            <li><strong>Дані автентифікації та захисту:</strong> номер мобільного телефону та ідентифікатор Telegram для захисту акаунта від зламу та шахрайства.</li>
-            <li><strong>Дані оголошень та замовлень:</strong> назви, опис товарів, вартість, фотографії, реквізити доставки Нової Пошти (номер ТТН, місто, відділення).</li>
-            <li><strong>Технічні дані:</strong> IP-адреса, файли cookies, User-Agent для захисту системи від DDoS-атак, брутфорсу та спаму (Rate Limiting).</li>
-        </ul>
+        <div class="info-callout">
+            <b>Головний принцип захисту:</b> LoopMarket діє за принципом мінімізації даних. Ми не продаємо, не передаємо в оренду та не поширюємо персональні дані користувачів рекламним брокерам, спам-агентствам чи стороннім організаціям.
+        </div>
 
-        <h2>2. Безпека зберігання даних (IDOR, Encryption, Cookies)</h2>
-        <p>Платформа Loop Market реалізує сучасні багаторівневі заходи кібербезпеки:</p>
-        <ul>
-            <li><strong>HttpOnly & Secure Cookies:</strong> Токени сесії (JWT) захищені прапорцями HttpOnly, Secure та SameSite=Lax, що унеможливлює викрадення сесій через XSS-атаки.</li>
-            <li><strong>Захист від IDOR:</strong> Кожна дія з редагування або видалення оголошень чи замовлень проходить сувору серверну перевірку прав власності.</li>
-            <li><strong>Захист від SQL Injection:</strong> Усі звернення до бази даних виконуються виключно через параметризовані запити Entity Framework Core (LINQ).</li>
-            <li><strong>Rate Limiting:</strong> Вбудований контроль частоти запитів запобігає перебору паролів та автоматизованому парсингу.</li>
-        </ul>
-
-        <h2>3. Використання файлів Cookies</h2>
+        <h2>1. Правові підстави та володілець даних</h2>
         <p>
-            Ми використовуємо лише необхідні технічні та сесійні cookies для підтримки авторизованої сесії користувача та збереження вибраної теми інтерфейсу (світла/темна). Ми не передаємо ваші дані стороннім рекламним трекерам.
+            Обробка персональних даних на платформі LoopMarket здійснюється у повній відповідності до:
+        </p>
+        <ul>
+            <li>Закону України «Про захист персональних даних» № 2297-VI;</li>
+            <li>Закону України «Про електронну комерцію» № 675-VIII;</li>
+            <li>Закону України «Про інформацію» № 2657-XII;</li>
+            <li>Конвенції Ради Європи про захист осіб у зв'язку з автоматизованою обробкою персональних даних (ETS № 108);</li>
+            <li>Загального регламенту захисту даних ЄС (General Data Protection Regulation, GDPR) у частині передових практик кібербезпеки.</li>
+        </ul>
+        <p>
+            <b>Володільцем та розпорядником персональних даних</b> є Адміністрація вебплатформи LoopMarket. Зв'язок із відповідальною особою з питань захисту даних: <a href="mailto:loopmarketua@gmail.com" style="color: #10b981; font-weight: 700;">loopmarketua@gmail.com</a>.
         </p>
 
-        <h2>4. Ваші права</h2>
-        <p>Ви маєте повне право:</p>
+        <h2>2. Які категорії даних збираються та з якою метою</h2>
+        <p>Для коректного функціонування сервісу дошки оголошень збираються лише необхідні дані:</p>
         <ul>
-            <li>Отримати інформацію про збережені персональні дані.</li>
-            <li>Вимагати виправлення неточних даних у своєму профілі.</li>
-            <li>Вимагати видалення свого акаунта та пов'язаних даних (право на забуття).</li>
-            <li>Відкликати згоду на обробку даних у будь-який час.</li>
+            <li><strong>Облікові дані:</strong> ім'я, прізвище, адреса електронної пошти, криптографічно захищений пароль (зберігається виключно у вигляді незворотного хешу PBKDF2/BCrypt; оригінальний пароль не відомий навіть адміністрації).</li>
+            <li><strong>Дані автентифікації та захисту від шахраїв:</strong> номер мобільного телефону, прив'язаний унікальний Telegram Chat ID для двофакторного підтвердження (2FA) підозрілих операцій, відновлення доступу та сповіщень про безпеку.</li>
+            <li><strong>Дані оголошень та взаємодії:</strong> назви, описи, фотографії та відеозаписи товарів/послуг, контактне місто, внутрішні повідомлення між користувачами через месенджер платформи, реквізити для доставки через службу «Нова Пошта» (місто, номер відділення, ТТН).</li>
+            <li><strong>Технічні параметри кібербезпеки:</strong> IP-адреса запиту, тип браузера (User-Agent), технічні сесійні cookies для захисту від DDoS-атак, брутфорсу та спаму (BotShield Rate Limiting).</li>
         </ul>
 
-        <h2>5. Контакти служби підтримки безпеки</h2>
-        <p>
-            Якщо у вас виникли запитання щодо приватності або безпеки, ви можете звернутися до нашої служби підтримки через Telegram-бота <strong>@LoopMarket_Verify_bot</strong> або через розділ «Підтримка» в особистому кабінеті.
-        </p>
+        <h2>3. Технічні заходи кібербезпеки (Cybersecurity Standards)</h2>
+        <p>LoopMarket використовує сучасний комплекс інженерних рішень для унеможливлення витоку, підміни чи несанкціонованого доступу:</p>
+        <ul>
+            <li><strong>HTTPS & TLS Encryption:</strong> Весь трафік між браузером користувача та серверами зашифровано сучасними алгоритмами TLS 1.3 із використанням HSTS.</li>
+            <li><strong>HttpOnly, Secure & SameSite Cookies:</strong> Авторизаційні JWT-токени зберігаються в захищених cookie-файлах, недоступних для шкідливих JavaScript-скриптів (повний захист від XSS-атак).</li>
+            <li><strong>Захист від зламу облікових записів (Anti-Bruteforce & 2FA):</strong> Багаторівневий захист відновлення пароля із підтвердженням через офіційний Telegram-бот <b>@LoopMarket_Verify_bot</b> та обмеженням спроб введення кодів.</li>
+            <li><strong>Захист від IDOR та ін'єкцій:</strong> Кожна дія з редагування або видалення перевіряється на рівні бази даних на відповідність власнику. Звернення до бази даних відбуваються виключно через параметризовані ORM-запити (Entity Framework Core).</li>
+        </ul>
 
-        <div style="margin-top: 36px; padding-top: 20px; border-top: 1px solid var(--border-color); text-align: center; font-size: 0.85rem; color: var(--text-muted);">
-            © 2026 Loop Market. Всі права захищені. Платформа електронної комерції нового покоління.
+        <h2>4. Використання файлів Cookies та локального сховища</h2>
+        <p>
+            Ми використовуємо <b>лише технічно необхідні файли cookies та local storage</b>:
+        </p>
+        <ul>
+            <li>Для підтримки активної авторизованої сесії користувача;</li>
+            <li>Для збереження обраної теми оформлення інтерфейсу (світла / темна);</li>
+            <li>Для роботи антиспам-механізмів (BotShield).</li>
+        </ul>
+        <p>Ми не використовуємо рекламні відстежувальні пікселі сторонніх корпорацій, які шпигують за діями користувачів на інших сайтах.</p>
+
+        <h2>5. Передача даних третім особам</h2>
+        <p>
+            Платформа LoopMarket <b>ніколи не продає та не передає ваші персональні дані</b> комерційним організаціям для маркетингових розсилок. Доступ до окремих відомостей може надаватися виключно у таких чітко обмежених випадках:
+        </p>
+        <ul>
+            <li><strong>Іншому користувачеві (контрагенту):</strong> виключно ті дані, які ви самі добровільно зазначили в оголошенні або повідомили в чаті для організації доставки чи зустрічі;</li>
+            <li><strong>Логістичним операторам («Нова Пошта»):</strong> дані отримувача, необхідні для оформлення експрес-накладної;</li>
+            <li><strong>Правоохоронним та судовим органам України:</strong> виключно за наявності офіційного законного запиту чи ухвали суду в межах кримінального процесуального законодавства (ст. 93 КПК України) у разі розслідування шахрайства.</li>
+        </ul>
+
+        <h2>6. Ваші права як суб'єкта персональних даних</h2>
+        <p>Відповідно до статті 8 Закону України «Про захист персональних даних» та стандартів GDPR, ви маєте невід'ємне право:</p>
+        <ul>
+            <li>Знати про джерела збирання, місцезнаходження своїх персональних даних та мету їх обробки;</li>
+            <li>Отримувати доступ до своїх персональних даних та вимагати виправлення неточностей через особистий кабінет;</li>
+            <li><strong>Право на забуття (видалення даних):</strong> вимагати повного видалення свого облікового запису та пов'язаної з ним конфіденційної інформації з наших баз даних;</li>
+            <li>Відкликати згоду на обробку персональних даних у будь-який момент;</li>
+            <li>Звертатися зі скаргами на порушення прав до Уповноваженого Верховної Ради України з прав людини або до суду.</li>
+        </ul>
+
+        <h2>7. Як реалізувати право на видалення даних</h2>
+        <p>
+            Ви можете в будь-який момент надіслати запит на видалення свого акаунта та всіх пов'язаних відомостей:
+        </p>
+        <ul>
+            <li>Через розділ «Підтримка» в особистому кабінеті;</li>
+            <li>Через офіційний Telegram-бот підтримки: <b>@LoopMarketSupport</b>;</li>
+            <li>Електронним листом на пошту: <a href="mailto:loopmarketua@gmail.com" style="color: #10b981; font-weight: 700;">loopmarketua@gmail.com</a> із темою «Видалення персональних даних».</li>
+        </ul>
+        <p>Запит обробляється адміністрацією протягом 48 годин.</p>
+
+        <div style="margin-top: 40px; padding-top: 22px; border-top: 1px solid var(--border-color); text-align: center; font-size: 0.85rem; color: var(--text-muted); line-height: 1.6;">
+            © 2026 Loop Market. Платформа діє як інформаційний посередник відповідно до законодавства України.<br>
+            Всі права захищено.
         </div>
     </div>
     <script src="/js/responsive-nav.js?v=3.7" defer></script>

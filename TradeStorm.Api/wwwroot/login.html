@@ -1124,6 +1124,14 @@
 
                         </div>
 
+                        <!-- Офіційна згода користувача з правилами платформи (ст. 7 ЗУ «Про електронну комерцію» та ЗУ «Про захист персональних даних») -->
+                        <div class="form-group" style="margin: 14px 0 16px; font-size: 0.82rem; color: var(--text-muted); line-height: 1.5;">
+                            <label style="display: flex; align-items: flex-start; gap: 10px; cursor: pointer; font-size: 0.82rem; font-weight: 500; margin: 0; color: var(--text-main);">
+                                <input type="checkbox" id="regTermsConsent" required checked style="margin-top: 2px; accent-color: #10b981; width: 16px; height: 16px; cursor: pointer; flex-shrink: 0;">
+                                <span>Я підтверджую, що мені виповнилося 18 років, та даю повну згоду з <a href="/terms.html" target="_blank" style="color: #10b981; text-decoration: underline; font-weight: 700;">Умовами використання</a> та <a href="/privacy.html" target="_blank" style="color: #10b981; text-decoration: underline; font-weight: 700;">Політикою конфіденційності</a> платформи LoopMarket.</span>
+                            </label>
+                        </div>
+
                         <button type="submit" id="btnRegisterSubmit" class="btn-submit">Створити акаунт</button>
 
                         <div style="display: flex; align-items: center; gap: 10px; margin: 20px 0 14px;">
@@ -2151,6 +2159,13 @@
             const submitBtn = document.getElementById('btnRegisterSubmit');
 
             errorDiv.innerText = '';
+
+            const consentCb = document.getElementById('regTermsConsent');
+            if (consentCb && !consentCb.checked) {
+                errorDiv.innerText = 'Для реєстрації необхідно підтвердити згоду з Умовами використання та Політикою конфіденційності.';
+                errorDiv.style.display = 'block';
+                return;
+            }
 
             submitBtn.disabled = true;
 
