@@ -204,4 +204,51 @@ public class PhoneAndMessagesTests : IClassFixture<CustomWebApplicationFactory>
         Assert.Equal(1, inc.GetArrayLength());
         Assert.Equal("Reply from B", inc[0].GetProperty("text").GetString());
     }
+
+    [Fact]
+    public async Task SendMessage_WithPhishingOrFakePaymentLink_ShouldBeBlockedByPhishingGuard()
+    {
+        var clientA = _factory.CreateClient();
+        var clientB = _factory.CreateClient();
+
+        var userA = await RegisterAndLoginAsync(clientA, "SenderPhish", "+380501112233");
+        var userB = await RegisterAndLoginAsync(clientB, "ReceiverPhish", "+380501112234");
+
+        // Attempt to send a phishing fake payment link
+        var badRes = await clientA.PostAsJsonAsync("/api/messages/send", new
+        {
+            receiverId = userB.UserId,
+            text = "Ось посилання для безпечної оплати: https://novaposhta-pay.online/pay/5541"
+        });
+
+        Assert.Equal(HttpStatusCode.BadRequest, badRes.StatusCode);
+        var errJson = await badRes.Content.ReadFromJsonAsync<JsonElement>();
+        Assert.True(errJson.TryGetProperty("error", out var errProp));
+        Assert.Contains("Loop Захист", errProp.GetString()!);
+    }
+
+    [Fact]
+    public async Task DeleteMyAccount_ValidPassword_ShouldPurgeUserData_AndClearSession()
+    {
+        var client = _factory.CreateClient();
+        var user = await RegisterAndLoginAsync(client, "GdprUser", "+380509998877");
+
+        // Attempt deletion with wrong password
+        var wrongPwdRes = await client.PostAsJsonAsync("/api/users/delete-my-account", new
+        {
+            password = "WrongPassword999!"
+        });
+        Assert.Equal(HttpStatusCode.BadRequest, wrongPwdRes.StatusCode);
+
+        // Deletion with correct password
+        var okRes = await client.PostAsJsonAsync("/api/users/delete-my-account", new
+        {
+            password = "Password123!"
+        });
+        Assert.Equal(HttpStatusCode.OK, okRes.StatusCode);
+
+        // Subsequent call to get my profile should now fail or be unauthorized
+        var profileRes = await client.GetAsync("/api/users/me");
+        Assert.True(profileRes.StatusCode == HttpStatusCode.Unauthorized || profileRes.StatusCode == HttpStatusCode.NotFound);
+    }
 }

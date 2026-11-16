@@ -1947,6 +1947,24 @@
                             <button type="submit" id="btnSubmitProfileReview" style="padding: 10px 20px; border: none; background: #10b981; color: white; border-radius: 10px; font-weight: 700; cursor: pointer;">Опублікувати відгук</button>
                         </div>
                     </form>
+                    <!-- РОЗДІЛ: ПРАВО НА ЗАБУТТЯ ТА ВИДАЛЕННЯ АКАУНТА (GDPR / СТ. 8 ЗУ №2297-VI) -->
+                    <div style="background: rgba(239, 68, 68, 0.04); border: 1.5px solid rgba(239, 68, 68, 0.22); border-radius: 16px; padding: 22px; margin-top: 24px;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px;">
+                            <div>
+                                <div style="font-size: 1.05rem; font-weight: 800; color: #ef4444; display: flex; align-items: center; gap: 8px;">
+                                    <svg class="loop-svg-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                                    <span>Конфіденційність та «Право на забуття» (GDPR)</span>
+                                </div>
+                                <p style="font-size: 0.84rem; color: var(--text-muted); margin: 6px 0 0 0; max-width: 620px; line-height: 1.45;">
+                                    Згідно зі ст. 8 ЗУ «Про захист персональних даних» та ст. 17 GDPR, ви маєте право в будь-який момент безповоротно видалити свій профіль разом з усіма особистими даними, оголошеннями та листуванням.
+                                </p>
+                            </div>
+                            <button type="button" onclick="openDeleteAccountModal()" style="padding: 10px 18px; border-radius: 12px; border: 1.5px solid rgba(239, 68, 68, 0.4); background: rgba(239, 68, 68, 0.08); color: #ef4444; font-weight: 800; font-size: 0.86rem; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; transition: all 0.2s ease;">
+                                <svg class="loop-svg-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+                                <span>Видалити мій акаунт</span>
+                            </button>
+                        </div>
+                    </div>
                 </div>
             </div>
 
@@ -2086,13 +2104,54 @@
         </div>
     </main>
 
-    <footer>
-        <div class="footer-content">
-            <div class="footer-col"><h4>Про Loop Market</h4><a href="/about.html">Про нас</a><a href="#">Як це працює</a></div>
-            <div class="footer-col"><h4>Безпека</h4><a href="/safety.html">Правила безпеки</a><a href="#">Умови використання</a></div>
-            <div class="footer-col"><h4>Підтримка</h4><a href="#">Telegram-канал</a><a href="#">Instagram</a></div>
+        <footer>
+        <div class="footer-content" style="max-width: 1400px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 30px;">
+            <div class="footer-col">
+                <div class="logo" style="margin-bottom: 12px;">
+                    <div class="logo-circle">L</div>
+                    <span>Loop<span style="color: #10b981;">Market</span></span>
+                </div>
+                <p style="font-size: 0.85rem; color: var(--text-muted); line-height: 1.5; margin-bottom: 12px;">
+                    Сучасний український маркетплейс товарів та якісних послуг. Платформа для зручних та захищених локальних угод.
+                </p>
+                <div style="display: inline-flex; align-items: center; gap: 6px; font-size: 0.76rem; color: #10b981; background: rgba(16, 185, 129, 0.1); border: 1px solid rgba(16, 185, 129, 0.3); border-radius: 6px; padding: 4px 8px; font-weight: 700;">
+                    <svg class="loop-svg-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>
+                    Відкрите бета-тестування • Всі функції безкоштовні
+                </div>
+            </div>
+            <div class="footer-col">
+                <h4>Навігація</h4>
+                <a href="/index.html">Головна сторінка</a>
+                <a href="/index.html#services">Каталог послуг</a>
+                <a href="/create.html">Створити оголошення</a>
+                <a href="/about.html">Про проєкт</a>
+            </div>
+            <div class="footer-col">
+                <h4>Юридична інформація</h4>
+                <a href="/terms.html">Умови використання (Оферта)</a>
+                <a href="/privacy.html">Політика конфіденційності</a>
+                <a href="/terms.html#prohibited">Заборонені товари</a>
+                <a href="/safety.html">Правила безпеки та захист</a>
+            </div>
+            <div class="footer-col">
+                <h4>Контакти та підтримка</h4>
+                <a href="mailto:loopmarketua@gmail.com" style="display:inline-flex; align-items:center; gap:6px;">
+                    <svg class="loop-svg-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+                    loopmarketua@gmail.com
+                </a>
+                <a href="https://t.me/LoopMarket_Verify_bot" target="_blank" style="display:inline-flex; align-items:center; gap:6px;">
+                    <svg class="loop-svg-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
+                    Telegram-бот верифікації
+                </a>
+                <a href="https://t.me/LoopMarketSupport" target="_blank" style="display:inline-flex; align-items:center; gap:6px;">
+                    <svg class="loop-svg-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                    Підтримка: @LoopMarketSupport
+                </a>
+            </div>
         </div>
-        <div class="footer-bottom">© 2026 Loop Market. Зручні та безпечні угоди.</div>
+        <div class="footer-bottom" style="text-align: center; margin-top: 30px; padding-top: 20px; border-top: 1px solid var(--border-color); color: var(--text-muted); font-size: 0.82rem; line-height: 1.6;">
+            © 2026 LoopMarket. Всі права захищені. Платформа діє як інформаційний посередник згідно зі ст. 7 ЗУ «Про електронну комерцію».
+        </div>
     </footer>
 
     <!-- Модальное окно выхода -->
@@ -4382,6 +4441,98 @@
     <script src="/js/push-notifications.js?v=1.2"></script>
     <script src="/js/responsive-nav.js?v=3.7" defer></script>
     <script src="/js/loop-dialogs.js?v=1.1"></script>
-    <script src="/js/cookie-consent.js?v=1.1"></script>
+    <script src="/js/cookie-consent.js?v=1.1">
+        // ==================== САМОСТІЙНЕ ВИДАЛЕННЯ АКАУНТА (GDPR / ПРАВО НА ЗАБУТТЯ) ====================
+        window.openDeleteAccountModal = function() {
+            const modal = document.getElementById('deleteAccountModal');
+            const pwdInput = document.getElementById('deleteAccountPassword');
+            const errDiv = document.getElementById('deleteAccountError');
+            if (pwdInput) pwdInput.value = '';
+            if (errDiv) { errDiv.style.display = 'none'; errDiv.innerText = ''; }
+            if (modal) modal.style.display = 'flex';
+        };
+
+        window.closeDeleteAccountModal = function() {
+            const modal = document.getElementById('deleteAccountModal');
+            if (modal) modal.style.display = 'none';
+        };
+
+        window.executeDeleteAccountAction = async function() {
+            const pwdInput = document.getElementById('deleteAccountPassword');
+            const btn = document.getElementById('btnConfirmDeleteAccount');
+            const errDiv = document.getElementById('deleteAccountError');
+            const password = pwdInput ? pwdInput.value.trim() : '';
+
+            if (btn) { btn.disabled = true; btn.innerText = 'Видалення...'; }
+            if (errDiv) { errDiv.style.display = 'none'; }
+
+            try {
+                const res = await fetch('/api/users/delete-my-account', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ password: password })
+                });
+                const data = await res.json().catch(() => ({}));
+                if (!res.ok) {
+                    if (errDiv) {
+                        errDiv.innerText = data.error || 'Помилка при видаленні акаунта.';
+                        errDiv.style.display = 'block';
+                    } else {
+                        alert(data.error || 'Помилка при видаленні акаунта.');
+                    }
+                    if (btn) { btn.disabled = false; btn.innerText = 'Видалити назавжди'; }
+                    return;
+                }
+
+                closeDeleteAccountModal();
+                localStorage.removeItem('loopToken');
+                localStorage.removeItem('token');
+                localStorage.removeItem('loopRefreshToken');
+                localStorage.removeItem('loopUserRole');
+                localStorage.removeItem('user');
+                sessionStorage.clear();
+                alert(data.message || 'Ваш акаунт та персональні дані успішно видалено.');
+                window.location.href = '/index.html';
+            } catch (e) {
+                if (errDiv) {
+                    errDiv.innerText = 'Помилка з\'єднання із сервером.';
+                    errDiv.style.display = 'block';
+                }
+                if (btn) { btn.disabled = false; btn.innerText = 'Видалити назавжди'; }
+            }
+        };
+
+</script>
+    <!-- 5. Модальне вікно безповоротного видалення акаунта (GDPR / ст. 8 ЗУ №2297-VI) -->
+    <div class="modal-overlay" id="deleteAccountModal" style="display: none;">
+        <div class="modal-box" style="max-width: 480px; text-align: left; padding: 26px;">
+            <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px;">
+                <div style="display: flex; align-items: center; gap: 10px;">
+                    <div style="width: 42px; height: 42px; border-radius: 12px; background: rgba(239, 68, 68, 0.15); color: #ef4444; display: flex; align-items: center; justify-content: center; font-size: 1.3rem;">
+                        <svg class="loop-svg-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/></svg>
+                    </div>
+                    <div>
+                        <h3 class="modal-title" style="margin: 0; font-size: 1.2rem; color: #ef4444;">Видалення акаунта</h3>
+                        <div style="font-size: 0.8rem; color: var(--text-muted);">Право на забуття (GDPR / ст. 8 ЗУ № 2297-VI)</div>
+                    </div>
+                </div>
+                <button type="button" onclick="closeDeleteAccountModal()" style="background: transparent; border: none; font-size: 1.2rem; color: var(--text-muted); cursor: pointer; padding: 4px; display: inline-flex; align-items: center;"><svg class="loop-svg-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+            </div>
+            <p style="font-size: 0.88rem; color: var(--text-muted); line-height: 1.5; margin-bottom: 16px;">
+                Ця дія є <b>безповоротною</b>. Ваш профіль, оголошення, діалоги та всі збережені персональні дані будуть назавжди видалені з системи.
+            </p>
+            <div id="deleteAccountPwdWrap" class="form-group" style="margin-bottom: 16px;">
+                <label style="font-size: 0.82rem; font-weight: 700; color: var(--text-main); margin-bottom: 6px; display: block;">Введіть ваш пароль для підтвердження:</label>
+                <input type="password" id="deleteAccountPassword" class="modern-input" placeholder="Поточний пароль" style="width: 100%; box-sizing: border-box;">
+            </div>
+            <div id="deleteAccountError" style="display: none; color: #ef4444; font-size: 0.82rem; margin-bottom: 14px; font-weight: 600; padding: 8px 12px; background: rgba(239, 68, 68, 0.08); border-radius: 8px;"></div>
+            <div class="modal-actions" style="gap: 10px;">
+                <button type="button" class="btn-cancel" onclick="closeDeleteAccountModal()">Скасувати</button>
+                <button type="button" id="btnConfirmDeleteAccount" onclick="executeDeleteAccountAction()" style="flex: 1.2; padding: 12px; border-radius: 10px; border: none; background: #ef4444; color: white; font-weight: 800; cursor: pointer; box-shadow: 0 4px 12px rgba(239, 68, 68, 0.3);">
+                    Видалити назавжди
+                </button>
+            </div>
+        </div>
+    </div>
 </body>
 </html>
