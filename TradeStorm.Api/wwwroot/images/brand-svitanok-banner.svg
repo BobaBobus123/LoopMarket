@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 320" width="1200" height="320">
+  <defs>
+    <linearGradient id="bannerSvit" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#4c0519"/>
+      <stop offset="60%" stop-color="#881337"/>
+      <stop offset="100%" stop-color="#1e1b4b"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="320" fill="url(#bannerSvit)"/>
+  <circle cx="980" cy="160" r="150" fill="#fb7185" fill-opacity="0.15"/>
+  <text x="80" y="140" fill="#ffffff" font-family="'Inter', sans-serif" font-weight="900" font-size="44" letter-spacing="-1">SVITANOK STUDIO</text>
+  <text x="80" y="185" fill="#fda4af" font-family="'Inter', sans-serif" font-weight="700" font-size="20" letter-spacing="1">ECO COTTON & NATURAL LINEN COLLECTION</text>
+  <text x="80" y="225" fill="#fecdd3" font-family="'Inter', sans-serif" font-size="16">Натуральний льон, органічна бавовна та авторський український крій</text>
+</svg>

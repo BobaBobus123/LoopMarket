@@ -17,6 +17,7 @@ public class ListingRepository : Repository<Listing>, IListingRepository
         return await _dbSet
             .Include(l => l.Seller)
             .Include(l => l.Category)
+            .Include(l => l.Brand)
             .FirstOrDefaultAsync(l => l.Id == id);
     }
 
@@ -37,6 +38,7 @@ public class ListingRepository : Repository<Listing>, IListingRepository
             .AsNoTracking()
             .Include(l => l.Seller)
             .Include(l => l.Category)
+            .Include(l => l.Brand)
             .AsQueryable();
 
         if (!string.IsNullOrWhiteSpace(search))
@@ -117,6 +119,9 @@ public class ListingRepository : Repository<Listing>, IListingRepository
                 createdAt = l.CreatedAt,
                 categoryName = l.Category != null ? l.Category.Name : "Інше",
                 categoryId = l.CategoryId,
+                brandId = l.BrandId,
+                brandName = l.Brand != null ? l.Brand.Name : null,
+                brandLogo = l.Brand != null ? l.Brand.LogoUrl : null,
                 sellerId = l.SellerId,
                 viewsCount = l.ViewsCount,
                 seller = l.Seller != null ? new

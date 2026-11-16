@@ -524,16 +524,18 @@ app.MapHealthChecks("/health");
 app.MapControllers();
 
 // Ендпоінт автоматичного відновлення збережених медіафайлів із бази даних (захист від втрати даних на Render)
-app.MapGet("/uploads/{fileName}", async (string fileName, TradeStorm.Api.Data.AppDbContext db, IWebHostEnvironment env, HttpContext httpContext) =>
+app.MapGet("/uploads/{*filePath}", async (string filePath, TradeStorm.Api.Data.AppDbContext db, IWebHostEnvironment env, HttpContext httpContext) =>
 {
-    var cleanFileName = Path.GetFileName(fileName);
+    var cleanFileName = Path.GetFileName(filePath);
+    var relativeDir = Path.GetDirectoryName(filePath) ?? "";
     var webRoot = env.WebRootPath ?? Path.Combine(Directory.GetCurrentDirectory(), "wwwroot");
     var uploadsFolder = Path.Combine(webRoot, "uploads");
-    var filePath = Path.Combine(uploadsFolder, cleanFileName);
+    var targetDir = string.IsNullOrEmpty(relativeDir) ? uploadsFolder : Path.Combine(uploadsFolder, relativeDir);
+    var fullFilePath = Path.Combine(targetDir, cleanFileName);
 
     httpContext.Response.Headers["Cache-Control"] = "public, max-age=604800, stale-while-revalidate=86400";
 
-    if (File.Exists(filePath))
+    if (File.Exists(fullFilePath))
     {
         var ext = Path.GetExtension(cleanFileName).ToLowerInvariant();
         var ct = ext switch
@@ -547,16 +549,16 @@ app.MapGet("/uploads/{fileName}", async (string fileName, TradeStorm.Api.Data.Ap
             ".mp4" => "video/mp4",
             _ => "application/octet-stream"
         };
-        return Results.File(filePath, ct);
+        return Results.File(fullFilePath, ct);
     }
 
-    var stored = await db.StoredFiles.AsNoTracking().FirstOrDefaultAsync(f => f.FileName == cleanFileName);
+    var stored = await db.StoredFiles.AsNoTracking().FirstOrDefaultAsync(f => f.FileName == cleanFileName || f.FileName == filePath);
     if (stored != null && stored.Data != null && stored.Data.Length > 0)
     {
         try
         {
-            if (!Directory.Exists(uploadsFolder)) Directory.CreateDirectory(uploadsFolder);
-            await File.WriteAllBytesAsync(filePath, stored.Data);
+            if (!Directory.Exists(targetDir)) Directory.CreateDirectory(targetDir);
+            await File.WriteAllBytesAsync(fullFilePath, stored.Data);
         }
         catch { }
 
@@ -760,6 +762,55 @@ using (var scope = app.Services.CreateScope())
     {
         Console.WriteLine($"Listing seeding notice: {ex.Message}");
     }
+
+    try
+    {
+        var webRoot = app.Environment.WebRootPath ?? Path.Combine(Directory.GetCurrentDirectory(), "wwwroot");
+        var uploadsDir = Path.Combine(webRoot, "uploads");
+        if (Directory.Exists(uploadsDir))
+        {
+            var files = Directory.GetFiles(uploadsDir, "*.*", SearchOption.AllDirectories);
+            var existingStoredNames = db.StoredFiles.Select(f => f.FileName).ToHashSet();
+            var toStore = new List<TradeStorm.Api.Models.StoredFile>();
+            foreach (var file in files)
+            {
+                var fname = Path.GetFileName(file);
+                if (!existingStoredNames.Contains(fname) && new FileInfo(file).Length < 25 * 1024 * 1024)
+                {
+                    var bytes = File.ReadAllBytes(file);
+                    var ext = Path.GetExtension(fname).ToLowerInvariant();
+                    var ct = ext switch
+                    {
+                        ".jpg" or ".jpeg" => "image/jpeg",
+                        ".png" => "image/png",
+                        ".webp" => "image/webp",
+                        ".gif" => "image/gif",
+                        ".svg" => "image/svg+xml",
+                        ".mp4" => "video/mp4",
+                        _ => "application/octet-stream"
+                    };
+                    toStore.Add(new TradeStorm.Api.Models.StoredFile
+                    {
+                        FileName = fname,
+                        ContentType = ct,
+                        Data = bytes,
+                        CreatedAt = DateTime.UtcNow
+                    });
+                }
+            }
+            if (toStore.Count > 0)
+            {
+                db.StoredFiles.AddRange(toStore);
+                db.SaveChanges();
+                Console.WriteLine($"💾 Автоматично синхронізовано {toStore.Count} локальних медіафайлів у StoredFiles для захисту від зникнення фото!");
+            }
+        }
+    }
+    catch (Exception ex)
+    {
+        Console.WriteLine($"Media backup sync notice: {ex.Message}");
+    }
+
 }
 
 
