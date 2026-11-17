@@ -2948,7 +2948,7 @@
                             <div id="deliveryFieldsPostal" style="background: var(--bg-color); padding: 16px; border-radius: 14px; border: 1px solid var(--border-color);">
                                 <div style="margin-bottom: 12px; position: relative;">
                                     <label style="display: block; font-size: 0.82rem; font-weight: 600; color: var(--text-muted); margin-bottom: 5px;">
-                                        Населений пункт (живий пошук через API Нової Пошти) *
+                                        Населений пункт (живий пошук міста / села) *
                                     </label>
                                     <input type="text" id="orderDeliveryCity" required autocomplete="off" placeholder="Введіть місто (наприклад, Кременчук, Київ...)" oninput="onCityInput(this.value)" style="width: 100%; box-sizing: border-box; background: var(--surface); border: 1.5px solid var(--border-color); border-radius: 10px; padding: 11px 14px; color: var(--text-main); font-size: 0.92rem; outline: none;">
                                     <div id="citySuggestionsDropdown" style="display: none; position: absolute; top: calc(100% + 4px); left: 0; right: 0; background: var(--surface); border: 1.5px solid var(--border-color); border-radius: 10px; box-shadow: 0 12px 30px rgba(0,0,0,0.25); max-height: 200px; overflow-y: auto; z-index: 100;"></div>
@@ -2972,7 +2972,7 @@
                                         Відділення Нової Пошти *
                                     </label>
                                     <select id="orderDeliveryBranchSelect" onchange="onBranchSelected(this)" style="width: 100%; box-sizing: border-box; background: var(--surface); border: 1.5px solid var(--border-color); border-radius: 10px; padding: 11px 14px; color: var(--text-main); font-size: 0.92rem; outline: none; height: 48px;">
-                                        <option value="">Завантаження відділень з API Нової Пошти...</option>
+                                        <option value="">Завантаження відділень...</option>
                                     </select>
                                     <input type="hidden" id="orderDeliveryBranch" required>
                                 </div>
@@ -5164,7 +5164,7 @@
             const selectEl = document.getElementById('orderDeliveryBranchSelect');
             if (!cityName || !selectEl) return;
 
-            selectEl.innerHTML = '<option value="">Завантаження відділень з API Нової Пошти...</option>';
+            selectEl.innerHTML = '<option value="">Завантаження відділень...</option>';
 
             try {
                 const target = cityRef || cityName;

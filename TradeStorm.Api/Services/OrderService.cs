@@ -315,13 +315,43 @@ public class OrderService : IOrderService
                             $"━━━━━━━━━━━━━━━━━━\n" +
                             $"📦 Товар: <b>{System.Net.WebUtility.HtmlEncode(order.Listing?.Title ?? "Товар")}</b>\n" +
                             $"⚡ Новий статус: <b>{ukrStatus}</b>\n" +
-                            (!string.IsNullOrWhiteSpace(order.TrackingNumber) ? $"🚚 ТТН Нової Пошти: <code>{order.TrackingNumber}</code>\n" : "") +
+                            (!string.IsNullOrWhiteSpace(order.TrackingNumber) ? $"🚚 Номер ТТН: <code>{order.TrackingNumber}</code>\n" : "") +
                             $"━━━━━━━━━━━━━━━━━━\n" +
                             $"<i>Дякуємо, що обираєте Loop Market!</i>";
 
             await _taskQueue.QueueBackgroundWorkItemAsync(async token =>
             {
                 await _botService.SendNotificationAsync(order.Buyer.TelegramChatId, buyerText);
+            });
+        }
+
+        if (order.Seller != null && order.Seller.TelegramChatId != 0 && order.Seller.ReceiveTelegramNotifications)
+        {
+            string sellerText;
+            if (newStatus == OrderStatus.Completed)
+            {
+                sellerText = $"🎉 <b>Покупець підтвердив отримання замовлення {dispCode}!</b>\n" +
+                             $"━━━━━━━━━━━━━━━━━━\n" +
+                             $"📦 Товар: <b>{System.Net.WebUtility.HtmlEncode(order.Listing?.Title ?? "Товар")}</b>\n" +
+                             $"💰 Дохід від угоди: <b>+{order.TotalPrice:N0} ₴</b>\n" +
+                             $"⚡ Статус: <b>Успішно завершено ✅</b>\n" +
+                             $"📊 Успішну угоду та дохід додано до вашої статистики!\n" +
+                             $"━━━━━━━━━━━━━━━━━━\n" +
+                             $"<i>Вітаємо з успішним продажем на Loop Market!</i>";
+            }
+            else
+            {
+                sellerText = $"📦 <b>Оновлення замовлення {dispCode}!</b>\n" +
+                             $"━━━━━━━━━━━━━━━━━━\n" +
+                             $"📦 Товар: <b>{System.Net.WebUtility.HtmlEncode(order.Listing?.Title ?? "Товар")}</b>\n" +
+                             $"⚡ Новий статус: <b>{ukrStatus}</b>\n" +
+                             (!string.IsNullOrWhiteSpace(order.TrackingNumber) ? $"🚚 Номер ТТН: <code>{order.TrackingNumber}</code>\n" : "") +
+                             $"━━━━━━━━━━━━━━━━━━";
+            }
+
+            await _taskQueue.QueueBackgroundWorkItemAsync(async token =>
+            {
+                await _botService.SendNotificationAsync(order.Seller.TelegramChatId, sellerText);
             });
         }
 
@@ -347,6 +377,32 @@ public class OrderService : IOrderService
     </div>
 </div>";
                 await _emailService.SendEmailAsync(buyerEmail, $"📦 Оновлення замовлення #{dispCode}: {ukrStatus}", html);
+            });
+        }
+
+        if (_emailService != null && newStatus == OrderStatus.Completed && order.Seller != null && !string.IsNullOrWhiteSpace(order.Seller.Email))
+        {
+            var sellerEmail = order.Seller.Email;
+            var itemTitle = order.Listing?.Title ?? "Товар";
+            await _taskQueue.QueueBackgroundWorkItemAsync(async token =>
+            {
+                var html = $@"
+<div style=""font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 24px; border: 1.5px solid #10b981; border-radius: 16px; background: #ffffff; color: #0f172a;"">
+    <div style=""text-align: center; margin-bottom: 24px;"">
+        <h2 style=""color: #10b981; margin: 0; font-size: 22px;"">🎉 Угоду успішно завершено!</h2>
+        <p style=""color: #64748b; font-size: 14px; margin-top: 4px;"">Замовлення: <strong style=""color: #2563eb;"">#{dispCode}</strong></p>
+    </div>
+    <div style=""background: #f0fdf4; border-radius: 12px; padding: 20px; margin-bottom: 24px; border: 1px solid #bbf7d0;"">
+        <p style=""margin: 6px 0; font-size: 15px;""><strong>Товар:</strong> {System.Net.WebUtility.HtmlEncode(itemTitle)}</p>
+        <p style=""margin: 6px 0; font-size: 15px;""><strong>Дохід від продажу:</strong> <span style=""color: #10b981; font-weight: bold;"">+{order.TotalPrice:N0} ₴</span></p>
+        <p style=""margin: 6px 0; font-size: 15px;""><strong>Статус:</strong> <span style=""color: #10b981; font-weight: bold;"">Покупець підтвердив отримання ✅</span></p>
+        <p style=""margin: 6px 0; font-size: 13px; color: #4b5563;"">Успішну угоду та дохід зараховано у вашу аналітику кабінету та публічний рейтинг продавця.</p>
+    </div>
+    <div style=""text-align: center;"">
+        <p style=""color: #64748b; font-size: 13px;"">Дякуємо за успішний продаж на LoopMarket!</p>
+    </div>
+</div>";
+                await _emailService.SendEmailAsync(sellerEmail, $"🎉 Покупець підтвердив отримання замовлення #{dispCode} (+{order.TotalPrice:N0} ₴)", html);
             });
         }
         return MapToDto(order);
