@@ -3923,20 +3923,24 @@
                 if (viewsEl) viewsEl.innerText = `${item.viewsCount || 1} переглядів`;
 
                 // Вибране (синхронізація з БД)
-                const favs = JSON.parse(localStorage.getItem('loopFavorites') || '[]');
+                const curToken = localStorage.getItem('loopToken') || localStorage.getItem('token') || token;
+                const favs = curToken ? (JSON.parse(localStorage.getItem('loopFavorites') || '[]')).map(Number) : [];
                 const favBtn = document.getElementById('detailFavBtn');
-                if (favBtn) favBtn.innerHTML = favs.includes(currentListingId) ? ICONS.heartFilled : ICONS.heartOutline;
-                if (token) {
+                if (favBtn) favBtn.innerHTML = favs.includes(Number(currentListingId)) ? ICONS.heartFilled : ICONS.heartOutline;
+                if (curToken) {
                     fetch('/api/favorites/ids', {
-                        headers: { 'Authorization': 'Bearer ' + token }
+                        headers: { 'Authorization': 'Bearer ' + curToken }
                     })
                     .then(r => r.ok ? r.json() : [])
                     .then(ids => {
                         if (Array.isArray(ids)) {
-                            localStorage.setItem('loopFavorites', JSON.stringify(ids));
-                            if (favBtn) favBtn.innerHTML = ids.includes(currentListingId) ? ICONS.heartFilled : ICONS.heartOutline;
+                            const numIds = ids.map(Number);
+                            localStorage.setItem('loopFavorites', JSON.stringify(numIds));
+                            if (favBtn) favBtn.innerHTML = numIds.includes(Number(currentListingId)) ? ICONS.heartFilled : ICONS.heartOutline;
                         }
                     }).catch(() => {});
+                } else {
+                    localStorage.removeItem('loopFavorites');
                 }
 
                 // ==================== МУЛЬТИМЕДІА: СЛАЙДЕР, СКРОЛ ТА НАБЛИЖЕННЯ (ZOOM) ====================
@@ -4756,6 +4760,18 @@
                 }
 
                 window.toggleDetailFavorite = async function () {
+                    const curToken = localStorage.getItem('loopToken') || localStorage.getItem('token') || token;
+                    if (!curToken) {
+                        if (typeof LoopToast !== 'undefined') {
+                            LoopToast.info('Будь ласка, увійдіть в акаунт, щоб зберігати товари в обране');
+                        } else {
+                            alert('Будь ласка, увійдіть в акаунт, щоб зберігати товари в обране');
+                        }
+                        setTimeout(() => {
+                            window.location.href = '/login.html?returnUrl=' + encodeURIComponent(window.location.pathname + window.location.search);
+                        }, 1000);
+                        return;
+                    }
                     if (!currentListingId) return;
                     const numId = Number(currentListingId);
                     let favs = (JSON.parse(localStorage.getItem('loopFavorites') || '[]')).map(Number);
@@ -4778,15 +4794,12 @@
                         LoopToast.success(isFav ? "Видалено з обраного" : "Додано в обране");
                     }
 
-                    const curToken = localStorage.getItem('loopToken') || localStorage.getItem('token') || token;
-                    if (curToken) {
-                        try {
-                            await fetch('/api/favorites/' + numId, {
-                                method: 'POST',
-                                headers: { 'Authorization': 'Bearer ' + curToken }
-                            });
-                        } catch(e) {}
-                    }
+                    try {
+                        await fetch('/api/favorites/' + numId, {
+                            method: 'POST',
+                            headers: { 'Authorization': 'Bearer ' + curToken }
+                        });
+                    } catch(e) {}
                 };
 
                 async function deleteListing(id) {

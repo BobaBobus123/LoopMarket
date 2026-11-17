@@ -3960,6 +3960,8 @@
                 }
             })
             .catch(() => {});
+        } else {
+            localStorage.removeItem('loopFavorites');
         }
 
         let allListings = [];
@@ -4058,12 +4060,28 @@
             }
         }
 
-        function getFavorites() { return JSON.parse(localStorage.getItem('loopFavorites') || '[]'); }
+        function getFavorites() {
+            const curToken = localStorage.getItem('loopToken') || localStorage.getItem('token') || (typeof token !== 'undefined' ? token : null);
+            if (!curToken) return [];
+            return JSON.parse(localStorage.getItem('loopFavorites') || '[]');
+        }
 
         window.toggleFavorite = async function (id, event) {
             if (event) {
                 event.stopPropagation();
                 event.preventDefault();
+            }
+            const curToken = localStorage.getItem('loopToken') || localStorage.getItem('token') || (typeof token !== 'undefined' ? token : null);
+            if (!curToken) {
+                if (typeof LoopToast !== 'undefined') {
+                    LoopToast.info('Будь ласка, увійдіть в акаунт, щоб зберігати товари в обране');
+                } else {
+                    alert('Будь ласка, увійдіть в акаунт, щоб зберігати товари в обране');
+                }
+                setTimeout(() => {
+                    window.location.href = '/login.html?returnUrl=' + encodeURIComponent(window.location.pathname + window.location.search);
+                }, 1000);
+                return;
             }
             const numId = Number(id);
             let favs = (JSON.parse(localStorage.getItem('loopFavorites') || '[]')).map(Number);
@@ -4085,15 +4103,12 @@
                 LoopToast.success(isFav ? "Видалено з обраного" : "Додано в обране");
             }
 
-            const curToken = localStorage.getItem('loopToken') || localStorage.getItem('token') || token;
-            if (curToken) {
-                try {
-                    await fetch('/api/favorites/' + numId, {
-                        method: 'POST',
-                        headers: { 'Authorization': 'Bearer ' + curToken }
-                    });
-                } catch(e) {}
-            }
+            try {
+                await fetch('/api/favorites/' + numId, {
+                    method: 'POST',
+                    headers: { 'Authorization': 'Bearer ' + curToken }
+                });
+            } catch(e) {}
         };
 
         window.allCategoriesTree = [];
@@ -4218,7 +4233,7 @@
 
                 function getCardMediaHtml(item) {
             const rawImg = item.imageUrl ? item.imageUrl.split(';')[0].trim() : '';
-            const hasRealImg = Boolean(rawImg && !rawImg.includes('placeholder') && !rawImg.includes('no-photo'));
+            const hasRealImg = Boolean(rawImg && !rawImg.includes('placeholder') && !rawImg.includes('no-photo') && !rawImg.endsWith('sample.png'));
             const videoUrl = (item.videoUrl && item.videoUrl.trim()) || '';
 
             if (hasRealImg) {
@@ -4281,7 +4296,7 @@
 
         function createCardHtml(item, delayIndex = 0) {
             const rawImg = item.imageUrl ? item.imageUrl.split(';')[0].trim() : '';
-            const hasRealImg = Boolean(rawImg && !rawImg.includes('placeholder') && !rawImg.includes('no-photo'));
+            const hasRealImg = Boolean(rawImg && !rawImg.includes('placeholder') && !rawImg.includes('no-photo') && !rawImg.endsWith('sample.png'));
             const hasVideo = Boolean(item.videoUrl && item.videoUrl.trim());
             const imgUrl = hasRealImg ? rawImg : (isItemService(item) ? '/images/placeholder-service.svg' : '/images/placeholder.svg');
             const locationText = item.location ? item.location.split(',')[0].trim() : 'Кременчук';
@@ -4749,24 +4764,23 @@
                 vipSection.style.display = isVipVisible ? 'block' : 'none';
             }
 
-            // УНИКНЕННЯ ДУБЛЮВАННЯ: якщо вгорі вже показано VIP-блок, в основній сітці нижче не дублюємо ті самі товари
-            let displayListings = filtered;
-            if (isVipVisible) {
-                displayListings = filtered.filter(item => !(item.isFeatured && !isItemService(item)));
-            }
+            // Усі товари залишаються доступними в загальному каталозі (VIP товари мають золотий бейдж ТОП)
+            let displayListings = [...filtered];
 
-            // Сортування: якщо є пошуковий запит — показувати найбільш точні збіги в назві НАЙПЕРШИМИ
+            // Сортування:
+            // 1. Пошуковий запит (найбільш точні збіги в назві НАЙПЕРШИМИ)
+            // 2. VIP (isFeatured) товари мають пріоритет у видачі (як на OLX)
+            // 3. За вибраним критерієм (ціна / дата створення)
             displayListings.sort((a, b) => {
                 if (query) {
                     const scoreA = getSearchRelevance(a, query);
                     const scoreB = getSearchRelevance(b, query);
                     if (scoreA !== scoreB) return scoreB - scoreA;
                 }
-                if (!isVipVisible) {
-                    const featA = a.isFeatured ? 1 : 0;
-                    const featB = b.isFeatured ? 1 : 0;
-                    if (featA !== featB) return featB - featA;
-                }
+                const featA = a.isFeatured ? 1 : 0;
+                const featB = b.isFeatured ? 1 : 0;
+                if (featA !== featB) return featB - featA;
+
                 if (sortBy === 'price_asc') {
                     return a.price - b.price;
                 } else if (sortBy === 'price_desc') {

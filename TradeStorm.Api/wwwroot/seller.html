@@ -1144,24 +1144,45 @@
             }
         }
 
-        function getFavorites() { return JSON.parse(localStorage.getItem('loopFavorites') || '[]'); }
+        function getFavorites() {
+            const curToken = localStorage.getItem('loopToken') || localStorage.getItem('token');
+            if (!curToken) return [];
+            return JSON.parse(localStorage.getItem('loopFavorites') || '[]');
+        }
 
         window.toggleFavorite = function(id, event) {
             if (event) {
                 event.stopPropagation();
                 event.preventDefault();
             }
-            let favs = getFavorites();
-            const isFav = favs.includes(id);
+            const curToken = localStorage.getItem('loopToken') || localStorage.getItem('token');
+            if (!curToken) {
+                if (typeof LoopToast !== 'undefined') {
+                    LoopToast.info('Будь ласка, увійдіть в акаунт, щоб зберігати товари в обране');
+                } else {
+                    alert('Будь ласка, увійдіть в акаунт, щоб зберігати товари в обране');
+                }
+                setTimeout(() => {
+                    window.location.href = '/login.html?returnUrl=' + encodeURIComponent(window.location.pathname + window.location.search);
+                }, 1000);
+                return;
+            }
+            let favs = getFavorites().map(Number);
+            const numId = Number(id);
+            const isFav = favs.includes(numId);
             if (isFav) {
-                favs = favs.filter(f => f !== id);
+                favs = favs.filter(f => f !== numId);
             } else {
-                favs.push(id);
+                favs.push(numId);
             }
             localStorage.setItem('loopFavorites', JSON.stringify(favs));
             if (event && event.currentTarget) {
                 event.currentTarget.innerHTML = isFav ? ICONS.heartOutline : ICONS.heartFilled;
             }
+            fetch('/api/favorites/' + numId, {
+                method: 'POST',
+                headers: { 'Authorization': 'Bearer ' + curToken }
+            }).catch(() => {});
         };
 
         // --- ГОЛОВНА ЛОГІКА ПРОФІЛЮ ПРОДАВЦЯ ---
