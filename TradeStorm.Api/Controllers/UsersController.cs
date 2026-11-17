@@ -1,4 +1,4 @@
-using System.Collections.Concurrent;
+﻿using System.Collections.Concurrent;
 
 using Microsoft.AspNetCore.RateLimiting;
 
@@ -1035,6 +1035,8 @@ public class UsersController : ControllerBase
         var user = await _context.Users.FindAsync(session.UserId);
         if (user == null) return Unauthorized(new { error = "Користувача не знайдено." });
 
+        if (user == null) return Unauthorized();
+
         if (user.IsBanned)
         {
             return StatusCode(StatusCodes.Status403Forbidden, new
@@ -1379,24 +1381,6 @@ public class UsersController : ControllerBase
         var clientIp = ResolveRequestIp();
         var emailKey = dto.Email.Trim().ToLowerInvariant();
 
-        // 1. Перевірка блокування від брутфорсу
-        if (_loginAttempts.TryGetValue(emailKey, out var tracker) && tracker.LockoutUntil.HasValue)
-        {
-            if (DateTime.UtcNow < tracker.LockoutUntil.Value)
-            {
-                var minutesLeft = Math.Max(1, (int)Math.Ceiling((tracker.LockoutUntil.Value - DateTime.UtcNow).TotalMinutes));
-                return StatusCode(StatusCodes.Status429TooManyRequests, new
-                {
-                    error = $"Забагато невдалих спроб входу. Задля вашої безпеки доступ до акаунту заблоковано на {minutesLeft} хв. Спробуйте пізніше або відновіть пароль."
-                });
-            }
-            else
-            {
-                tracker.FailedAttempts = 0;
-                tracker.LockoutUntil = null;
-            }
-        }
-
         var user = await _context.Users.FirstOrDefaultAsync(u => u.Email.ToLower() == emailKey);
 
         bool isPasswordValid = false;
@@ -1429,10 +1413,31 @@ public class UsersController : ControllerBase
             }
         }
 
-
-
-        if (user == null || !isPasswordValid)
+        // Якщо пароль правильний — знімаємо будь-яке блокування та скидаємо лічильник помилок
+        if (isPasswordValid)
         {
+            _loginAttempts.TryRemove(emailKey, out _);
+        }
+        else
+        {
+            // Перевіряємо блокування від брутфорсу
+            if (_loginAttempts.TryGetValue(emailKey, out var tracker) && tracker.LockoutUntil.HasValue)
+            {
+                if (DateTime.UtcNow < tracker.LockoutUntil.Value)
+                {
+                    var minutesLeft = Math.Max(1, (int)Math.Ceiling((tracker.LockoutUntil.Value - DateTime.UtcNow).TotalMinutes));
+                    return StatusCode(StatusCodes.Status429TooManyRequests, new
+                    {
+                        error = $"Забагато невдалих спроб входу. Задля вашої безпеки доступ до акаунту заблоковано на {minutesLeft} хв. Спробуйте пізніше або відновіть пароль."
+                    });
+                }
+                else
+                {
+                    tracker.FailedAttempts = 0;
+                    tracker.LockoutUntil = null;
+                }
+            }
+
             var trk = _loginAttempts.GetOrAdd(emailKey, _ => new LoginAttemptTracker());
             trk.FailedAttempts++;
             trk.LastAttempt = DateTime.UtcNow;
@@ -1473,10 +1478,8 @@ public class UsersController : ControllerBase
             return Unauthorized(new { error = $"Невірний email або пароль. Залишилось спроб до тимчасового блокування: {leftAttempts}" });
         }
 
-        // Успішний пароль — очищаємо лічильник помилок
-        _loginAttempts.TryRemove(emailKey, out _);
 
-
+        if (user == null) return Unauthorized();
 
         if (user.IsBanned)
 
@@ -1697,6 +1700,8 @@ public class UsersController : ControllerBase
         }
 
 
+
+        if (user == null) return Unauthorized();
 
         if (user.IsBanned)
 
