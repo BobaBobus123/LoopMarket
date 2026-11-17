@@ -1,3 +1,4 @@
+using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -11,10 +12,12 @@ namespace TradeStorm.Api.Services;
 public class ListingService : IListingService
 {
     private readonly IListingRepository _listingRepository;
+    private readonly TradeStorm.Api.Data.AppDbContext? _db;
 
-    public ListingService(IListingRepository listingRepository)
+    public ListingService(IListingRepository listingRepository, TradeStorm.Api.Data.AppDbContext? db = null)
     {
         _listingRepository = listingRepository;
+        _db = db;
     }
 
     public async Task<(int TotalCount, IReadOnlyList<object> Items)> GetListingsAsync(
@@ -67,6 +70,20 @@ public class ListingService : IListingService
     public async Task<Listing> CreateListingAsync(int sellerId, CreateListingDto dto)
     {
         var video = string.IsNullOrWhiteSpace(dto.VideoUrl) ? null : dto.VideoUrl.Trim();
+        int? assignedBrandId = null;
+        if (dto.BrandId.HasValue)
+        {
+            assignedBrandId = dto.BrandId.Value > 0 ? dto.BrandId.Value : null;
+        }
+        else if (_db != null)
+        {
+            var userBrand = await _db.Brands.AsNoTracking().FirstOrDefaultAsync(b => b.SellerId == sellerId);
+            if (userBrand != null)
+            {
+                assignedBrandId = userBrand.Id;
+            }
+        }
+
         var listing = new Listing
         {
             Title = dto.Title.Trim(),
@@ -80,7 +97,8 @@ public class ListingService : IListingService
             IsShippingAvailable = dto.IsShippingAvailable,
             SellerId = sellerId,
             CreatedAt = DateTime.UtcNow,
-            Status = "Active"
+            Status = "Active",
+            BrandId = assignedBrandId
         };
 
         return await _listingRepository.AddAsync(listing);
@@ -132,6 +150,11 @@ public class ListingService : IListingService
         if (dto.IsFeatured.HasValue && isAdmin)
         {
             listing.IsFeatured = dto.IsFeatured.Value;
+        }
+
+        if (dto.BrandId.HasValue)
+        {
+            listing.BrandId = dto.BrandId.Value > 0 ? dto.BrandId.Value : null;
         }
 
         await _listingRepository.UpdateAsync(listing);

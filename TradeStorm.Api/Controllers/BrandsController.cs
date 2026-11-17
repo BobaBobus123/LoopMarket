@@ -1,3 +1,4 @@
+using System.Security.Claims;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -45,6 +46,7 @@ public class BrandsController : ControllerBase
                 b.IsFeatured,
                 b.SellerId,
                 SellerName = b.Seller != null ? ((b.Seller.FirstName + " " + b.Seller.LastName).Trim() != "" ? (b.Seller.FirstName + " " + b.Seller.LastName).Trim() : b.Seller.Email) : null,
+                SellerEmail = b.Seller != null ? b.Seller.Email : null,
                 ListingsCount = b.Listings.Count(l => l.Status == "Active")
             })
             .ToListAsync();
@@ -139,7 +141,8 @@ public class BrandsController : ControllerBase
         string? TelegramUrl,
         bool? IsVerified,
         bool? IsFeatured,
-        int? SellerId
+        int? SellerId,
+        string? SellerEmail = null
     );
 
     [HttpPost]
@@ -162,6 +165,13 @@ public class BrandsController : ControllerBase
             slug = $"{slug}-{DateTime.UtcNow.Ticks % 10000}";
         }
 
+        int? resolvedSellerId = dto.SellerId;
+        if (!string.IsNullOrWhiteSpace(dto.SellerEmail))
+        {
+            var matchedUser = await _db.Users.FirstOrDefaultAsync(u => u.Email.ToLower() == dto.SellerEmail.Trim().ToLower());
+            if (matchedUser != null) resolvedSellerId = matchedUser.Id;
+        }
+
         var brand = new Brand
         {
             Name = dto.Name.Trim(),
@@ -174,14 +184,14 @@ public class BrandsController : ControllerBase
             TelegramUrl = dto.TelegramUrl?.Trim(),
             IsVerified = dto.IsVerified ?? true,
             IsFeatured = dto.IsFeatured ?? false,
-            SellerId = dto.SellerId,
+            SellerId = resolvedSellerId,
             CreatedAt = DateTime.UtcNow
         };
 
         _db.Brands.Add(brand);
         await _db.SaveChangesAsync();
 
-        return Ok(new { success = true, brandId = brand.Id, slug = brand.Slug });
+        return Ok(new { success = true, brandId = brand.Id, id = brand.Id, slug = brand.Slug });
     }
 
     [HttpPut("{id}")]
@@ -212,6 +222,11 @@ public class BrandsController : ControllerBase
         if (dto.IsVerified.HasValue) brand.IsVerified = dto.IsVerified.Value;
         if (dto.IsFeatured.HasValue) brand.IsFeatured = dto.IsFeatured.Value;
         if (dto.SellerId.HasValue) brand.SellerId = dto.SellerId.Value;
+        if (!string.IsNullOrWhiteSpace(dto.SellerEmail))
+        {
+            var matchedUser = await _db.Users.FirstOrDefaultAsync(u => u.Email.ToLower() == dto.SellerEmail.Trim().ToLower());
+            if (matchedUser != null) brand.SellerId = matchedUser.Id;
+        }
 
         await _db.SaveChangesAsync();
         return Ok(new { success = true, brand });
@@ -330,6 +345,200 @@ public class BrandsController : ControllerBase
         await _db.SaveChangesAsync();
 
         return Ok(new { success = true, seededCount = sampleBrands.Count });
+    }
+
+    [HttpGet("my-brand")]
+    [Authorize]
+    public async Task<IActionResult> GetMyBrand()
+    {
+        var userIdStr = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (!int.TryParse(userIdStr, out int userId)) return Unauthorized();
+
+        var brand = await _db.Brands
+            .AsNoTracking()
+            .Include(b => b.Seller)
+            .Include(b => b.Listings)
+            .FirstOrDefaultAsync(b => b.SellerId == userId);
+
+        if (brand == null)
+        {
+            return Ok(new { hasBrand = false, brand = (object?)null });
+        }
+
+        return Ok(new
+        {
+            hasBrand = true,
+            brand = new
+            {
+                brand.Id,
+                brand.Name,
+                brand.Slug,
+                brand.Description,
+                brand.LogoUrl,
+                brand.BannerUrl,
+                brand.WebsiteUrl,
+                brand.InstagramUrl,
+                brand.TelegramUrl,
+                brand.IsVerified,
+                brand.IsFeatured,
+                brand.SellerId,
+                SellerEmail = brand.Seller?.Email ?? User.FindFirstValue(ClaimTypes.Email),
+                ListingsCount = brand.Listings.Count(l => l.Status == "Active")
+            }
+        });
+    }
+
+    public record UserBrandRegisterDto(
+        string Name,
+        string? Slug,
+        string? Description,
+        string? LogoUrl,
+        string? BannerUrl,
+        string? WebsiteUrl,
+        string? InstagramUrl,
+        string? TelegramUrl
+    );
+
+    [HttpPost("my-brand")]
+    [Authorize]
+    [EnableRateLimiting("CreateListingLimit")]
+    public async Task<IActionResult> RegisterOrUpdateMyBrand([FromBody] UserBrandRegisterDto dto)
+    {
+        var userIdStr = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (!int.TryParse(userIdStr, out int userId)) return Unauthorized();
+
+        if (string.IsNullOrWhiteSpace(dto.Name))
+        {
+            return BadRequest(new { error = "Назва бренду обов'язкова" });
+        }
+
+        var brand = await _db.Brands.FirstOrDefaultAsync(b => b.SellerId == userId);
+        bool isNew = brand == null;
+
+        if (isNew)
+        {
+            var slug = string.IsNullOrWhiteSpace(dto.Slug)
+                ? GenerateSlug(dto.Name)
+                : GenerateSlug(dto.Slug);
+
+            if (await _db.Brands.AnyAsync(b => b.Slug.ToLower() == slug.ToLower()))
+            {
+                slug = $"{slug}-{DateTime.UtcNow.Ticks % 10000}";
+            }
+
+            brand = new Brand
+            {
+                Name = dto.Name.Trim(),
+                Slug = slug,
+                Description = dto.Description?.Trim(),
+                LogoUrl = dto.LogoUrl?.Trim(),
+                BannerUrl = dto.BannerUrl?.Trim(),
+                WebsiteUrl = dto.WebsiteUrl?.Trim(),
+                InstagramUrl = dto.InstagramUrl?.Trim(),
+                TelegramUrl = dto.TelegramUrl?.Trim(),
+                IsVerified = true,
+                IsFeatured = false,
+                SellerId = userId,
+                CreatedAt = DateTime.UtcNow
+            };
+            _db.Brands.Add(brand);
+        }
+        else
+        {
+            brand!.Name = dto.Name.Trim();
+            if (!string.IsNullOrWhiteSpace(dto.Slug))
+            {
+                var newSlug = GenerateSlug(dto.Slug);
+                if (newSlug != brand.Slug && !await _db.Brands.AnyAsync(b => b.Slug == newSlug && b.Id != brand.Id))
+                {
+                    brand.Slug = newSlug;
+                }
+            }
+            brand.Description = dto.Description?.Trim();
+            if (!string.IsNullOrWhiteSpace(dto.LogoUrl)) brand.LogoUrl = dto.LogoUrl.Trim();
+            if (!string.IsNullOrWhiteSpace(dto.BannerUrl)) brand.BannerUrl = dto.BannerUrl.Trim();
+            brand.WebsiteUrl = dto.WebsiteUrl?.Trim();
+            brand.InstagramUrl = dto.InstagramUrl?.Trim();
+            brand.TelegramUrl = dto.TelegramUrl?.Trim();
+        }
+
+        await _db.SaveChangesAsync();
+
+        return Ok(new
+        {
+            success = true,
+            isNew,
+            brand = new
+            {
+                brand.Id,
+                brand.Name,
+                brand.Slug,
+                brand.Description,
+                brand.LogoUrl,
+                brand.BannerUrl,
+                brand.WebsiteUrl,
+                brand.InstagramUrl,
+                brand.TelegramUrl,
+                brand.IsVerified,
+                brand.IsFeatured
+            }
+        });
+    }
+
+    public class AssignBrandOwnerDto
+    {
+        public string? UserEmailOrId { get; set; }
+        public string? SellerEmail { get; set; }
+        public int? SellerId { get; set; }
+    }
+
+    [HttpPost("{id}/assign-owner")]
+    [Authorize(Roles = UserRoles.Admin)]
+    public async Task<IActionResult> AssignBrandOwner(int id, [FromBody] AssignBrandOwnerDto dto)
+    {
+        var brand = await _db.Brands.FindAsync(id);
+        if (brand == null) return NotFound(new { error = "Бренд не знайдено" });
+
+        string? input = !string.IsNullOrWhiteSpace(dto.UserEmailOrId)
+            ? dto.UserEmailOrId.Trim()
+            : (!string.IsNullOrWhiteSpace(dto.SellerEmail) ? dto.SellerEmail.Trim() : (dto.SellerId.HasValue ? dto.SellerId.Value.ToString() : null));
+
+        if (string.IsNullOrWhiteSpace(input))
+        {
+            brand.SellerId = null;
+            await _db.SaveChangesAsync();
+            return Ok(new { success = true, message = "Прив'язку представника знято" });
+        }
+
+        User? user = null;
+        if (int.TryParse(input, out int uid))
+        {
+            user = await _db.Users.FindAsync(uid);
+        }
+        if (user == null)
+        {
+            user = await _db.Users.FirstOrDefaultAsync(u => u.Email.ToLower() == input.ToLower());
+        }
+
+        if (user == null)
+        {
+            return BadRequest(new { error = $"Користувача '{input}' не знайдено в системі" });
+        }
+
+        brand.SellerId = user.Id;
+        await _db.SaveChangesAsync();
+
+        return Ok(new
+        {
+            success = true,
+            message = $"Користувача {user.Email} призначено головним представником бренду {brand.Name}",
+            owner = new
+            {
+                user.Id,
+                user.Email,
+                Name = $"{user.FirstName} {user.LastName}".Trim()
+            }
+        });
     }
 
     private static string GenerateSlug(string text)

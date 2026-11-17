@@ -27,6 +27,7 @@ public class CreateListingDto
     public string? Location { get; set; }
 
     public bool IsShippingAvailable { get; set; }
+    public int? BrandId { get; set; }
 
     // BotShield anti-bot protection
     public string? HoneypotTrap { get; set; }

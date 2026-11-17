@@ -1519,6 +1519,24 @@
                     </div>
                 </div>
 
+                <!-- BRAND PUBLISHER BADGE & TOGGLE -->
+                <div id="brandPublishCard" style="display: none; background: linear-gradient(135deg, rgba(37, 99, 235, 0.05) 0%, rgba(16, 185, 129, 0.07) 100%); border: 1.5px solid rgba(16,185,129,0.3); border-radius: 14px; padding: 14px 18px; margin-top: 20px; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;">
+                    <div style="display: flex; align-items: center; gap: 12px;">
+                        <img id="brandPublishLogo" src="/images/brand-loop-logo.svg" alt="Логотип бренду" style="width: 42px; height: 42px; border-radius: 10px; object-fit: contain; background: white; border: 1px solid rgba(16,185,129,0.3); padding: 2px;">
+                        <div>
+                            <div style="font-weight: 800; font-size: 0.98rem; color: var(--text-main); display: flex; align-items: center; gap: 6px;">
+                                <span id="brandPublishName">Назва бренду</span>
+                                <span style="color: #10b981; font-size: 0.82rem; font-weight: 800;">✓ Офіційний бренд</span>
+                            </div>
+                            <div style="font-size: 0.8rem; color: var(--text-muted); margin-top: 2px;">Товар буде опубліковано у вітрині вашого бренду та позначено фірмовим бейджем</div>
+                        </div>
+                    </div>
+                    <label style="display: inline-flex; align-items: center; gap: 8px; font-size: 0.88rem; font-weight: 700; color: var(--text-main); cursor: pointer; user-select: none;">
+                        <input type="checkbox" id="publishAsBrandCheckbox" checked style="width: 18px; height: 18px; accent-color: #10b981;">
+                        Публікувати від бренду
+                    </label>
+                </div>
+
                 <!-- SUBMIT CARD -->
                 <div class="publish-card" style="margin-top: 24px;">
                     <!-- BotShield Honeypot trap -->
@@ -2574,6 +2592,7 @@
                         condition: conditionVal,
                         location: locVal || 'Кременчук',
                         isShippingAvailable: isShipping,
+                        brandId: (window.currentUserBrand && document.getElementById('publishAsBrandCheckbox')?.checked) ? window.currentUserBrand.id : 0,
                         honeypotTrap: honeypotVal
                     };
 
@@ -2812,7 +2831,30 @@
         });
 
         // СТАРТ ПРИ ЗАВАНТАЖЕННІ DOM
+        window.currentUserBrand = null;
+        async function initBrandPublisher() {
+            const token = localStorage.getItem('loopToken') || localStorage.getItem('token');
+            if (!token) return;
+            try {
+                const res = await fetch('/api/brands/my-brand', {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                if (!res.ok) return;
+                const data = await res.json();
+                if (data.hasBrand && data.brand) {
+                    window.currentUserBrand = data.brand;
+                    const card = document.getElementById('brandPublishCard');
+                    const logo = document.getElementById('brandPublishLogo');
+                    const nameEl = document.getElementById('brandPublishName');
+                    if (card) card.style.display = 'flex';
+                    if (logo && data.brand.logoUrl) logo.src = data.brand.logoUrl;
+                    if (nameEl) nameEl.textContent = data.brand.name;
+                }
+            } catch(e) {}
+        }
+
         document.addEventListener('DOMContentLoaded', () => {
+            initBrandPublisher();
             loadCategories();
             checkUserPremiumStatus();
             checkUserVerificationAndStatus();

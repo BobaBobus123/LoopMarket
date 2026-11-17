@@ -3799,7 +3799,7 @@
                 window.currentListingData = item;
                 if (item.title) {
                     const formattedPrice = (item.price || 0).toLocaleString('uk-UA') + ' ₴';
-                    document.title = ${item.title} —  | LoopMarket;
+                    document.title = item.title + ' — ' + formattedPrice + ' | LoopMarket';
                 }
 
                 // Заміна числового ID на безпечний хешований код в адресному рядку браузера
