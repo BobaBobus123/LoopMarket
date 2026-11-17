@@ -295,6 +295,53 @@ html:not([data-theme="dark"]) .search-input:focus {
     box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.22) !important;
 }
 
+/* Hero Search Bar: Seamless warm beige pill without inner white input box */
+.hero-search-bar,
+[data-theme="light"] .hero-search-bar,
+html:not([data-theme="dark"]) .hero-search-bar {
+    background: #efe9de !important;
+    border: 1.5px solid #c9bea9 !important;
+}
+
+.hero-search-bar:focus-within,
+[data-theme="light"] .hero-search-bar:focus-within,
+html:not([data-theme="dark"]) .hero-search-bar:focus-within {
+    background: #efe9de !important;
+    border-color: #10b981 !important;
+    box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.22) !important;
+}
+
+[data-theme="light"] .hero-search-bar input,
+[data-theme="light"] .hero-search-input,
+[data-theme="light"] input#heroSearchInput,
+html:not([data-theme="dark"]) .hero-search-bar input,
+html:not([data-theme="dark"]) .hero-search-input,
+html:not([data-theme="dark"]) input#heroSearchInput,
+.hero-search-bar .hero-search-input,
+.hero-search-input,
+#heroSearchInput {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    outline: none !important;
+    color: #181512 !important;
+}
+
+[data-theme="light"] .hero-search-bar input:focus,
+[data-theme="light"] .hero-search-input:focus,
+[data-theme="light"] input#heroSearchInput:focus,
+html:not([data-theme="dark"]) .hero-search-bar input:focus,
+html:not([data-theme="dark"]) .hero-search-input:focus,
+html:not([data-theme="dark"]) input#heroSearchInput:focus,
+.hero-search-bar .hero-search-input:focus,
+.hero-search-input:focus,
+#heroSearchInput:focus {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    outline: none !important;
+}
+
 [data-theme="light"] .modal-box,
 [data-theme="light"] .dialog-box,
 [data-theme="light"] .dropdown-menu,

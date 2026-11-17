@@ -463,8 +463,8 @@
             display: flex;
             align-items: center;
             position: relative;
-            background: var(--bg-canvas, #f8fafc);
-            border: 1.5px solid var(--border-color);
+            background: var(--bg-canvas, #efe9de) !important;
+            border: 1.5px solid var(--border-color, #c9bea9) !important;
             border-radius: 14px;
             padding: 4px 6px 4px 16px;
             transition: all 0.2s ease;
@@ -472,13 +472,14 @@
         }
 
         [data-theme="dark"] .hero-search-bar {
-            background: rgba(15, 23, 42, 0.55);
+            background: rgba(15, 23, 42, 0.55) !important;
+            border-color: rgba(255, 255, 255, 0.1) !important;
         }
 
         .hero-search-bar:focus-within {
-            border-color: var(--primary-light);
-            background: var(--surface);
-            box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.12), inset 0 1px 2px rgba(0,0,0,0.02);
+            border-color: var(--primary-light, #10b981) !important;
+            background: var(--bg-canvas, #efe9de) !important;
+            box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.22) !important;
         }
 
         .hero-search-icon {
@@ -496,15 +497,23 @@
 
         .hero-search-input {
             flex: 1 1 auto;
-            border: none;
-            background: transparent;
-            outline: none;
+            border: none !important;
+            background: transparent !important;
+            outline: none !important;
+            box-shadow: none !important;
             font-size: 1.02rem;
             font-weight: 500;
-            color: var(--text-main);
+            color: var(--text-main) !important;
             padding: 10px 0;
             min-width: 0;
             font-family: inherit;
+        }
+
+        .hero-search-input:focus {
+            border: none !important;
+            background: transparent !important;
+            outline: none !important;
+            box-shadow: none !important;
         }
 
         .hero-search-input::placeholder {
@@ -3629,35 +3638,94 @@
     <!-- ДАТАЛІСТ МІСТ ДЛЯ ШВИДКОГО ВВЕДЕННЯ ТА ПІДКАЗОК -->
     <datalist id="citySuggestionsList">
         <option value="Київ"></option>
-        <option value="Кременчук"></option>
         <option value="Харків"></option>
-        <option value="Львів"></option>
-        <option value="Дніпро"></option>
         <option value="Одеса"></option>
+        <option value="Дніпро"></option>
+        <option value="Львів"></option>
         <option value="Запоріжжя"></option>
-        <option value="Полтава"></option>
-        <option value="Вінниця"></option>
-        <option value="Черкаси"></option>
-        <option value="Івано-Франківськ"></option>
-        <option value="Тернопіль"></option>
-        <option value="Чернігів"></option>
-        <option value="Суми"></option>
-        <option value="Житомир"></option>
-        <option value="Хмельницький"></option>
-        <option value="Рівне"></option>
-        <option value="Чернівці"></option>
-        <option value="Кропивницький"></option>
-        <option value="Ужгород"></option>
-        <option value="Луцьк"></option>
+        <option value="Кривий Ріг"></option>
         <option value="Миколаїв"></option>
-        <option value="Горішні Плавні"></option>
-        <option value="Світловодськ"></option>
+        <option value="Вінниця"></option>
+        <option value="Полтава"></option>
+        <option value="Чернігів"></option>
+        <option value="Черкаси"></option>
+        <option value="Житомир"></option>
+        <option value="Суми"></option>
+        <option value="Хмельницький"></option>
+        <option value="Чернівці"></option>
+        <option value="Рівне"></option>
+        <option value="Кам'янське"></option>
+        <option value="Кропивницький"></option>
+        <option value="Івано-Франківськ"></option>
+        <option value="Кременчук"></option>
+        <option value="Тернопіль"></option>
+        <option value="Луцьк"></option>
+        <option value="Біла Церква"></option>
+        <option value="Ужгород"></option>
+        <option value="Нікополь"></option>
         <option value="Бровари"></option>
+        <option value="Павлоград"></option>
+        <option value="Бердянськ"></option>
+        <option value="Кам'янець-Подільський"></option>
+        <option value="Конотоп"></option>
+        <option value="Умань"></option>
+        <option value="Мукачево"></option>
+        <option value="Олександрія"></option>
+        <option value="Шостка"></option>
+        <option value="Бердичів"></option>
+        <option value="Дрогобич"></option>
+        <option value="Ніжин"></option>
+        <option value="Ізмаїл"></option>
+        <option value="Новомосковськ"></option>
+        <option value="Ковель"></option>
+        <option value="Сміла"></option>
+        <option value="Калуш"></option>
+        <option value="Коростень"></option>
+        <option value="Первомайськ"></option>
+        <option value="Коломия"></option>
+        <option value="Стрий"></option>
+        <option value="Чорноморськ"></option>
+        <option value="Бориспіль"></option>
         <option value="Ірпінь"></option>
         <option value="Буча"></option>
-        <option value="Біла Церква"></option>
-        <option value="Кам'янське"></option>
-        <option value="Кривий Ріг"></option>
+        <option value="Горішні Плавні"></option>
+        <option value="Світловодськ"></option>
+        <option value="Миргород"></option>
+        <option value="Лубни"></option>
+        <option value="Фастів"></option>
+        <option value="Васильків"></option>
+        <option value="Вишневе"></option>
+        <option value="Обухів"></option>
+        <option value="Боярка"></option>
+        <option value="Вишгород"></option>
+        <option value="Переяслав"></option>
+        <option value="Дубно"></option>
+        <option value="Нововолинськ"></option>
+        <option value="Шепетівка"></option>
+        <option value="Нетішин"></option>
+        <option value="Чортків"></option>
+        <option value="Хуст"></option>
+        <option value="Виноградів"></option>
+        <option value="Берегове"></option>
+        <option value="Трускавець"></option>
+        <option value="Самбір"></option>
+        <option value="Новий Розділ"></option>
+        <option value="Червоноград"></option>
+        <option value="Жовква"></option>
+        <option value="Яворів"></option>
+        <option value="Золочів"></option>
+        <option value="Броди"></option>
+        <option value="Жмеринка"></option>
+        <option value="Могилів-Подільський"></option>
+        <option value="Хмільник"></option>
+        <option value="Козятин"></option>
+        <option value="Севастополь"></option>
+        <option value="Сімферополь"></option>
+        <option value="Ялта"></option>
+        <option value="Донецьк"></option>
+        <option value="Луганськ"></option>
+        <option value="Маріуполь"></option>
+        <option value="Мелітополь"></option>
     </datalist>
 
     <footer>
@@ -4485,23 +4553,86 @@
             if (dClearBtn) dClearBtn.style.display = 'none';
         };
 
-        // Динамічне наповнення підказок міст з усіх оголошень
+        // Словник синонімів та альтернативних написань міст (укр / рос / скорочення)
+        const CITY_SYNONYMS = {
+            'киев': 'київ', 'київ': 'киев',
+            'харьков': 'харків', 'харків': 'харьков',
+            'львов': 'львів', 'львів': 'львов',
+            'одесса': 'одеса', 'одеса': 'одесса',
+            'днепр': 'дніпро', 'дніпро': 'днепр', 'днепропетровск': 'дніпро',
+            'запорожье': 'запоріжжя', 'запоріжжя': 'запорожье',
+            'николаев': 'миколаїв', 'миколаїв': 'николаев',
+            'винница': 'вінниця', 'вінниця': 'винница',
+            'чернигов': 'чернігів', 'чернігів': 'чернигов',
+            'черкассы': 'черкаси', 'черкаси': 'черкассы',
+            'сумы': 'суми', 'суми': 'сумы',
+            'житомир': 'житомир',
+            'хмельницкий': 'хмельницький', 'хмельницький': 'хмельницкий',
+            'ровно': 'рівне', 'рівне': 'ровно',
+            'черновцы': 'чернівці', 'чернівці': 'черновцы',
+            'кропивницкий': 'кропивницький', 'кировоград': 'кропивницький', 'кропивницький': 'кропивницкий',
+            'ивано-франковск': 'івано-франківськ', 'івано-франківськ': 'ивано-франковск',
+            'тернополь': 'тернопіль', 'тернопіль': 'тернополь',
+            'луцк': 'луцьк', 'луцьк': 'луцк',
+            'ужгород': 'ужгород',
+            'кривой рог': 'кривий ріг', 'кривий ріг': 'кривой рог',
+            'кременчуг': 'кременчук', 'кременчук': 'кременчуг',
+            'белая церковь': 'біла церква', 'біла церква': 'белая церковь',
+            'каменское': 'кам\'янське', 'кам\'янське': 'каменское', 'камянское': 'кам\'янське',
+            'горишние плавни': 'горішні плавні', 'горішні плавні': 'горишние плавни',
+            'никополь': 'нікополь', 'нікополь': 'никополь',
+            'павлоград': 'павлоград',
+            'бердянск': 'бердянськ', 'бердянськ': 'бердянск',
+            'северодонецк': 'сіверськодонецьк',
+            'мелитополь': 'мелітополь', 'мелітополь': 'мелитополь',
+            'мариуполь': 'маріуполь', 'маріуполь': 'мариуполь'
+        };
+
+        // Розумне очищення локації оголошення: витягує чисту назву міста або села, відсікаючи вулиці, поштомати та відділення
+        function extractCleanCity(locationStr) {
+            if (!locationStr || typeof locationStr !== 'string') return '';
+            const rawParts = locationStr.split(/[,;()\[\]]/).map(p => p.trim()).filter(Boolean);
+            if (!rawParts.length) return '';
+
+            const streetOrBranchRegex = /(вул|вулиц|просп|проспект|пров|провул|бульв|бульвар|майдан|площ|набережн|квартал|відділення|отделение|поштомат|почта|пошта|склад|буд|будинок|дом|кв|квартира|№|\b\d{1,5}\b)/i;
+
+            for (let part of rawParts) {
+                let cleaned = part.replace(/^(м\.|м\s|с\.|с\s|смт\.|смт\s|місто\s|село\s|селище\s|гор\.|г\.)/i, '').trim();
+                cleaned = cleaned.replace(/[-:]+$/, '').trim();
+                if (cleaned.length >= 2 && !streetOrBranchRegex.test(cleaned) && !/^\d+$/.test(cleaned)) {
+                    return cleaned.charAt(0).toUpperCase() + cleaned.slice(1);
+                }
+            }
+
+            let fallback = rawParts[0].replace(/^(м\.|м\s|с\.|с\s|смт\.|смт\s|місто\s|село\s|селище\s)/i, '').trim();
+            fallback = fallback.replace(/[-:]+$/, '').trim();
+            return fallback.length >= 2 ? (fallback.charAt(0).toUpperCase() + fallback.slice(1)) : '';
+        }
+
+        // Динамічне наповнення підказок міст з усіх активних оголошень
         function updateCityDatalist(listings) {
             const datalist = document.getElementById('citySuggestionsList');
-            if (!datalist || !listings || !listings.length) return;
-            const citiesSet = new Set([
-                'Київ', 'Кременчук', 'Харків', 'Львів', 'Дніпро', 'Одеса', 'Запоріжжя', 'Полтава',
-                'Вінниця', 'Черкаси', 'Івано-Франківськ', 'Тернопіль', 'Чернігів', 'Суми', 'Житомир',
-                'Хмельницький', 'Рівне', 'Чернівці', 'Кропивницький', 'Ужгород', 'Луцьк', 'Миколаїв',
-                'Горішні Плавні', 'Світловодськ', 'Бровари', 'Ірпінь', 'Буча', 'Біла Церква', 'Кам\'янське', 'Кривий Ріг'
-            ]);
-            listings.forEach(item => {
-                if (item.location) {
-                    const cityName = item.location.split(',')[0].trim();
-                    if (cityName && cityName.length > 2) citiesSet.add(cityName);
-                }
-            });
-            datalist.innerHTML = Array.from(citiesSet).sort().map(c => `<option value="${escapeHtml(c)}"></option>`).join('');
+            if (!datalist) return;
+            const defaultCities = [
+                'Київ', 'Харків', 'Одеса', 'Дніпро', 'Львів', 'Запоріжжя', 'Кривий Ріг', 'Миколаїв',
+                'Вінниця', 'Полтава', 'Чернігів', 'Черкаси', 'Житомир', 'Суми', 'Хмельницький',
+                'Чернівці', 'Рівне', 'Кам\'янське', 'Кропивницький', 'Івано-Франківськ', 'Кременчук',
+                'Тернопіль', 'Луцьк', 'Біла Церква', 'Ужгород', 'Нікополь', 'Бровари', 'Павлоград',
+                'Кам\'янець-Подільський', 'Конотоп', 'Умань', 'Мукачево', 'Олександрія', 'Шостка',
+                'Бердичів', 'Дрогобич', 'Ніжин', 'Ізмаїл', 'Новомосковськ', 'Ковель', 'Сміла',
+                'Калуш', 'Коростень', 'Первомайськ', 'Коломия', 'Стрий', 'Чорноморськ', 'Бориспіль',
+                'Ірпінь', 'Буча', 'Горішні Плавні', 'Світловодськ', 'Миргород', 'Лубни', 'Фастів'
+            ];
+            const citiesSet = new Set(defaultCities);
+            if (listings && listings.length) {
+                listings.forEach(item => {
+                    if (item.location) {
+                        const cleanCity = extractCleanCity(item.location);
+                        if (cleanCity && cleanCity.length >= 2) citiesSet.add(cleanCity);
+                    }
+                });
+            }
+            datalist.innerHTML = Array.from(citiesSet).sort((a, b) => a.localeCompare(b, 'uk')).map(c => `<option value="${escapeHtml(c)}"></option>`).join('');
         }
 
         // Функція вибору стану товару на десктопі
@@ -4598,10 +4729,12 @@
                 // 6. Тільки ТОП / VIP
                 if (vipOnly && !item.isFeatured) return false;
 
-                // 7. Пошук міста або локації (пошук за частковим збігом введеного міста)
+                // 7. Пошук міста або локації (вільне введення будь-якого міста, села чи локації + синоніми)
                 if (city) {
                     const itemLoc = (item.location || '').toLowerCase();
-                    if (!itemLoc.includes(city)) return false;
+                    const syn = (typeof CITY_SYNONYMS !== 'undefined' && CITY_SYNONYMS[city]) ? CITY_SYNONYMS[city] : null;
+                    const matched = itemLoc.includes(city) || (syn && itemLoc.includes(syn));
+                    if (!matched) return false;
                 }
 
                 return true;
