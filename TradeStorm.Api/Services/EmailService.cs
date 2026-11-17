@@ -402,7 +402,8 @@ public class EmailService : IEmailService
         if (!string.IsNullOrWhiteSpace(brevoKey))
         {
             anyProviderConfigured = true;
-            var (ok, err) = await TrySendViaBrevoAsync(brevoKey, cleanFrom, toEmail, subject, htmlBody);
+            var brevoSender = GetFirstConfigOrEnv(new[] { "Brevo:SenderEmail", "Email:BrevoSenderEmail" }, new[] { "BREVO_SENDER_EMAIL", "BREVO_FROM" }, cleanFrom);
+            var (ok, err) = await TrySendViaBrevoAsync(brevoKey, brevoSender, toEmail, subject, htmlBody);
             if (ok)
             {
                 _lastAttempt = new EmailDeliveryReport("BrevoHttpsApi", true, "Delivered via Brevo HTTPS API", DateTime.UtcNow);
@@ -641,7 +642,7 @@ public class EmailService : IEmailService
             {
                 sender = new { name = "LoopMarket", email = fromEmail },
                 to = new[] { new { email = toEmail } },
-                replyTo = new { name = "LoopMarket", email = "loopmarketua@gmail.com" },
+                replyTo = new { name = "LoopMarket", email = fromEmail },
                 subject,
                 htmlContent = htmlBody
             }), Encoding.UTF8, "application/json");
