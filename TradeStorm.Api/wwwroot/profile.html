@@ -4716,6 +4716,7 @@
 
         // ==================== МОДАЛЬНИЙ ІНТЕРФЕЙС ПІДТВЕРДЖЕНЬ ТА ВІДПРАВКИ (ХОЛСТ) ====================
         let currentShipOrderId = null;
+        let currentShipOrderCode = '';
         let currentCarrier = 'novaposhta';
         let currentServiceOrderId = null;
         let currentServiceOrderPrice = 0;
@@ -4747,24 +4748,29 @@
         };
 
         // 1. ВІДПРАВКА ТОВАРУ ТА ВВЕДЕННЯ ТТН
-        window.openShipOrderModal = function(orderId, isService, currentPrice = 0) {
+        window.openShipOrderModal = function(orderId, isService, currentPrice = 0, orderCode = '') {
             if (isService) {
                 openServiceCompleteModal(orderId, currentPrice);
                 return;
             }
 
             currentShipOrderId = orderId;
-            document.getElementById('shipModalSubtitle').innerText = `Замовлення ${currentShipOrderCode}`;
+            currentShipOrderCode = orderCode || ('#' + orderId);
+            const subtitleEl = document.getElementById('shipModalSubtitle');
+            if (subtitleEl) subtitleEl.innerText = `Замовлення ${currentShipOrderCode}`;
             const input = document.getElementById('shipTtnInput');
-            input.value = '';
+            if (input) input.value = '';
             selectCarrier('novaposhta');
-            document.getElementById('shippingModal').classList.add('active');
-            setTimeout(() => input.focus(), 150);
+            const modal = document.getElementById('shippingModal');
+            if (modal) modal.classList.add('active');
+            if (input) setTimeout(() => input.focus(), 150);
         };
 
         window.closeShippingModal = function() {
-            document.getElementById('shippingModal').classList.remove('active');
+            const modal = document.getElementById('shippingModal');
+            if (modal) modal.classList.remove('active');
             currentShipOrderId = null;
+            currentShipOrderCode = '';
         };
 
         window.selectCarrier = function(carrier) {
