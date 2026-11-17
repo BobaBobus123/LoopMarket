@@ -445,6 +445,9 @@ using (var scope = app.Services.CreateScope())
             DatabaseSchemaInitializer.EnsureMissingTablesAndColumns(db, isPostgres: true);
             try { db.Database.ExecuteSqlRaw(@"CREATE INDEX IF NOT EXISTS ""IX_Messages_Sender_Receiver_Id"" ON ""Messages""(""SenderId"", ""ReceiverId"", ""Id"");"); } catch {}
             try { db.Database.ExecuteSqlRaw(@"CREATE INDEX IF NOT EXISTS ""IX_Messages_Receiver_IsRead"" ON ""Messages""(""ReceiverId"", ""IsRead"");"); } catch {}
+
+            // Автоматична міграція даних із SQLite, якщо база PostgreSQL ще порожня
+            TradeStorm.Api.Data.SqliteToPostgresMigrator.MigrateIfTargetEmpty(db, builder.Environment.ContentRootPath);
         }
         catch {}
     }

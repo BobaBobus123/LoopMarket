@@ -1371,8 +1371,13 @@ public class UsersController : ControllerBase
     [EnableRateLimiting("AuthRateLimit")]
     public async Task<IActionResult> Login([FromBody] LoginDto dto)
     {
+        if (dto == null || string.IsNullOrWhiteSpace(dto.Email) || string.IsNullOrWhiteSpace(dto.Password))
+        {
+            return BadRequest(new { error = "Вкажіть email та пароль для входу." });
+        }
+
         var clientIp = ResolveRequestIp();
-        var emailKey = (dto?.Email ?? string.Empty).Trim().ToLowerInvariant();
+        var emailKey = dto.Email.Trim().ToLowerInvariant();
 
         // 1. Перевірка блокування від брутфорсу
         if (_loginAttempts.TryGetValue(emailKey, out var tracker) && tracker.LockoutUntil.HasValue)
@@ -1395,11 +1400,11 @@ public class UsersController : ControllerBase
         var user = await _context.Users.FirstOrDefaultAsync(u => u.Email.ToLower() == emailKey);
 
         bool isPasswordValid = false;
-        if (user != null)
+        if (user != null && !string.IsNullOrEmpty(user.PasswordHash))
         {
             try
             {
-                var verifyResult = _passwordHasher.VerifyHashedPassword(user, user.PasswordHash, dto.Password);
+                var verifyResult = _passwordHasher.VerifyHashedPassword(user, user.PasswordHash ?? string.Empty, dto.Password);
                 if (verifyResult == PasswordVerificationResult.Success || verifyResult == PasswordVerificationResult.SuccessRehashNeeded)
                 {
                     isPasswordValid = true;
@@ -1410,7 +1415,7 @@ public class UsersController : ControllerBase
                 // Зворотна сумісність для старих відкритих паролів
             }
 
-            if (!isPasswordValid && user.PasswordHash == dto.Password)
+            if (!isPasswordValid && user.PasswordHash != null && user.PasswordHash == dto.Password)
             {
                 user.PasswordHash = _passwordHasher.HashPassword(user, dto.Password);
                 await _context.SaveChangesAsync();
@@ -2713,7 +2718,9 @@ public class UsersController : ControllerBase
 
 
         // Захист головного адміністратора (Нікіти)
-        if (string.Equals(user.Email, "nikitazhidenko@gmail.com", StringComparison.OrdinalIgnoreCase) ||
+        if (user.Id == 1 ||
+            string.Equals(user.Email, "admin.root@loopmarket.internal", StringComparison.OrdinalIgnoreCase) ||
+            string.Equals(user.Email, "nikitazhidenko@gmail.com", StringComparison.OrdinalIgnoreCase) ||
             string.Equals(user.Email, "nikitazidenko@gmail.com", StringComparison.OrdinalIgnoreCase))
         {
             return BadRequest(new { error = "Головного адміністратора видалити неможливо. Він закріплений назавжди." });
@@ -3887,7 +3894,7 @@ public class UsersController : ControllerBase
                 return BadRequest(new { error = "Для підтвердження видалення введіть ваш поточний пароль." });
             }
 
-            var verifyResult = _passwordHasher.VerifyHashedPassword(user, user.PasswordHash, dto.Password);
+            var verifyResult = _passwordHasher.VerifyHashedPassword(user, user.PasswordHash ?? string.Empty, dto.Password);
             if (verifyResult == PasswordVerificationResult.Failed && user.PasswordHash != dto.Password)
             {
                 return BadRequest(new { error = "Невірний пароль. Видалення акаунта відхилено." });
