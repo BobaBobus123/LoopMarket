@@ -1094,7 +1094,163 @@
             flex-shrink: 0;
         }
 
-    </style>
+    
+        /* Ambient Background Glow */
+        .ambient-glow {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(110px);
+            pointer-events: none;
+            z-index: 0;
+            opacity: 0.45;
+            transition: opacity 0.5s ease;
+        }
+
+        [data-theme="dark"] .glow-1 {
+            width: 520px;
+            height: 520px;
+            background: radial-gradient(circle, rgba(16, 185, 129, 0.28) 0%, rgba(16, 185, 129, 0) 70%);
+            top: 5%;
+            left: 10%;
+        }
+
+        [data-theme="dark"] .glow-2 {
+            width: 560px;
+            height: 560px;
+            background: radial-gradient(circle, rgba(2, 132, 199, 0.22) 0%, rgba(2, 132, 199, 0) 70%);
+            bottom: 5%;
+            right: 10%;
+        }
+
+        [data-theme="light"] .glow-1 {
+            width: 450px;
+            height: 450px;
+            background: radial-gradient(circle, rgba(16, 185, 129, 0.16) 0%, rgba(16, 185, 129, 0) 70%);
+            top: 5%;
+            left: 15%;
+        }
+
+        [data-theme="light"] .glow-2 {
+            width: 500px;
+            height: 500px;
+            background: radial-gradient(circle, rgba(2, 132, 199, 0.12) 0%, rgba(2, 132, 199, 0) 70%);
+            bottom: 5%;
+            right: 15%;
+        }
+
+        /* Banner badge */
+        .banner-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 5px 12px;
+            background: rgba(16, 185, 129, 0.18);
+            border: 1px solid rgba(16, 185, 129, 0.35);
+            border-radius: 20px;
+            color: #34d399;
+            font-size: 0.76rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            margin-bottom: 16px;
+            width: fit-content;
+        }
+
+        .badge-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: #10b981;
+            box-shadow: 0 0 8px #10b981;
+        }
+
+        /* Stats Grid */
+        .banner-stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin: 22px 0 18px 0;
+        }
+
+        .banner-stat-card {
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 12px 14px;
+            backdrop-filter: blur(8px);
+            transition: all 0.2s ease;
+        }
+
+        .banner-stat-card:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: rgba(16, 185, 129, 0.4);
+            transform: translateY(-2px);
+        }
+
+        .stat-number {
+            font-size: 1.45rem;
+            font-weight: 900;
+            color: #34d399;
+            line-height: 1.1;
+            letter-spacing: -0.5px;
+        }
+
+        .stat-desc {
+            font-size: 0.74rem;
+            color: rgba(255, 255, 255, 0.75);
+            margin-top: 4px;
+            font-weight: 600;
+            line-height: 1.25;
+        }
+
+        /* Security Pill */
+        .banner-security-pill {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: rgba(15, 23, 42, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 10px;
+            padding: 10px 14px;
+            font-size: 0.78rem;
+            color: rgba(255, 255, 255, 0.85);
+            line-height: 1.35;
+        }
+
+        /* Support Bar */
+        .auth-support-bar {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 24px;
+            font-size: 0.82rem;
+            color: var(--text-muted);
+            position: relative;
+            z-index: 2;
+        }
+
+        .support-link {
+            color: var(--text-main);
+            text-decoration: none;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            transition: color 0.2s;
+        }
+
+        .support-link:hover {
+            color: #10b981;
+            text-decoration: underline;
+        }
+
+        .support-divider {
+            color: var(--border-color);
+            opacity: 0.7;
+        }
+</style>
 
 </head>
 
@@ -1119,44 +1275,69 @@
     </header>
 
     <main>
+        <!-- 5. Фонове преміальне освітлення (Ambient Mesh Glow) -->
+        <div class="ambient-glow glow-1"></div>
+        <div class="ambient-glow glow-2"></div>
+        <div style="width: 100%; max-width: 1020px; display: flex; flex-direction: column; align-items: center; position: relative; z-index: 1;">
 
         <div class="auth-wrapper">
 
-            <!-- Лівий промо-банер -->
+            <!-- Лівий промо-банер з живою статистикою та бейджами довіри -->
 
             <div class="auth-banner">
 
-                <h2>Ласкаво просимо!</h2>
+                <div class="banner-badge">
+                    <span class="badge-dot"></span> Офіційний маркетплейс
+                </div>
 
-                <p>LoopMarket — безпечний та надійний маркетплейс, де кожен акаунт верифіковано для захисту від шахраїв.</p>
+                <h2 id="bannerHeading">Ласкаво просимо!</h2>
+
+                <p id="bannerSubtext">LoopMarket — безпечний та надійний маркетплейс, де кожен акаунт верифіковано для захисту від шахраїв.</p>
 
                 <ul class="banner-features">
 
                     <li>
-
                         <div class="feature-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg></div>
-
-                        <span>100% перевірені користувачі</span>
-
+                        <span>100% перевірені акаунти через Telegram</span>
                     </li>
 
                     <li>
-
                         <div class="feature-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/></svg></div>
-
-                        <span>Жодних прихованих комісій</span>
-
+                        <span>Жодних прихованих комісій за розміщення</span>
                     </li>
 
                     <li>
-
-                        <div class="feature-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg></div>
-
-                        <span>Миттєвий захист через Telegram</span>
-
+                        <div class="feature-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 18H3c-.6 0-1-.4-1-1V7c0-.6.4-1 1-1h10c.6 0 1 .4 1 1v11"/><path d="M14 9h4l4 4v4c0 .6-.4 1-1 1h-2"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/></svg></div>
+                        <span>Доставка Новою Поштою та Укрпоштою</span>
                     </li>
 
                 </ul>
+
+                <!-- 1. Жива статистика маркетплейсу -->
+                <div class="banner-stats-grid">
+                    <div class="banner-stat-card">
+                        <div class="stat-number">0 ₴</div>
+                        <div class="stat-desc">Комісія за продаж</div>
+                    </div>
+                    <div class="banner-stat-card">
+                        <div class="stat-number">15 хв</div>
+                        <div class="stat-desc">Швидкий відгук</div>
+                    </div>
+                    <div class="banner-stat-card">
+                        <div class="stat-number">100%</div>
+                        <div class="stat-desc">TG-верифікація</div>
+                    </div>
+                    <div class="banner-stat-card">
+                        <div class="stat-number">24/7</div>
+                        <div class="stat-desc">Підтримка бота</div>
+                    </div>
+                </div>
+
+                <!-- Гарантія безпеки -->
+                <div class="banner-security-pill">
+                    <svg class="loop-svg-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+                    <span>Двоетапний захист, збереження даних згідно з GDPR</span>
+                </div>
 
             </div>
 
@@ -1525,6 +1706,19 @@
 
         </div>
 
+            <!-- 6. Швидка допомога для новачків -->
+            <div class="auth-support-bar">
+                <span>Потрібна допомога?</span>
+                <a href="https://t.me/LoopMarketSupport" target="_blank" rel="noopener" class="support-link">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
+                    @LoopMarketSupport у Telegram
+                </a>
+                <span class="support-divider">•</span>
+                <a href="/safety.html" target="_blank" class="support-link">Центр безпеки</a>
+                <span class="support-divider">•</span>
+                <a href="/terms.html" target="_blank" class="support-link">Умови платформи</a>
+            </div>
+        </div>
     </main>
 
     <footer>
@@ -1749,6 +1943,9 @@
 
             document.getElementById('errorMsg').innerText = '';
 
+            const bannerH = document.getElementById('bannerHeading');
+            const bannerS = document.getElementById('bannerSubtext');
+
             if (tab === 'login') {
 
                 document.getElementById('tabLogin').classList.add('active');
@@ -1759,6 +1956,9 @@
 
                 document.getElementById('registerForm').style.display = 'none';
 
+                if (bannerH) bannerH.innerText = 'Ласкаво просимо!';
+                if (bannerS) bannerS.innerText = 'LoopMarket — безпечний та надійний маркетплейс, де кожен акаунт верифіковано для захисту від шахраїв.';
+
             } else {
 
                 document.getElementById('tabRegister').classList.add('active');
@@ -1768,6 +1968,9 @@
                 document.getElementById('registerForm').style.display = 'block';
 
                 document.getElementById('loginForm').style.display = 'none';
+
+                if (bannerH) bannerH.innerText = 'Приєднуйтесь до нас!';
+                if (bannerS) bannerS.innerText = 'Створюйте оголошення безкоштовно, знаходьте покупців у своєму місті та продавайте безпечно.';
 
                 loadRegisterCaptcha();
 
