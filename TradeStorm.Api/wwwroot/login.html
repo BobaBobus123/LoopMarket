@@ -1179,40 +1179,85 @@
             box-shadow: 0 0 8px #10b981;
         }
 
-        /* 1. Жива статистика маркетплейсу (Окремий горизонтальний блок) */
-        .auth-stats-strip {
+        /* 3-Колонковий Widescreen Layout для використання простору з боків */
+        .auth-page-container {
             width: 100%;
-            max-width: 1020px;
+            max-width: 1460px;
             display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: 16px;
-            margin-top: 28px;
+            grid-template-columns: 280px minmax(0, 840px) 280px;
+            gap: 24px;
+            align-items: start;
+            justify-content: center;
             position: relative;
-            z-index: 2;
+            z-index: 1;
+        }
+
+        .auth-center-area {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 100%;
+        }
+
+        .auth-side-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .side-panel-header {
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+            padding: 0 4px;
+            margin-bottom: 4px;
+        }
+
+        .side-panel-badge {
+            font-size: 0.72rem;
+            font-weight: 800;
+            letter-spacing: 0.8px;
+            color: #10b981;
+            text-transform: uppercase;
+        }
+
+        .side-panel-header h3 {
+            font-size: 1.12rem;
+            font-weight: 800;
+            color: var(--text-main);
+            margin: 0;
+            line-height: 1.3;
+        }
+
+        .side-stat-cards,
+        .side-feature-cards {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
         }
 
         .auth-stat-card {
             background: var(--surface);
             border: 1px solid var(--border-color);
-            border-radius: 18px;
-            padding: 16px 18px;
+            border-radius: 16px;
+            padding: 14px 16px;
             display: flex;
             align-items: center;
-            gap: 14px;
-            box-shadow: 0 4px 18px rgba(0, 0, 0, 0.04);
+            gap: 12px;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.04);
             transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
         }
 
         .auth-stat-card:hover {
             transform: translateY(-2px);
             border-color: #10b981;
-            box-shadow: 0 10px 24px rgba(16, 185, 129, 0.12);
+            box-shadow: 0 10px 22px rgba(16, 185, 129, 0.12);
         }
 
         .stat-icon-wrap {
-            width: 44px;
-            height: 44px;
-            border-radius: 12px;
+            width: 42px;
+            height: 42px;
+            border-radius: 11px;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -1230,7 +1275,7 @@
         }
 
         .stat-number {
-            font-size: 1.45rem;
+            font-size: 1.35rem;
             font-weight: 900;
             color: #10b981;
             line-height: 1.1;
@@ -1238,42 +1283,30 @@
         }
 
         .stat-title {
-            font-size: 0.88rem;
+            font-size: 0.86rem;
             font-weight: 700;
             color: var(--text-main);
-            margin-top: 4px;
+            margin-top: 3px;
             line-height: 1.2;
         }
 
         .stat-subtitle {
-            font-size: 0.74rem;
+            font-size: 0.72rem;
             color: var(--text-muted);
             margin-top: 2px;
             line-height: 1.25;
             font-weight: 500;
         }
 
-        /* 2. Ключові переваги маркетплейсу (3 окремі розширені картки) */
-        .auth-features-strip {
-            width: 100%;
-            max-width: 1020px;
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 16px;
-            margin-top: 16px;
-            position: relative;
-            z-index: 2;
-        }
-
         .auth-feature-box {
             background: var(--surface);
             border: 1px solid var(--border-color);
-            border-radius: 18px;
-            padding: 20px 20px;
+            border-radius: 16px;
+            padding: 16px 16px;
             display: flex;
             align-items: flex-start;
-            gap: 14px;
-            box-shadow: 0 4px 18px rgba(0, 0, 0, 0.04);
+            gap: 12px;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.04);
             transition: transform 0.2s ease, border-color 0.2s ease;
         }
 
@@ -1283,9 +1316,9 @@
         }
 
         .feature-box-icon {
-            width: 42px;
-            height: 42px;
-            border-radius: 12px;
+            width: 38px;
+            height: 38px;
+            border-radius: 11px;
             background: rgba(16, 185, 129, 0.12);
             border: 1px solid rgba(16, 185, 129, 0.25);
             display: flex;
@@ -1298,11 +1331,11 @@
         .feature-box-text {
             display: flex;
             flex-direction: column;
-            gap: 6px;
+            gap: 4px;
         }
 
         .feature-box-text h4 {
-            font-size: 0.96rem;
+            font-size: 0.92rem;
             font-weight: 800;
             color: var(--text-main);
             margin: 0;
@@ -1310,21 +1343,20 @@
         }
 
         .feature-box-text p {
-            font-size: 0.82rem;
+            font-size: 0.79rem;
             color: var(--text-muted);
-            line-height: 1.45;
+            line-height: 1.4;
             margin: 0;
             font-weight: 500;
         }
 
-        /* 3. Підтримка та безпека */
         .auth-support-bar {
             display: flex;
             align-items: center;
             justify-content: center;
             gap: 12px;
             flex-wrap: wrap;
-            margin-top: 26px;
+            margin-top: 22px;
             margin-bottom: 8px;
             font-size: 0.84rem;
             color: var(--text-muted);
@@ -1352,12 +1384,49 @@
             opacity: 0.7;
         }
 
-        /* Responsive */
-        @media (max-width: 960px) {
-            .auth-stats-strip {
+        /* Responsive adaptation */
+        @media (max-width: 1250px) {
+            .auth-page-container {
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                max-width: 1020px;
+                gap: 20px;
+            }
+
+            .auth-side-panel {
+                width: 100%;
+            }
+
+            .side-stat-cards {
+                display: grid;
+                grid-template-columns: repeat(4, 1fr);
+                gap: 14px;
+            }
+
+            .side-feature-cards {
+                display: grid;
+                grid-template-columns: repeat(3, 1fr);
+                gap: 14px;
+            }
+
+            .auth-center-area {
+                order: 1;
+            }
+            .auth-side-left {
+                order: 2;
+                margin-top: 10px;
+            }
+            .auth-side-right {
+                order: 3;
+            }
+        }
+
+        @media (max-width: 900px) {
+            .side-stat-cards {
                 grid-template-columns: repeat(2, 1fr);
             }
-            .auth-features-strip {
+            .side-feature-cards {
                 grid-template-columns: 1fr;
             }
         }
@@ -1385,14 +1454,14 @@
         }
 
         @media (max-width: 520px) {
-            .auth-stats-strip {
+            .side-stat-cards {
                 grid-template-columns: 1fr;
             }
             .auth-stat-card {
-                padding: 14px 14px;
+                padding: 12px 14px;
             }
-            .auth-features-strip {
-                gap: 12px;
+            .side-feature-cards {
+                gap: 10px;
             }
         }
 </style>
@@ -1431,9 +1500,65 @@
         <!-- 5. Фонове преміальне освітлення (Ambient Mesh Glow) -->
         <div class="ambient-glow glow-1"></div>
         <div class="ambient-glow glow-2"></div>
-        <div style="width: 100%; max-width: 1020px; display: flex; flex-direction: column; align-items: center; position: relative; z-index: 1;">
+        <div class="auth-page-container">
 
-        <div class="auth-wrapper">
+            <!-- ЛІВИЙ БЛОК: СТАТИСТИКА ТА ПОКАЗНИКИ ДОВІРИ -->
+            <aside class="auth-side-panel auth-side-left">
+                <div class="side-panel-header">
+                    <span class="side-panel-badge">СТАТИСТИКА</span>
+                    <h3>Показники платформи</h3>
+                </div>
+
+                <div class="side-stat-cards">
+                    <div class="auth-stat-card">
+                        <div class="stat-icon-wrap stat-icon-green">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><path d="m16 8-8 8"/><path d="M9 9h.01"/><path d="M15 15h.01"/></svg>
+                        </div>
+                        <div class="stat-content">
+                            <div class="stat-number">0 ₴</div>
+                            <div class="stat-title">Комісія за продаж</div>
+                            <div class="stat-subtitle">100% заробітку продавцю</div>
+                        </div>
+                    </div>
+
+                    <div class="auth-stat-card">
+                        <div class="stat-icon-wrap stat-icon-blue">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                        </div>
+                        <div class="stat-content">
+                            <div class="stat-number">15 хв</div>
+                            <div class="stat-title">Швидкий відгук</div>
+                            <div class="stat-subtitle">Миттєве спілкування в чаті</div>
+                        </div>
+                    </div>
+
+                    <div class="auth-stat-card">
+                        <div class="stat-icon-wrap stat-icon-purple">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+                        </div>
+                        <div class="stat-content">
+                            <div class="stat-number">100%</div>
+                            <div class="stat-title">Захищені профілі</div>
+                            <div class="stat-subtitle">Безпека без фейків і ботів</div>
+                        </div>
+                    </div>
+
+                    <div class="auth-stat-card">
+                        <div class="stat-icon-wrap stat-icon-amber">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
+                        </div>
+                        <div class="stat-content">
+                            <div class="stat-number">24/7</div>
+                            <div class="stat-title">Підтримка в TG</div>
+                            <div class="stat-subtitle">Сповіщення та допомога онлайн</div>
+                        </div>
+                    </div>
+                </div>
+            </aside>
+
+            <!-- ЦЕНТРАЛЬНИЙ БЛОК: АВТОРИЗАЦІЯ ТА РЕЄСТРАЦІЯ -->
+            <div class="auth-center-area">
+                <div class="auth-wrapper">
 
             <!-- Лівий промо-банер (Чистий, просторий, не перевантажений) -->
             <div class="auth-banner">
@@ -1824,100 +1949,62 @@
 
             </div>
 
-        </div>
-
-            <!-- 2. ОКРЕМИЙ БЛОК: ЖИВА СТАТИСТИКА ТА ПОКАЗНИКИ ДОВІРИ -->
-            <div class="auth-stats-strip">
-                <div class="auth-stat-card">
-                    <div class="stat-icon-wrap stat-icon-green">
-                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><path d="m16 8-8 8"/><path d="M9 9h.01"/><path d="M15 15h.01"/></svg>
-                    </div>
-                    <div class="stat-content">
-                        <div class="stat-number">0 ₴</div>
-                        <div class="stat-title">Комісія за продаж</div>
-                        <div class="stat-subtitle">100% заробітку продавцю</div>
-                    </div>
                 </div>
 
-                <div class="auth-stat-card">
-                    <div class="stat-icon-wrap stat-icon-blue">
-                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-                    </div>
-                    <div class="stat-content">
-                        <div class="stat-number">15 хв</div>
-                        <div class="stat-title">Швидкий відгук</div>
-                        <div class="stat-subtitle">Миттєве спілкування в чаті</div>
-                    </div>
-                </div>
-
-                <div class="auth-stat-card">
-                    <div class="stat-icon-wrap stat-icon-purple">
-                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
-                    </div>
-                    <div class="stat-content">
-                        <div class="stat-number">100%</div>
-                        <div class="stat-title">Захищені профілі</div>
-                        <div class="stat-subtitle">Безпека без фейків і ботів</div>
-                    </div>
-                </div>
-
-                <div class="auth-stat-card">
-                    <div class="stat-icon-wrap stat-icon-amber">
-                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
-                    </div>
-                    <div class="stat-content">
-                        <div class="stat-number">24/7</div>
-                        <div class="stat-title">Підтримка в TG</div>
-                        <div class="stat-subtitle">Сповіщення та допомога онлайн</div>
-                    </div>
+                <!-- Підтримка під карткою -->
+                <div class="auth-support-bar">
+                    <span>Маєте запитання або потрібна допомога?</span>
+                    <a href="https://t.me/LoopMarketSupport" target="_blank" rel="noopener" class="support-link">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
+                        @LoopMarketSupport у Telegram
+                    </a>
+                    <span class="support-divider">•</span>
+                    <a href="/safety.html" target="_blank" class="support-link">Центр безпеки</a>
+                    <span class="support-divider">•</span>
+                    <a href="/terms.html" target="_blank" class="support-link">Умови платформи</a>
                 </div>
             </div>
 
-            <!-- 3. ОКРЕМИЙ БЛОК: КЛЮЧОВІ ПЕРЕВАГИ МАРКЕТПЛЕЙСУ (3 розширені окремі картки) -->
-            <div class="auth-features-strip">
-                <div class="auth-feature-box">
-                    <div class="feature-box-icon">
-                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><circle cx="12" cy="11" r="3"/><path d="m9.5 15.5 5-5"/></svg>
-                    </div>
-                    <div class="feature-box-text">
-                        <h4>Двоетапний захист акаунта</h4>
-                        <p>Підтвердження скидання пароля та важливих дій через Telegram захищає ваш профіль від несанкціонованого доступу.</p>
-                    </div>
+            <!-- ПРАВИЙ БЛОК: КЛЮЧОВІ ПЕРЕВАГИ ТА ГАРАНТІЇ -->
+            <aside class="auth-side-panel auth-side-right">
+                <div class="side-panel-header">
+                    <span class="side-panel-badge">ПЕРЕВАГИ</span>
+                    <h3>Чому LoopMarket?</h3>
                 </div>
 
-                <div class="auth-feature-box">
-                    <div class="feature-box-icon">
-                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2.2"><path d="M5 18H3c-.6 0-1-.4-1-1V7c0-.6.4-1 1-1h10c.6 0 1 .4 1 1v11"/><path d="M14 9h4l4 4v4c0 .6-.4 1-1 1h-2"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/></svg>
+                <div class="side-feature-cards">
+                    <div class="auth-feature-box">
+                        <div class="feature-box-icon">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><circle cx="12" cy="11" r="3"/><path d="m9.5 15.5 5-5"/></svg>
+                        </div>
+                        <div class="feature-box-text">
+                            <h4>Двоетапний захист</h4>
+                            <p>Підтвердження скидання пароля та дій через Telegram захищає ваш профіль від зламу.</p>
+                        </div>
                     </div>
-                    <div class="feature-box-text">
-                        <h4>Доставка Новою Поштою та Укрпоштою</h4>
-                        <p>Домовляйтесь про зручну відправку товарів у будь-яке відділення чи поштомат по всій Україні безпосередньо з покупцем.</p>
+
+                    <div class="auth-feature-box">
+                        <div class="feature-box-icon">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2.2"><path d="M5 18H3c-.6 0-1-.4-1-1V7c0-.6.4-1 1-1h10c.6 0 1 .4 1 1v11"/><path d="M14 9h4l4 4v4c0 .6-.4 1-1 1h-2"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/></svg>
+                        </div>
+                        <div class="feature-box-text">
+                            <h4>Доставка по Україні</h4>
+                            <p>Зручна відправка товарів через Нову Пошту чи Укрпошту в будь-яке відділення або поштомат.</p>
+                        </div>
+                    </div>
+
+                    <div class="auth-feature-box">
+                        <div class="feature-box-icon">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2.2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><line x1="9" x2="15" y1="10" y2="10"/><line x1="12" x2="12" y1="7" y2="13"/></svg>
+                        </div>
+                        <div class="feature-box-text">
+                            <h4>Вбудований чат</h4>
+                            <p>Миттєве листування з покупцями та сповіщення про нові відгуки просто у ваш Telegram.</p>
+                        </div>
                     </div>
                 </div>
+            </aside>
 
-                <div class="auth-feature-box">
-                    <div class="feature-box-icon">
-                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2.2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><line x1="9" x2="15" y1="10" y2="10"/><line x1="12" x2="12" y1="7" y2="13"/></svg>
-                    </div>
-                    <div class="feature-box-text">
-                        <h4>Вбудований чат та Telegram-сповіщення</h4>
-                        <p>Миттєво відповідайте на повідомлення та отримуйте сповіщення про нові відгуки й замовлення просто у свій месенджер.</p>
-                    </div>
-                </div>
-            </div>
-
-            <!-- 4. ОКРЕМИЙ БЛОК: СЛУЖБА ПІДТРИМКИ ТА БЕЗПЕКИ -->
-            <div class="auth-support-bar">
-                <span>Маєте запитання або потрібна допомога зі входом?</span>
-                <a href="https://t.me/LoopMarketSupport" target="_blank" rel="noopener" class="support-link">
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
-                    @LoopMarketSupport у Telegram
-                </a>
-                <span class="support-divider">•</span>
-                <a href="/safety.html" target="_blank" class="support-link">Центр безпеки</a>
-                <span class="support-divider">•</span>
-                <a href="/terms.html" target="_blank" class="support-link">Умови платформи</a>
-            </div>
         </div>
     </main>
 
