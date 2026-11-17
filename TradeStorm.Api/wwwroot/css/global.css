@@ -22,22 +22,22 @@
     --brand-emerald-border: rgba(16, 185, 129, 0.3);
 
     /* Canvas & Surfaces (Soft Comfort Light Theme, no hospital glare) */
-    --bg-canvas: #f8fafc;               /* Slate 100 - comfortable, familiar background */
-    --bg-subtle: #e2e8f0;               /* Slate 200 */
+    --bg-canvas: #f7f4ed;               /* Warm comfortable beige canvas */
+    --bg-subtle: #ede8de;               /* Soft warm beige accent */
     --surface-card: #ffffff;
     --surface-elevated: #ffffff;
     --surface-glass: rgba(255, 255, 255, 0.94);
     --surface-backdrop: rgba(15, 23, 42, 0.45);
 
     /* Typography & Contrast */
-    --text-primary: #0f172a;            /* Crisp Slate 900 */
-    --text-secondary: #334155;          /* Slate 700 */
-    --text-muted: #64748b;              /* Slate 500 */
+    --text-primary: #1c1917;            /* Warm stone-900 */
+    --text-secondary: #44403c;          /* Warm stone-700 */
+    --text-muted: #78716c;              /* Warm stone-500 */
     --text-inverse: #ffffff;
 
     /* Borders & Distinct Edges */
-    --border-subtle: #e2e8f0;
-    --border-default: #e2e8f0;          /* Slate 300 - clear, high-contrast borders */
+    --border-subtle: #eee9e0;
+    --border-default: #e5dfd5;          /* Warm stone border */
     --border-strong: #94a3b8;
     --border-focus: #10b981;
 
@@ -222,8 +222,8 @@ body {
 [data-theme="light"] header,
 html:not([data-theme="dark"]) header {
     background: rgba(255, 255, 255, 0.95) !important;
-    border-bottom: 1.5px solid #cbd5e1 !important;
-    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04) !important;
+    border-bottom: 1.5px solid #e5dfd5 !important;
+    box-shadow: 0 2px 10px rgba(28, 25, 23, 0.04) !important;
 }
 
 [data-theme="light"] .card,
@@ -233,8 +233,8 @@ html:not([data-theme="dark"]) header {
 [data-theme="light"] .auth-card,
 html:not([data-theme="dark"]) .card {
     background: #ffffff !important;
-    border: 1.5px solid #cbd5e1 !important;
-    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06) !important;
+    border: 1.5px solid #e5dfd5 !important;
+    box-shadow: 0 4px 14px rgba(28, 25, 23, 0.05) !important;
 }
 
 [data-theme="light"] .modern-input,
@@ -246,8 +246,8 @@ html:not([data-theme="dark"]) .card {
 [data-theme="light"] select,
 html:not([data-theme="dark"]) .modern-input {
     background: #ffffff !important;
-    border: 1.5px solid #cbd5e1 !important;
-    color: #0f172a !important;
+    border: 1.5px solid #e5dfd5 !important;
+    color: #1c1917 !important;
 }
 
 [data-theme="light"] .modern-input:focus,
@@ -266,9 +266,9 @@ html:not([data-theme="dark"]) .card-price {
 
 [data-theme="light"] .trust-banner,
 html:not([data-theme="dark"]) .trust-banner {
-    background: #e2e8f0 !important;
-    border-bottom: 1px solid #cbd5e1 !important;
-    color: #334155 !important;
+    background: #ede8de !important;
+    border-bottom: 1px solid #e5dfd5 !important;
+    color: #44403c !important;
 }
 
 /* ==========================================================================
