@@ -150,6 +150,7 @@ builder.Services.AddHostedService<QueuedHostedService>();
 builder.Services.AddScoped<IExternalAuthService, ExternalAuthService>();
 builder.Services.AddSingleton<ICaptchaService, CaptchaService>();
 builder.Services.AddHttpClient("EmailApiClient", client => { client.Timeout = TimeSpan.FromSeconds(10); });
+builder.Services.AddHttpClient<TradeStorm.Api.Services.ICloudinaryStorageService, TradeStorm.Api.Services.CloudinaryStorageService>(client => { client.Timeout = TimeSpan.FromSeconds(30); });
 builder.Services.AddSingleton<IEmailService, EmailService>();
 
 // Стандартний ASP.NET Core Health Check (Етап 1)

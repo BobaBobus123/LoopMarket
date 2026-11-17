@@ -18,11 +18,13 @@ public class ImagesController : ControllerBase
 {
     private readonly IWebHostEnvironment _environment;
     private readonly TradeStorm.Api.Data.AppDbContext _db;
+    private readonly ICloudinaryStorageService _cloudinary;
 
-    public ImagesController(IWebHostEnvironment environment, TradeStorm.Api.Data.AppDbContext db)
+    public ImagesController(IWebHostEnvironment environment, TradeStorm.Api.Data.AppDbContext db, ICloudinaryStorageService cloudinary)
     {
         _environment = environment;
         _db = db;
+        _cloudinary = cloudinary;
     }
 
     [HttpPost]
@@ -48,6 +50,15 @@ public class ImagesController : ControllerBase
         {
             await file.CopyToAsync(memoryStream);
             var fileBytes = memoryStream.ToArray();
+
+            if (_cloudinary.IsConfigured)
+            {
+                var cloudUrl = await _cloudinary.UploadImageAsync(fileBytes, uniqueFileName);
+                if (!string.IsNullOrEmpty(cloudUrl))
+                {
+                    return Ok(new { url = cloudUrl });
+                }
+            }
 
             await System.IO.File.WriteAllBytesAsync(filePath, fileBytes);
 
