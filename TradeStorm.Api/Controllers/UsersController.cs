@@ -294,54 +294,30 @@ public class UsersController : ControllerBase
 
 
 
-        var digitsOnly = new string((dto.PhoneNumber ?? "").Where(char.IsDigit).ToArray());
+        var normalizedPhone = PhoneNumberHelper.Normalize(dto.PhoneNumber);
+        var last9 = PhoneNumberHelper.ExtractLast9Digits(normalizedPhone);
 
-        if (digitsOnly.Length < 9)
-
+        if (string.IsNullOrWhiteSpace(normalizedPhone) || last9.Length < 9)
             return BadRequest(new { error = "Вкажіть коректний номер телефону (мінімум 9 цифр)" });
 
-
-
-        var normalizedPhone = "+" + digitsOnly;
-
-        var last9 = digitsOnly.Substring(digitsOnly.Length - 9);
-
-
-
         bool phoneExists = await _context.Users.AnyAsync(u => u.PhoneNumber != null && 
-
-            (u.PhoneNumber == normalizedPhone || u.PhoneNumber == digitsOnly || u.PhoneNumber.EndsWith(last9)));
-
-
+            (u.PhoneNumber == normalizedPhone || u.PhoneNumber.EndsWith(last9)));
 
         if (phoneExists)
-
             return BadRequest(new { error = "Цей номер телефону вже зареєстрований!" });
 
-
-
-        bool isTestAccount = dto.Email.Contains("test_") || dto.Email.EndsWith("@loopmarket.com") || Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT") == "Testing";
-
-
+        bool isTestAccount = Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT") == "Testing";
 
         var user = new User
-
         {
-
             FirstName = dto.FirstName.Trim(),
-
             LastName = dto.LastName.Trim(),
-
             Email = dto.Email.Trim().ToLowerInvariant(),
-
             PhoneNumber = normalizedPhone,
-
             Role = UserRoles.Buyer,
-
-            IsPhoneVerified = isTestAccount,
-
-            IsEmailVerified = isTestAccount
-
+            IsPhoneVerified = false,
+            IsEmailVerified = isTestAccount,
+            ReceiveTelegramNotifications = false
         };
 
         user.PasswordHash = _passwordHasher.HashPassword(user, dto.Password);
@@ -412,9 +388,9 @@ public class UsersController : ControllerBase
 
             role = user.Role,
 
-            isPhoneVerified = isTestAccount,
+            isPhoneVerified = user.IsPhoneVerified,
 
-            isEmailVerified = isTestAccount,
+            isEmailVerified = user.IsEmailVerified,
 
             emailSent = emailSent,
 
@@ -1067,8 +1043,6 @@ public class UsersController : ControllerBase
         // Успішно! Активуємо користувача
 
         user.IsEmailVerified = true;
-
-        user.IsPhoneVerified = true;
 
         user.EmailVerificationCode = null;
 
@@ -3373,7 +3347,7 @@ public class UsersController : ControllerBase
         if (dto.LastName != null) user.LastName = dto.LastName.Trim();
         if (!string.IsNullOrWhiteSpace(dto.PhoneNumber)) user.PhoneNumber = PhoneNumberHelper.Normalize(dto.PhoneNumber);
         if (dto.Bio != null) user.Bio = dto.Bio.Trim();
-        if (dto.ReceiveTelegramNotifications.HasValue) user.ReceiveTelegramNotifications = dto.ReceiveTelegramNotifications.Value;
+        if (dto.ReceiveTelegramNotifications.HasValue) user.ReceiveTelegramNotifications = (user.TelegramChatId != 0) && dto.ReceiveTelegramNotifications.Value;
 
         // Never wipe out avatar if dto.AvatarUrl is null or empty. Only update if explicit non-empty string is sent.
         if (!string.IsNullOrWhiteSpace(dto.AvatarUrl))

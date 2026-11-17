@@ -2754,7 +2754,7 @@
                     <div class="stat-lbl">Оголошень</div>
                 </div>
                 <div class="stat-pill" onclick="switchTab('reviews')" title="Рейтинг та відгуки">
-                    <div class="stat-num" id="sidebarAvgRating">5.0 <svg class="loop-svg-icon" width="14" height="14" viewBox="0 0 24 24" fill="#f59e0b" stroke="#f59e0b" stroke-width="1.5"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></div>
+                    <div class="stat-num" id="sidebarAvgRating">—</div>
                     <div class="stat-lbl">Рейтинг</div>
                 </div>
                 <div class="stat-pill" onclick="switchTab('services')" title="Послуги майстра">
@@ -2979,7 +2979,7 @@
                         <p style="margin: 4px 0 0 0; font-size: 0.85rem; color: var(--text-muted);">Репутація, оцінки та відгуки від ваших покупців на LoopMarket</p>
                     </div>
                     <div class="reviews-score-summary">
-                        <span class="reviews-score-num" id="reviewsSummaryRating">5.0 ★</span>
+                        <span class="reviews-score-num" id="reviewsSummaryRating">Немає оцінок</span>
                         <span class="reviews-score-count" id="reviewsSummaryCount">0 відгуків</span>
                     </div>
                 </div>
@@ -3879,11 +3879,22 @@
                                 syncAvatarEverywhere(null, userInitials);
                             }
 
-                            // Оновлюємо налаштування сповіщень та статуси безпеки (верифікація тепер виконується при реєстрації/вході)
+                            // Налаштування сповіщень та прив'язки Telegram
+                            const hasTg = !!(meData.telegramChatId && meData.telegramChatId !== 0);
                             const notifCheckbox = document.getElementById('editTelegramNotif');
-                            if (notifCheckbox && meData.receiveTelegramNotifications !== undefined) {
-                                notifCheckbox.checked = !!meData.receiveTelegramNotifications;
+                            if (notifCheckbox) {
+                                notifCheckbox.checked = hasTg && !!meData.receiveTelegramNotifications;
                                 toggleTelegramSection(notifCheckbox.checked);
+                            }
+                            const botHint = document.getElementById('telegramBotHint');
+                            if (botHint) {
+                                if (hasTg) {
+                                    botHint.innerHTML = '<span style="color:#10b981;font-weight:700;">✅ Telegram підключено</span> (Chat ID: <code>' + meData.telegramChatId + '</code>). Сповіщення надсилатимуться автоматично.';
+                                    botHint.style.display = (notifCheckbox && notifCheckbox.checked) ? 'none' : 'block';
+                                } else {
+                                    botHint.innerHTML = '⚠️ <b>Telegram не підключено.</b> Щоб отримувати сповіщення про замовлення, відкрийте бота: <a href="https://t.me/LoopMarket_Verify_bot?start=start" target="_blank" rel="noopener" style="color: #2563eb; font-weight: 700; text-decoration: underline;">@LoopMarket_Verify_bot</a>.';
+                                    botHint.style.display = 'block';
+                                }
                             }
 
                             const emailBadge = document.getElementById('emailVerifyBadge');
@@ -3901,13 +3912,12 @@
 
                             const phoneBadge = document.getElementById('phoneVerifyBadge');
                             if (phoneBadge) {
-                                const isTgLinked = !!(meData.isPhoneVerified || meData.isTelegramVerified || (meData.telegramChatId && meData.telegramChatId !== 0));
-                                if (isTgLinked) {
+                                if (hasTg) {
                                     phoneBadge.innerHTML = (window.LoopIcons ? LoopIcons.svg('checkCircle', { size: 13, color: '#10b981' }) + ' ' : '') + 'Telegram підключено';
                                     phoneBadge.style.background = 'rgba(16, 185, 129, 0.15)';
                                     phoneBadge.style.color = '#10b981';
                                 } else {
-                                    phoneBadge.innerHTML = 'Telegram не підключено';
+                                    phoneBadge.innerHTML = '<a href="https://t.me/LoopMarket_Verify_bot?start=start" target="_blank" rel="noopener" style="color:#f59e0b;text-decoration:none;display:inline-flex;align-items:center;gap:4px;">Підключити Telegram <span style="font-size:10px;">↗</span></a>';
                                     phoneBadge.style.background = 'rgba(245, 158, 11, 0.15)';
                                     phoneBadge.style.color = '#f59e0b';
                                 }
@@ -4063,18 +4073,29 @@
                         const res = await fetch(`/api/reviews/user/${userId}`);
                         const data = await res.json();
 
-                        const avg = (data.averageRating && !isNaN(data.averageRating)) ? Number(data.averageRating).toFixed(1) : '5.0';
+                        const hasReviews = !!(data.totalReviews && data.totalReviews > 0);
+                        const avg = hasReviews ? Number(data.averageRating || 0).toFixed(1) : '—';
                         const summaryRating = document.getElementById('reviewsSummaryRating');
                         const summaryCount = document.getElementById('reviewsSummaryCount');
-                        if (summaryRating) summaryRating.innerHTML = `${avg} <svg class="loop-svg-icon" width="16" height="16" viewBox="0 0 24 24" fill="#f59e0b" stroke="#f59e0b"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>`;
+                        if (summaryRating) {
+                            if (hasReviews) {
+                                summaryRating.innerHTML = `${avg} <svg class="loop-svg-icon" width="16" height="16" viewBox="0 0 24 24" fill="#f59e0b" stroke="#f59e0b"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>`;
+                            } else {
+                                summaryRating.innerHTML = '<span style="font-size:0.95rem;color:var(--text-muted);font-weight:700;">Немає оцінок</span>';
+                            }
+                        }
                         if (summaryCount) summaryCount.innerText = `${data.totalReviews || 0} відгуків`;
 
                         const sidebarAvg = document.getElementById('sidebarAvgRating');
-                        if (sidebarAvg) sidebarAvg.innerHTML = avg + ' ' + (window.LoopIcons ? LoopIcons.svg('starFilled', { size: 14, color: '#f59e0b' }) : '');
+                        if (sidebarAvg) {
+                            sidebarAvg.innerHTML = hasReviews ? (avg + ' ' + (window.LoopIcons ? LoopIcons.svg('starFilled', { size: 14, color: '#f59e0b' }) : '★')) : '—';
+                        }
                         const sidebarTotal = document.getElementById('sidebarTotalReviews');
                         if (sidebarTotal) sidebarTotal.innerText = data.totalReviews || 0;
                         const sidebarStars = document.getElementById('sidebarStars');
-                        if (sidebarStars) sidebarStars.innerHTML = renderStars(data.averageRating);
+                        if (sidebarStars) {
+                            sidebarStars.innerHTML = hasReviews ? renderStars(data.averageRating) : '<span style="font-size:0.75rem;color:var(--text-muted);font-weight:700;">Новий акаунт</span>';
+                        }
 
                         const container = document.getElementById('profileReviewsList');
                         if (!data.reviews || !data.reviews.length) {

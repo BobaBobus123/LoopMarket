@@ -852,7 +852,7 @@
                 <!-- РЕЙТИНГ ПРОДАВЦЯ -->
                 <div class="sidebar-rating-box">
                     <div>
-                        <div class="sidebar-rating-num" id="sellerAvgRating">0.0</div>
+                        <div class="sidebar-rating-num" id="sellerAvgRating">—</div>
                         <div id="sellerStars" style="display:inline-flex;align-items:center;gap:2px;margin-top:4px;"></div>
                     </div>
                     <div style="text-align: left; font-size: 0.82rem; color: var(--text-muted);">
@@ -1324,10 +1324,11 @@
         function renderSellerReviewsData(data) {
             const avgRating = data.averageRating || 0;
             const totalRev = data.totalReviews || (data.reviews ? data.reviews.length : 0);
+            const hasRev = !!(totalRev > 0);
 
-            document.getElementById('sellerAvgRating').innerText = Number(avgRating).toFixed(1);
+            document.getElementById('sellerAvgRating').innerText = hasRev ? Number(avgRating).toFixed(1) : '—';
             document.getElementById('sellerTotalReviews').innerText = totalRev;
-            document.getElementById('sellerStars').innerHTML = renderStars(avgRating);
+            document.getElementById('sellerStars').innerHTML = hasRev ? renderStars(avgRating) : '<span style="font-size:0.78rem;color:var(--text-muted);font-weight:700;">Новий продавець</span>';
 
             const container = document.getElementById('sellerReviewsList');
             if (!container) return;
@@ -1380,10 +1381,11 @@
 
                 const avgRating = data.averageRating || 0;
                 const totalRev = data.totalReviews || (data.reviews ? data.reviews.length : 0);
+                const hasRev = !!(totalRev > 0);
 
-                document.getElementById('sellerAvgRating').innerText = Number(avgRating).toFixed(1);
+                document.getElementById('sellerAvgRating').innerText = hasRev ? Number(avgRating).toFixed(1) : '—';
                 document.getElementById('sellerTotalReviews').innerText = totalRev;
-                document.getElementById('sellerStars').innerHTML = renderStars(avgRating);
+                document.getElementById('sellerStars').innerHTML = hasRev ? renderStars(avgRating) : '<span style="font-size:0.78rem;color:var(--text-muted);font-weight:700;">Новий продавець</span>';
 
                 const container = document.getElementById('sellerReviewsList');
                 if (!data.reviews || !data.reviews.length) {

@@ -1119,9 +1119,10 @@
 
                         <div class="form-group">
 
-                            <label>Номер телефону (для Telegram верифікації)</label>
+                            <label>Номер телефону</label>
 
-                            <input type="tel" id="regPhone" class="modern-input" required placeholder="+380991234567">
+                            <input type="tel" id="regPhone" class="modern-input" required placeholder="099 123 45 67 або +380...">
+                            <div style="font-size: 0.76rem; color: var(--text-muted); margin-top: 4px;">Можна вводити як з +38, так і без (наприклад: <code>097 123 45 67</code>)</div>
 
                         </div>
 
@@ -2187,7 +2188,20 @@
 
             const email = document.getElementById('regEmail').value.trim();
 
-            const phoneNumber = document.getElementById('regPhone').value.trim();
+            let rawPhone = document.getElementById('regPhone').value.trim();
+            const phoneDigits = rawPhone.replace(/\D/g, '');
+            let phoneNumber = rawPhone;
+            if (phoneDigits.length === 9) {
+                phoneNumber = '+380' + phoneDigits;
+            } else if (phoneDigits.length === 10 && phoneDigits.startsWith('0')) {
+                phoneNumber = '+38' + phoneDigits;
+            } else if (phoneDigits.length === 11 && phoneDigits.startsWith('80')) {
+                phoneNumber = '+3' + phoneDigits;
+            } else if (phoneDigits.length === 12 && phoneDigits.startsWith('380')) {
+                phoneNumber = '+' + phoneDigits;
+            } else if (phoneDigits.length >= 7) {
+                phoneNumber = '+' + phoneDigits;
+            }
 
             const password = document.getElementById('regPassword').value;
 

@@ -30,6 +30,12 @@ public class PhoneAndMessagesTests : IClassFixture<CustomWebApplicationFactory>
     [InlineData("+380950353574", "+380950353574")]
     [InlineData("++380950353574", "+380950353574")]
     [InlineData("+++380 (95) 035-35-74", "+380950353574")]
+    [InlineData("0950353574", "+380950353574")]
+    [InlineData("095 035 35 74", "+380950353574")]
+    [InlineData("095-035-35-74", "+380950353574")]
+    [InlineData("(095) 035-35-74", "+380950353574")]
+    [InlineData("950353574", "+380950353574")]
+    [InlineData("80950353574", "+380950353574")]
     public void PhoneNumberHelper_Normalize_ShouldAlwaysProduceSingleLeadingPlus(string? input, string? expected)
     {
         var actual = PhoneNumberHelper.Normalize(input);

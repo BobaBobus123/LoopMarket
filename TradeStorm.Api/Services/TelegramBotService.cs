@@ -981,27 +981,16 @@ public class TelegramBotService : BackgroundService
 
             using var scope = _scopeFactory.CreateScope();
             var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-            var cleanTelegramPhone = new string(phone.Where(char.IsDigit).ToArray());
+            var normalizedPhone = PhoneNumberHelper.Normalize(phone) ?? string.Empty;
+            var last9 = PhoneNumberHelper.ExtractLast9Digits(phone);
 
             var user = await db.Users
-                .Where(u => u.PhoneNumber == cleanTelegramPhone || u.PhoneNumber == phone)
+                .Where(u => u.PhoneNumber != null && 
+                    (u.PhoneNumber == normalizedPhone || 
+                     u.PhoneNumber == phone || 
+                     (last9.Length == 9 && u.PhoneNumber.EndsWith(last9))))
                 .OrderByDescending(u => u.Id)
                 .FirstOrDefaultAsync(cancellationToken);
-
-            if (user == null && !string.IsNullOrEmpty(cleanTelegramPhone))
-            {
-                var withPlus = "+" + cleanTelegramPhone;
-                var last9 = cleanTelegramPhone.Length >= 9 ? cleanTelegramPhone[^9..] : cleanTelegramPhone;
-                var candidates = await db.Users
-                    .Where(u => u.PhoneNumber != null &&
-                                (u.PhoneNumber == cleanTelegramPhone ||
-                                 u.PhoneNumber == withPlus ||
-                                 (last9.Length >= 7 && u.PhoneNumber.EndsWith(last9))))
-                    .OrderByDescending(u => u.Id)
-                    .Take(20)
-                    .ToListAsync(cancellationToken);
-                user = candidates.FirstOrDefault(u => new string(u.PhoneNumber!.Where(char.IsDigit).ToArray()) == cleanTelegramPhone);
-            }
 
             if (user != null)
             {
@@ -1014,11 +1003,14 @@ public class TelegramBotService : BackgroundService
                 user.IsPhoneVerified = true;
                 user.TelegramChatId = chatId;
                 user.ReceiveTelegramNotifications = true;
+                user.PhoneNumber = normalizedPhone;
                 await db.SaveChangesAsync(cancellationToken);
 
                 await botClient.SendMessage(
                     chatId: chatId,
-                    text: $"✅ <b>Вітаємо, {user.FirstName}!</b>\n\nНомер успішно підтверджено, а ваш акаунт прив'язано до Loop Market! Сповіщення активовано.",
+                    text: $"🎉 <b>Вітаємо, {System.Net.WebUtility.HtmlEncode(user.FirstName)}!</b>\n\n" +
+                          $"✅ <b>Номер {user.PhoneNumber} успішно підтверджено!</b>\n" +
+                          $"🔔 <b>Сповіщення активовано:</b> тепер ви будете отримувати повідомлення про нові замовлення, доставку посилок та повідомлення в чаті.",
                     parseMode: ParseMode.Html,
                     replyMarkup: GetUserKeyboard(true, true),
                     cancellationToken: cancellationToken);
@@ -1028,7 +1020,7 @@ public class TelegramBotService : BackgroundService
                 await botClient.SendMessage(
                     chatId: chatId,
                     text: "❌ <b>Акаунт з таким номером не знайдено на Loop Market!</b>\n\n" +
-                          $"Переконайтеся, що ви зареєструвалися на сайті під цим же номером: <code>+{cleanTelegramPhone}</code>.",
+                          $"Переконайтеся, що ви зареєструвалися на сайті під цим же номером: <code>{normalizedPhone}</code>.",
                     parseMode: ParseMode.Html,
                     replyMarkup: GetUserKeyboard(false),
                     cancellationToken: cancellationToken);
@@ -1111,6 +1103,59 @@ public class TelegramBotService : BackgroundService
                 replyMarkup: GetUserKeyboard(isVerified, user?.ReceiveTelegramNotifications ?? true),
                 cancellationToken: cancellationToken);
             return;
+        }
+
+        // 4.5 📱 АВТОМАТИЧНЕ РОЗПІЗНАВАННЯ НОМЕРА ТЕЛЕФОНУ, ВВЕДЕНОГО ТЕКСТОМ (097..., +380..., 97...)
+        if (PhoneNumberHelper.LooksLikeUkrainianPhone(rawText, out var textNormalizedPhone) && !string.IsNullOrEmpty(textNormalizedPhone))
+        {
+            using var scope = _scopeFactory.CreateScope();
+            var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+            var textLast9 = PhoneNumberHelper.ExtractLast9Digits(textNormalizedPhone);
+
+            var user = await db.Users
+                .Where(u => u.PhoneNumber != null && 
+                    (u.PhoneNumber == textNormalizedPhone || 
+                     u.PhoneNumber == rawText || 
+                     (textLast9.Length == 9 && u.PhoneNumber.EndsWith(textLast9))))
+                .OrderByDescending(u => u.Id)
+                .FirstOrDefaultAsync(cancellationToken);
+
+            if (user != null)
+            {
+                var oldUsers = await db.Users.Where(u => u.TelegramChatId == chatId && u.Id != user.Id).ToListAsync(cancellationToken);
+                foreach (var ou in oldUsers)
+                {
+                    ou.TelegramChatId = 0;
+                }
+
+                user.IsPhoneVerified = true;
+                user.TelegramChatId = chatId;
+                user.ReceiveTelegramNotifications = true;
+                user.PhoneNumber = textNormalizedPhone;
+                await db.SaveChangesAsync(cancellationToken);
+
+                await botClient.SendMessage(
+                    chatId: chatId,
+                    text: $"🎉 <b>Вітаємо, {System.Net.WebUtility.HtmlEncode(user.FirstName)}!</b>\n\n" +
+                          $"✅ <b>Номер {user.PhoneNumber} успішно розпізнано та підтверджено!</b>\n" +
+                          $"Ваш акаунт Loop Market підключено до Telegram-бота.\n\n" +
+                          $"🔔 <b>Сповіщення активовано:</b> тепер ви будете миттєво отримувати оновлення статусів замовлень, ТТН Нової Пошти та особисті повідомлення.",
+                    parseMode: ParseMode.Html,
+                    replyMarkup: GetUserKeyboard(true, true),
+                    cancellationToken: cancellationToken);
+                return;
+            }
+            else
+            {
+                await botClient.SendMessage(
+                    chatId: chatId,
+                    text: $"⚠️ <b>Номер {textNormalizedPhone} розпізнано, але акаунт на Loop Market не знайдено.</b>\n\n" +
+                          $"Переконайтеся, що ви зареєструвалися на сайті з цим номером: <code>{textNormalizedPhone}</code>, або перевірте правильність введених цифр.",
+                    parseMode: ParseMode.Html,
+                    replyMarkup: GetUserKeyboard(false),
+                    cancellationToken: cancellationToken);
+                return;
+            }
         }
 
         // 5. 🚨 АНТИ-ШАХРАЙ АНАЛІЗАТОР ТА БЕЗПЕКА (SCAM & PHISHING DETECTION)
