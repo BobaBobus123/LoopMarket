@@ -9,6 +9,7 @@ using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
 using TradeStorm.Api.Data;
 using TradeStorm.Api.Models;
+using TradeStorm.Api.Services;
 
 namespace TradeStorm.Api.Controllers;
 
@@ -348,6 +349,102 @@ public class BrandsController : ControllerBase
         return Ok(new { success = true });
     }
 
+    public class AssignListingToBrandDto
+    {
+        public string ListingIdOrCode { get; set; } = string.Empty;
+    }
+
+    [HttpGet("{id}/admin-listings")]
+    [Authorize(Roles = UserRoles.Admin)]
+    public async Task<IActionResult> GetBrandListingsForAdmin(int id)
+    {
+        var brand = await _db.Brands.FindAsync(id);
+        if (brand == null) return NotFound(new { error = "Бренд не знайдено" });
+
+        var listings = await _db.Listings
+            .AsNoTracking()
+            .Include(l => l.Seller)
+            .Include(l => l.Category)
+            .Where(l => l.BrandId == id)
+            .OrderByDescending(l => l.CreatedAt)
+            .Select(l => new
+            {
+                l.Id,
+                l.Code,
+                l.Title,
+                l.Price,
+                l.Status,
+                l.Condition,
+                l.Location,
+                l.ImageUrl,
+                l.VideoUrl,
+                CategoryName = l.Category != null ? l.Category.Name : "Загальна",
+                SellerId = l.SellerId,
+                SellerEmail = l.Seller != null ? l.Seller.Email : "—",
+                SellerName = l.Seller != null ? ((l.Seller.FirstName + " " + l.Seller.LastName).Trim() != "" ? (l.Seller.FirstName + " " + l.Seller.LastName).Trim() : l.Seller.Email) : "—",
+                CreatedAt = l.CreatedAt
+            })
+            .ToListAsync();
+
+        return Ok(new
+        {
+            success = true,
+            brand = new { brand.Id, brand.Name, brand.Slug },
+            total = listings.Count,
+            listings
+        });
+    }
+
+    [HttpPost("{id}/assign-listing")]
+    [Authorize(Roles = UserRoles.Admin)]
+    public async Task<IActionResult> AssignListingToBrand(int id, [FromBody] AssignListingToBrandDto dto)
+    {
+        var brand = await _db.Brands.FindAsync(id);
+        if (brand == null) return NotFound(new { error = "Бренд не знайдено" });
+
+        if (string.IsNullOrWhiteSpace(dto.ListingIdOrCode))
+        {
+            return BadRequest(new { error = "Вкажіть ID, код або посилання на оголошення" });
+        }
+
+        var input = dto.ListingIdOrCode.Trim();
+
+        if (input.Contains("id="))
+        {
+            var match = System.Text.RegularExpressions.Regex.Match(input, @"id=([a-zA-Z0-9_-]+)");
+            if (match.Success) input = match.Groups[1].Value;
+        }
+
+        Listing? listing = null;
+        if (int.TryParse(input, out int numericId))
+        {
+            listing = await _db.Listings.FindAsync(numericId);
+        }
+
+        if (listing == null)
+        {
+            if (ListingIdEncoder.TryDecode(input, out int decodedId))
+            {
+                listing = await _db.Listings.FindAsync(decodedId);
+            }
+        }
+
+        if (listing == null)
+        {
+            return NotFound(new { error = $"Оголошення за кодом або ID '{input}' не знайдено." });
+        }
+
+        listing.BrandId = id;
+        await _db.SaveChangesAsync();
+
+        return Ok(new
+        {
+            success = true,
+            message = $"Товар «{listing.Title}» успішно прив'язано до бренду «{brand.Name}»!",
+            listing = new { listing.Id, listing.Code, listing.Title, listing.Price }
+        });
+    }
+
     [HttpPost("{id}/assign-listing/{listingId}")]
     [Authorize(Roles = UserRoles.Admin)]
     public async Task<IActionResult> AssignListing(int id, int listingId)
@@ -360,7 +457,30 @@ public class BrandsController : ControllerBase
 
         listing.BrandId = id;
         await _db.SaveChangesAsync();
-        return Ok(new { success = true });
+        return Ok(new { success = true, message = $"Товар «{listing.Title}» прив'язано до бренду" });
+    }
+
+    [HttpPost("{id}/unlink-listing/{listingId}")]
+    [Authorize(Roles = UserRoles.Admin)]
+    public async Task<IActionResult> UnlinkListingFromBrand(int id, int listingId)
+    {
+        var brand = await _db.Brands.FindAsync(id);
+        if (brand == null) return NotFound(new { error = "Бренд не знайдено" });
+
+        var listing = await _db.Listings.FindAsync(listingId);
+        if (listing == null) return NotFound(new { error = "Оголошення не знайдено" });
+
+        if (listing.BrandId == id)
+        {
+            listing.BrandId = null;
+            await _db.SaveChangesAsync();
+        }
+
+        return Ok(new
+        {
+            success = true,
+            message = $"Товар «{listing.Title}» відкріплено від бренду «{brand.Name}»."
+        });
     }
 
     [HttpPost("seed-defaults")]

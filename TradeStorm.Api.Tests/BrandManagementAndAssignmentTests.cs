@@ -300,4 +300,85 @@ public class BrandManagementAndAssignmentTests : IClassFixture<CustomWebApplicat
             Assert.Null(listing2!.BrandId);
         }
     }
+
+    [Fact]
+    public async Task AdminCanManageBrandListingsAttachAndUnlink()
+    {
+        var (adminClient, _, _) = await CreateUserWithRoleAsync("Admin");
+        var (userClient, _, _) = await CreateUserWithRoleAsync("User");
+        int categoryId = await EnsureCategoryExistsAsync();
+
+        // 1. Create Brand
+        var brandPayload = new
+        {
+            name = $"Admin Brand Manage {Guid.NewGuid():N}",
+            description = "Керування товарами бренду"
+        };
+        var createBrandRes = await adminClient.PostAsJsonAsync("/api/brands", brandPayload);
+        createBrandRes.EnsureSuccessStatusCode();
+        using var brandDoc = JsonDocument.Parse(await createBrandRes.Content.ReadAsStringAsync());
+        int brandId = brandDoc.RootElement.GetProperty("id").GetInt32();
+
+        // 2. Create Listing by User (not attached to this brand)
+        var createListing = new CreateListingDto
+        {
+            Title = "Брендовий худі оверсайз",
+            Description = "Якісний мерч з вишивкою",
+            Price = 1600,
+            CategoryId = categoryId,
+            BrandId = 0,
+            ImageUrls = new System.Collections.Generic.List<string> { "/uploads/hoodie.jpg" }
+        };
+        var listingRes = await userClient.PostAsJsonAsync("/api/listings", createListing);
+        listingRes.EnsureSuccessStatusCode();
+        using var listingDoc = JsonDocument.Parse(await listingRes.Content.ReadAsStringAsync());
+        int listingId = listingDoc.RootElement.GetProperty("id").GetInt32();
+
+        // 3. Admin checks brand listings -> should be empty
+        var getListingsRes = await adminClient.GetAsync($"/api/brands/{brandId}/admin-listings");
+        getListingsRes.EnsureSuccessStatusCode();
+        using (var listDoc = JsonDocument.Parse(await getListingsRes.Content.ReadAsStringAsync()))
+        {
+            Assert.Equal(0, listDoc.RootElement.GetProperty("total").GetInt32());
+            Assert.Empty(listDoc.RootElement.GetProperty("listings").EnumerateArray());
+        }
+
+        // 4. Admin attaches listing to brand by ID
+        var assignRes = await adminClient.PostAsJsonAsync($"/api/brands/{brandId}/assign-listing", new
+        {
+            listingIdOrCode = listingId.ToString()
+        });
+        assignRes.EnsureSuccessStatusCode();
+
+        // 5. Check admin-listings now has the listing
+        var getListingsAfterRes = await adminClient.GetAsync($"/api/brands/{brandId}/admin-listings");
+        getListingsAfterRes.EnsureSuccessStatusCode();
+        using (var listDoc = JsonDocument.Parse(await getListingsAfterRes.Content.ReadAsStringAsync()))
+        {
+            Assert.Equal(1, listDoc.RootElement.GetProperty("total").GetInt32());
+            var item = System.Linq.Enumerable.First(listDoc.RootElement.GetProperty("listings").EnumerateArray());
+            Assert.Equal(listingId, item.GetProperty("id").GetInt32());
+            Assert.Equal("Брендовий худі оверсайз", item.GetProperty("title").GetString());
+        }
+
+        // 6. Admin unlinks listing from brand
+        var unlinkRes = await adminClient.PostAsync($"/api/brands/{brandId}/unlink-listing/{listingId}", null);
+        unlinkRes.EnsureSuccessStatusCode();
+
+        // 7. Verify in DB and via endpoint
+        using (var scope = _factory.Services.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+            var listing = await db.Listings.FindAsync(listingId);
+            Assert.NotNull(listing);
+            Assert.Null(listing!.BrandId);
+        }
+
+        var getListingsFinalRes = await adminClient.GetAsync($"/api/brands/{brandId}/admin-listings");
+        getListingsFinalRes.EnsureSuccessStatusCode();
+        using (var listDoc = JsonDocument.Parse(await getListingsFinalRes.Content.ReadAsStringAsync()))
+        {
+            Assert.Equal(0, listDoc.RootElement.GetProperty("total").GetInt32());
+        }
+    }
 }
