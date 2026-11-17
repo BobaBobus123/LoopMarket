@@ -1956,6 +1956,38 @@
 
                 </div>
 
+                <!-- 4. ЕКРАН 2FA ПЕРЕВІРКИ ДЛЯ АДМІНІСТРАТОРІВ -->
+                <div id="admin2FaScreen" style="display: none; padding: 10px 0; text-align: center;">
+                    <div style="width: 64px; height: 64px; border-radius: 50%; background: rgba(16, 185, 129, 0.15); border: 1.5px solid #10b981; color: #10b981; margin: 0 auto 16px; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 20px rgba(16, 185, 129, 0.3);">
+                        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><circle cx="12" cy="11" r="3"/><path d="m9.5 15.5 5-5"/></svg>
+                    </div>
+
+                    <h2 style="color: var(--text-main); font-size: 1.4rem; font-weight: 800; margin-bottom: 8px;">Двофакторна перевірка (2FA)</h2>
+                    <p id="admin2FaDesc" style="color: var(--text-muted); font-size: 0.88rem; line-height: 1.45; margin-bottom: 20px;">
+                        На ваш Telegram надіслано 6-значний код для підтвердження входу в акаунт адміністратора.
+                    </p>
+
+                    <div id="admin2FaAlert" style="display: none; padding: 10px 14px; border-radius: 10px; margin-bottom: 14px; font-size: 0.84rem; text-align: center; font-weight: 600;"></div>
+
+                    <form id="admin2FaForm" onsubmit="submitAdmin2Fa(event)">
+                        <div class="form-group" style="margin-bottom: 18px;">
+                            <label style="font-size: 0.82rem; font-weight: 700; color: var(--text-muted); display: block; margin-bottom: 8px;">Код підтвердження</label>
+                            <input type="text" id="admin2FaInput" class="modern-input" maxlength="6" inputmode="numeric" pattern="[0-9]*" placeholder="••••••" style="font-size: 1.7rem; letter-spacing: 8px; text-align: center; font-weight: 900; height: 54px;" required autocomplete="one-time-code">
+                        </div>
+
+                        <button type="submit" id="btnAdmin2FaSubmit" class="btn-submit" style="margin-bottom: 14px;">Підтвердити вхід</button>
+
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 10px; font-size: 0.82rem;">
+                            <button type="button" onclick="cancelAdmin2Fa()" style="background: none; border: none; color: var(--text-muted); font-weight: 600; cursor: pointer; text-decoration: underline;">
+                                ← Скасувати вхід
+                            </button>
+                            <button type="button" id="btnAdmin2FaResend" onclick="resendAdmin2Fa()" style="background: none; border: none; color: #10b981; font-weight: 700; cursor: pointer;">
+                                Надіслати код знову
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
             </div>
 
                 </div>
@@ -2738,6 +2770,167 @@
 
         window.addEventListener('DOMContentLoaded', clearAuthInputs);
 
+        // ДВОФАКТОРНА АВТЕНТИФІКАЦІЯ (2FA) ДЛЯ АДМІНІСТРАТОРІВ
+        let admin2FaState = {
+            sessionToken: '',
+            resendCooldown: 0,
+            timer: null
+        };
+
+        function showAdmin2FaScreen(sessionToken, channel, message) {
+            admin2FaState.sessionToken = sessionToken;
+            document.getElementById('loginForm').style.display = 'none';
+            document.getElementById('registerForm').style.display = 'none';
+            const tabs = document.querySelector('.tabs');
+            if (tabs) tabs.style.display = 'none';
+
+            const screen = document.getElementById('admin2FaScreen');
+            if (screen) screen.style.display = 'block';
+
+            const desc = document.getElementById('admin2FaDesc');
+            if (desc) {
+                desc.innerText = channel === 'telegram'
+                    ? 'На ваш прив\'язаний Telegram надіслано одноразовий 6-значний код для підтвердження входу в акаунт адміністратора.'
+                    : 'На вашу пошту надіслано 6-значний код для підтвердження входу в акаунт адміністратора.';
+            }
+
+            const input = document.getElementById('admin2FaInput');
+            if (input) {
+                input.value = '';
+                setTimeout(() => input.focus(), 120);
+            }
+            showAdmin2FaAlert('');
+            startAdmin2FaCooldown(60);
+        }
+
+        function cancelAdmin2Fa() {
+            admin2FaState.sessionToken = '';
+            if (admin2FaState.timer) {
+                clearInterval(admin2FaState.timer);
+                admin2FaState.timer = null;
+            }
+            const screen = document.getElementById('admin2FaScreen');
+            if (screen) screen.style.display = 'none';
+            const tabs = document.querySelector('.tabs');
+            if (tabs) tabs.style.display = 'flex';
+            document.getElementById('loginForm').style.display = 'block';
+            const submitBtn = document.getElementById('btnLoginSubmit');
+            if (submitBtn) submitBtn.disabled = false;
+        }
+
+        function showAdmin2FaAlert(msg, type = 'error') {
+            const alertBox = document.getElementById('admin2FaAlert');
+            if (!alertBox) return;
+            if (!msg) {
+                alertBox.style.display = 'none';
+                alertBox.innerText = '';
+                return;
+            }
+            alertBox.style.display = 'block';
+            alertBox.innerText = msg;
+            if (type === 'error') {
+                alertBox.style.background = 'rgba(239, 68, 68, 0.12)';
+                alertBox.style.border = '1px solid rgba(239, 68, 68, 0.35)';
+                alertBox.style.color = '#ef4444';
+            } else {
+                alertBox.style.background = 'rgba(16, 185, 129, 0.12)';
+                alertBox.style.border = '1px solid rgba(16, 185, 129, 0.35)';
+                alertBox.style.color = '#10b981';
+            }
+        }
+
+        async function submitAdmin2Fa(e) {
+            if (e) e.preventDefault();
+            const code = document.getElementById('admin2FaInput').value.trim();
+            if (code.length !== 6) {
+                showAdmin2FaAlert('Код має містити рівно 6 цифр.');
+                return;
+            }
+
+            const btn = document.getElementById('btnAdmin2FaSubmit');
+            if (btn) btn.disabled = true;
+            showAdmin2FaAlert('');
+
+            try {
+                const res = await fetch('/api/users/login/2fa-verify', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ sessionToken: admin2FaState.sessionToken, code })
+                });
+
+                const data = await res.json();
+                if (res.ok) {
+                    localStorage.setItem('loopToken', data.token);
+                    localStorage.setItem('token', data.token);
+                    if (data.refreshToken) localStorage.setItem('loopRefreshToken', data.refreshToken);
+                    if (data.role) localStorage.setItem('loopUserRole', data.role);
+                    if (data.avatarUrl) {
+                        localStorage.setItem('loopUserAvatar', data.avatarUrl);
+                        if (data.userId) localStorage.setItem('userAvatar_' + data.userId, data.avatarUrl);
+                    }
+                    if (data.role === 'Admin') {
+                        document.cookie = "loop_admin_session=" + encodeURIComponent(data.token) + "; path=/; max-age=86400; SameSite=Lax";
+                    }
+
+                    const returnUrl = new URLSearchParams(window.location.search).get('returnUrl');
+                    window.location.href = data.role === 'Admin' ? (returnUrl || '/admin.html') : (returnUrl || '/index.html');
+                } else {
+                    showAdmin2FaAlert(data.error || 'Невірний код або термін дії вичерпано.');
+                    if (btn) btn.disabled = false;
+                }
+            } catch (err) {
+                showAdmin2FaAlert('Помилка з\'єднання із сервером.');
+                if (btn) btn.disabled = false;
+            }
+        }
+
+        async function resendAdmin2Fa() {
+            if (admin2FaState.resendCooldown > 0) return;
+            try {
+                const res = await fetch('/api/users/login/2fa-resend', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ sessionToken: admin2FaState.sessionToken })
+                });
+                const data = await res.json();
+                if (res.ok) {
+                    showAdmin2FaAlert('Новий код надіслано!', 'success');
+                    startAdmin2FaCooldown(60);
+                } else {
+                    showAdmin2FaAlert(data.error || 'Не вдалося надіслати код повторно.');
+                }
+            } catch {
+                showAdmin2FaAlert('Помилка відправки коду.');
+            }
+        }
+
+        function startAdmin2FaCooldown(sec) {
+            if (admin2FaState.timer) clearInterval(admin2FaState.timer);
+            admin2FaState.resendCooldown = sec;
+            const btn = document.getElementById('btnAdmin2FaResend');
+            const update = () => {
+                if (!btn) return;
+                if (admin2FaState.resendCooldown > 0) {
+                    btn.disabled = true;
+                    btn.style.opacity = '0.5';
+                    btn.innerText = `Надіслати знову (${admin2FaState.resendCooldown}с)`;
+                } else {
+                    btn.disabled = false;
+                    btn.style.opacity = '1';
+                    btn.innerText = 'Надіслати код знову';
+                }
+            };
+            update();
+            admin2FaState.timer = setInterval(() => {
+                admin2FaState.resendCooldown--;
+                if (admin2FaState.resendCooldown <= 0) {
+                    clearInterval(admin2FaState.timer);
+                    admin2FaState.timer = null;
+                }
+                update();
+            }, 1000);
+        }
+
         window.addEventListener('pageshow', clearAuthInputs);
 
         document.getElementById('loginForm').addEventListener('submit', async (e) => {
@@ -2771,6 +2964,11 @@
                 const data = await res.json();
 
                 if (res.ok) {
+
+                    if (data.requires2Fa === true) {
+                        showAdmin2FaScreen(data.sessionToken, data.channel, data.message);
+                        return;
+                    }
 
                     if (data.isPhoneVerified === false) {
 
