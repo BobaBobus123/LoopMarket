@@ -150,6 +150,7 @@ builder.Services.AddHostedService<QueuedHostedService>();
 builder.Services.AddScoped<IExternalAuthService, ExternalAuthService>();
 builder.Services.AddSingleton<ICaptchaService, CaptchaService>();
 builder.Services.AddHttpClient("EmailApiClient", client => { client.Timeout = TimeSpan.FromSeconds(10); });
+builder.Services.AddHttpClient<TradeStorm.Api.Services.ICloudinaryStorageService, TradeStorm.Api.Services.CloudinaryStorageService>(client => { client.Timeout = TimeSpan.FromSeconds(30); });
 builder.Services.AddSingleton<IEmailService, EmailService>();
 
 // Стандартний ASP.NET Core Health Check (Етап 1)
@@ -487,6 +488,9 @@ if (app.Environment.IsDevelopment())
 
 // Оптимізація швидкості: Активація Brotli/Gzip стиснення
 app.UseResponseCompression();
+
+// SEO & SSR OpenGraph: Динамічні мета-теги для соцмереж, sitemap.xml та robots.txt
+app.UseMiddleware<TradeStorm.Api.Services.SeoMiddleware>();
 
 app.UseDefaultFiles();
 app.UseStaticFiles(new StaticFileOptions

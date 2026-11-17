@@ -1212,7 +1212,7 @@
                 const isBrand = sellerInfo && sellerInfo.isPremium && (sellerInfo.premiumPlan === 'brand_annual' || sellerInfo.premiumPlan === 'brand' || sellerInfo.premiumPlan === 'vip_lifetime');
                 if (roleBadgeEl) {
                     if (isBrand) {
-                        roleBadgeEl.innerHTML = '<span style="color: #10b981; font-weight: 800; font-size: 0.95rem; display:inline-flex; align-items:center; gap:5px;"><svg class="loop-svg-icon" width="16" height="16" viewBox="0 0 24 24" fill="#38bdf8" fill-opacity="0.22" stroke="#38bdf8" stroke-width="2" stroke-linejoin="round"><path d="M6 3h12l4 6-10 13L2 9Z"/><path d="M11 3 8 9l4 13 4-13-3-6"/><path d="M2 9h20"/></svg>Офіційний Бренд & Магазин</span>';
+                        roleBadgeEl.innerHTML = '<span style="color: #10b981; font-weight: 800; font-size: 0.95rem; display:inline-flex; align-items:center; gap:5px;"><svg class="loop-svg-icon" width="16" height="16" viewBox="0 0 24 24" fill="#38bdf8" fill-opacity="0.22" stroke="#38bdf8" stroke-width="2" stroke-linejoin="round"><path d="M6 3h12l4 6-10 13L2 9Z"/><path d="M11 3 8 9l4 13 4-13-3-6"/><path d="M2 9h20"/></svg>VIP Партнер & Магазин</span>';
                     } else if (sellerInfo && sellerInfo.isPremium) {
                         roleBadgeEl.innerHTML = '<span style="color: #f59e0b; font-weight: 800; font-size: 0.95rem; display:inline-flex; align-items:center; gap:5px;"><svg class="loop-svg-icon" width="16" height="16" viewBox="0 0 24 24" fill="#f59e0b" fill-opacity="0.22" stroke="#f59e0b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4l3 12h14l3-12-6 7-4-7-4 7-6-7zm3 16h14"/></svg>Верифікований PRO-продавець</span>';
                     }

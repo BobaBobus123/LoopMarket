@@ -342,6 +342,12 @@ public class EmailService : IEmailService
         return await SendEmailInternalAsync(toEmail, subject, htmlBody, "[PASSWORD_CHANGED_ALERT] Sent");
     }
 
+    public async Task<bool> SendEmailAsync(string toEmail, string subject, string htmlBody)
+    {
+        if (string.IsNullOrWhiteSpace(toEmail)) return false;
+        return await SendEmailInternalAsync(toEmail, subject, htmlBody, "[SYSTEM_NOTIFICATION] Sent");
+    }
+
     private async Task<bool> SendEmailInternalAsync(string toEmail, string subject, string htmlBody, string devSummary)
     {
         var smtpHost = GetFirstConfigOrEnv(new[] { "Smtp:Host" }, new[] { "SMTP_HOST", "Smtp__Host" }, "smtp.gmail.com");

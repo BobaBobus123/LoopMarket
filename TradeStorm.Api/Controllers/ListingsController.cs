@@ -25,16 +25,20 @@ public class ListingsController : ControllerBase
     private readonly IWebHostEnvironment _env;
     private readonly TradeStorm.Api.Data.AppDbContext _context;
 
+    private readonly TradeStorm.Api.Services.ICloudinaryStorageService _cloudinary;
+
     public ListingsController(
         IListingService listingService,
         ICategoryService categoryService,
         IWebHostEnvironment env,
-        TradeStorm.Api.Data.AppDbContext context)
+        TradeStorm.Api.Data.AppDbContext context,
+        TradeStorm.Api.Services.ICloudinaryStorageService cloudinary)
     {
         _listingService = listingService;
         _categoryService = categoryService;
         _env = env;
         _context = context;
+        _cloudinary = cloudinary;
     }
 
     [HttpGet]
@@ -591,16 +595,29 @@ public class ListingsController : ControllerBase
                 await file.CopyToAsync(memoryStream);
                 var fileBytes = memoryStream.ToArray();
 
-                await System.IO.File.WriteAllBytesAsync(filePath, fileBytes);
-                storedBatch.Add(new TradeStorm.Api.Models.StoredFile
+                string? cloudUrl = null;
+                if (_cloudinary.IsConfigured)
                 {
-                    FileName = uniqueFileName,
-                    ContentType = file.ContentType ?? "image/jpeg",
-                    Data = fileBytes,
-                    CreatedAt = DateTime.UtcNow
-                });
+                    cloudUrl = await _cloudinary.UploadImageAsync(fileBytes, uniqueFileName);
+                }
+
+                if (!string.IsNullOrEmpty(cloudUrl))
+                {
+                    uploadedUrls.Add(cloudUrl);
+                }
+                else
+                {
+                    await System.IO.File.WriteAllBytesAsync(filePath, fileBytes);
+                    storedBatch.Add(new TradeStorm.Api.Models.StoredFile
+                    {
+                        FileName = uniqueFileName,
+                        ContentType = file.ContentType ?? "image/jpeg",
+                        Data = fileBytes,
+                        CreatedAt = DateTime.UtcNow
+                    });
+                    uploadedUrls.Add($"/uploads/{uniqueFileName}");
+                }
             }
-            uploadedUrls.Add($"/uploads/{uniqueFileName}");
         }
 
         if (storedBatch.Count > 0)

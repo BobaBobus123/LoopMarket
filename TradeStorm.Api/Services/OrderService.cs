@@ -14,12 +14,14 @@ public class OrderService : IOrderService
     private readonly AppDbContext _context;
     private readonly IBackgroundTaskQueue _taskQueue;
     private readonly TelegramBotService _botService;
+    private readonly IEmailService? _emailService;
 
-    public OrderService(AppDbContext context, IBackgroundTaskQueue taskQueue, TelegramBotService botService)
+    public OrderService(AppDbContext context, IBackgroundTaskQueue taskQueue, TelegramBotService botService, IEmailService? emailService = null)
     {
         _context = context;
         _taskQueue = taskQueue;
         _botService = botService;
+        _emailService = emailService;
     }
 
     public async Task<OrderDto> CreateOrderAsync(int buyerId, CreateOrderDto dto)
@@ -158,6 +160,36 @@ public class OrderService : IOrderService
             });
         }
 
+        // Email-сповіщення продавцю про нове замовлення
+        if (_emailService != null && !string.IsNullOrWhiteSpace(listing.Seller?.Email))
+        {
+            var sellerEmail = listing.Seller.Email;
+            var orderTypeStr = isService ? "послуги" : "товару";
+            await _taskQueue.QueueBackgroundWorkItemAsync(async token =>
+            {
+                var html = $@"
+<div style=""font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 24px; border: 1.5px solid #e2e8f0; border-radius: 16px; background: #ffffff; color: #0f172a;"">
+    <div style=""text-align: center; margin-bottom: 24px;"">
+        <h2 style=""color: #0f172a; margin: 0; font-size: 22px;"">🎉 Нове замовлення на LoopMarket!</h2>
+        <p style=""color: #64748b; font-size: 14px; margin-top: 4px;"">Номер замовлення: <strong style=""color: #10b981;"">#{displayCode}</strong></p>
+    </div>
+    <div style=""background: #f8fafc; border-radius: 12px; padding: 20px; margin-bottom: 24px; border: 1px solid #e2e8f0;"">
+        <p style=""margin: 6px 0; font-size: 15px;""><strong>{orderTypeStr}:</strong> {System.Net.WebUtility.HtmlEncode(listing.Title)}</p>
+        <p style=""margin: 6px 0; font-size: 15px;""><strong>Сума до виплати:</strong> <span style=""color: #10b981; font-weight: bold; font-size: 17px;"">{totalPrice:N0} грн</span></p>
+        <p style=""margin: 6px 0; font-size: 14px;""><strong>Клієнт:</strong> {System.Net.WebUtility.HtmlEncode(dto.BuyerName)} ({System.Net.WebUtility.HtmlEncode(dto.BuyerPhone)})</p>
+        <p style=""margin: 6px 0; font-size: 14px;""><strong>Доставка/Локація:</strong> {System.Net.WebUtility.HtmlEncode(dto.DeliveryCity)}, {System.Net.WebUtility.HtmlEncode(dto.DeliveryBranch)}</p>
+        <p style=""margin: 6px 0; font-size: 14px;""><strong>Оплата:</strong> {System.Net.WebUtility.HtmlEncode(order.PaymentMethod)}</p>
+        {(!string.IsNullOrWhiteSpace(order.Comment) ? $"<p style=\"margin: 6px 0; font-size: 14px;\"><strong>Коментар:</strong> <i>{System.Net.WebUtility.HtmlEncode(order.Comment)}</i></p>" : "")}
+    </div>
+    <div style=""text-align: center;"">
+        <p style=""color: #64748b; font-size: 13px; margin-bottom: 16px;"">Будь ласка, перейдіть в особистий кабінет LoopMarket для підтвердження або зв'язку з покупцем.</p>
+        <a href=""https://loopmarket-x0uo.onrender.com/profile.html#orders"" style=""display: inline-block; background: #10b981; color: #ffffff; text-decoration: none; padding: 12px 28px; border-radius: 10px; font-weight: bold; font-size: 15px;"">Переглянути замовлення</a>
+    </div>
+</div>";
+                await _emailService.SendEmailAsync(sellerEmail, $"🎉 Нове замовлення #{displayCode} на LoopMarket", html);
+            });
+        }
+
         return MapToDto(order, listing.Title, listingPhoto, $"{listing.Seller?.FirstName} {listing.Seller?.LastName}".Trim(), listing.Seller?.PhoneNumber, isService);
     }
 
@@ -290,6 +322,31 @@ public class OrderService : IOrderService
             await _taskQueue.QueueBackgroundWorkItemAsync(async token =>
             {
                 await _botService.SendNotificationAsync(order.Buyer.TelegramChatId, buyerText);
+            });
+        }
+
+        if (_emailService != null && order.Buyer != null && !string.IsNullOrWhiteSpace(order.Buyer.Email))
+        {
+            var buyerEmail = order.Buyer.Email;
+            var itemTitle = order.Listing?.Title ?? "Товар";
+            await _taskQueue.QueueBackgroundWorkItemAsync(async token =>
+            {
+                var html = $@"
+<div style=""font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 24px; border: 1.5px solid #e2e8f0; border-radius: 16px; background: #ffffff; color: #0f172a;"">
+    <div style=""text-align: center; margin-bottom: 24px;"">
+        <h2 style=""color: #0f172a; margin: 0; font-size: 22px;"">📦 Оновлення статусу замовлення!</h2>
+        <p style=""color: #64748b; font-size: 14px; margin-top: 4px;"">Замовлення: <strong style=""color: #2563eb;"">#{dispCode}</strong></p>
+    </div>
+    <div style=""background: #f8fafc; border-radius: 12px; padding: 20px; margin-bottom: 24px; border: 1px solid #e2e8f0;"">
+        <p style=""margin: 6px 0; font-size: 15px;""><strong>Товар:</strong> {System.Net.WebUtility.HtmlEncode(itemTitle)}</p>
+        <p style=""margin: 6px 0; font-size: 15px;""><strong>Новий статус:</strong> <span style=""color: #2563eb; font-weight: bold;"">{ukrStatus}</span></p>
+        {(!string.IsNullOrWhiteSpace(order.TrackingNumber) ? $"<p style=\"margin: 6px 0; font-size: 15px;\"><strong>Номер накладної (ТТН):</strong> <code style=\"background: #e2e8f0; padding: 4px 8px; border-radius: 6px; font-weight: bold;\">{order.TrackingNumber}</code></p>" : "")}
+    </div>
+    <div style=""text-align: center;"">
+        <p style=""color: #64748b; font-size: 13px;"">Дякуємо, що користуєтеся LoopMarket!</p>
+    </div>
+</div>";
+                await _emailService.SendEmailAsync(buyerEmail, $"📦 Оновлення замовлення #{dispCode}: {ukrStatus}", html);
             });
         }
         return MapToDto(order);

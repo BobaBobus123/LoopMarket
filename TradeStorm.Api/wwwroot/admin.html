@@ -1408,13 +1408,14 @@
             </div>
         </section>
         <!-- TAB 9: BRANDS & STOREFRONTS -->
-        <section id="panel-brands" class="tab-panel">
+        <section id="panel-brands" class="tab-panel" style="display: none !important;">
             <div class="panel-toolbar" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px; margin-bottom: 20px;">
                 <div style="font-weight: 800; font-size: 1.15rem; display: flex; align-items: center; gap: 8px;">
                     <svg class="loop-svg-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2.2"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
                     Офіційні бренди та вітрини LoopMarket
                 </div>
                 <div style="display: flex; gap: 10px; flex-wrap: wrap; align-items: center;">
+                    <input type="text" id="adminBrandSearchInput" oninput="filterAdminBrands()" placeholder="🔍 Пошук за назвою, slug чи email..." style="box-sizing: border-box; padding: 8px 14px; border-radius: 10px; border: 1px solid var(--border-color); background: var(--bg-color); color: var(--text-main); font-size: 0.88rem; min-width: 260px;">
                     <button type="button" class="btn-filter" onclick="seedDefaultBrands()" style="cursor: pointer; display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; font-weight: 700; border-radius: 10px;">
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
                         Базові бренди (Демо)
@@ -1432,6 +1433,7 @@
                         <tr>
                             <th style="width: 60px;">Лого</th>
                             <th>Бренд / Slug</th>
+                            <th>Головний представник</th>
                             <th>Опис</th>
                             <th style="text-align: center;">Товарів</th>
                             <th style="text-align: center;">Статус</th>
@@ -1440,7 +1442,7 @@
                     </thead>
                     <tbody id="adminBrandsTableBody">
                         <tr>
-                            <td colspan="6" style="text-align: center; padding: 40px; color: var(--text-muted);">Завантаження брендів...</td>
+                            <td colspan="7" style="text-align: center; padding: 40px; color: var(--text-muted);">Завантаження брендів...</td>
                         </tr>
                     </tbody>
                 </table>
@@ -1474,6 +1476,12 @@
                 <div>
                     <label style="display: block; font-size: 0.82rem; font-weight: 700; color: var(--text-muted); margin-bottom: 6px;">Slug (URL адреса сторінки)</label>
                     <input type="text" id="brandFormSlug" placeholder="svitanok-wear (генерується автоматично, якщо порожньо)" style="width: 100%; box-sizing: border-box; padding: 12px 14px; border-radius: 10px; border: 1px solid var(--border-color); background: var(--bg-color); color: var(--text-main); font-weight: 600;">
+                </div>
+
+                <div>
+                    <label style="display: block; font-size: 0.82rem; font-weight: 700; color: var(--text-muted); margin-bottom: 6px;">Головний представник бренду (Email або ID користувача)</label>
+                    <input type="text" id="brandFormOwner" placeholder="user@gmail.com або ID (залиште порожнім, якщо немає)" style="width: 100%; box-sizing: border-box; padding: 12px 14px; border-radius: 10px; border: 1px solid var(--border-color); background: var(--bg-color); color: var(--text-main); font-weight: 600;">
+                    <div style="font-size: 0.75rem; color: var(--text-muted); margin-top: 4px;">Користувач з цим email зможе керувати брендом зі свого профілю та додавати товари від імені бренду.</div>
                 </div>
 
                 <div>
@@ -2030,6 +2038,17 @@
             }
             return t;
         }
+
+        function showAdminToast(message, type = 'success') {
+            if (window.LoopToast) {
+                if (type === 'error' || type === 'danger') LoopToast.error(message);
+                else if (type === 'warning') LoopToast.warning(message);
+                else LoopToast.success(message);
+            } else {
+                alert(message);
+            }
+        }
+        window.showAdminToast = showAdminToast;
 
         function parseJwt(tok) {
             try {
@@ -2598,7 +2617,7 @@
                         </td>
                         <td style="text-align: right; white-space: nowrap;">
                             <button class="btn-action ${u.isPremium ? 'warning' : 'neutral'}" onclick="openAdminProModal(${u.id}, '${escapeHtml(u.firstName)} ${escapeHtml(u.lastName)}', '${escapeHtml(u.email)}', ${!!u.isPremium}, '${escapeHtml(u.premiumPlan || 'pro_monthly')}', '${u.premiumUntil || ''}')" title="Керування підпискою PRO (надати або зняти)" style="padding: 4px 8px; font-weight: 800; font-size: 0.75rem; border-radius: 8px; color: ${u.isPremium ? '#d97706' : 'var(--text-main)'};">
-                                ${u.isPremium ? ((u.premiumPlan === 'brand_annual' || u.premiumPlan === 'brand') ? LoopIcons.svg('gem', { size: 13 }) + ' Бренд' : (u.premiumPlan === 'vip_lifetime' ? LoopIcons.svg('sparkles', { size: 13 }) + ' VIP' : LoopIcons.svg('crown', { size: 13 }) + ' PRO')) : LoopIcons.svg('crown', { size: 13 }) + ' PRO'}
+                                ${u.isPremium ? ((u.premiumPlan === 'brand_annual' || u.premiumPlan === 'brand') ? LoopIcons.svg('gem', { size: 13 }) + ' VIP' : (u.premiumPlan === 'vip_lifetime' ? LoopIcons.svg('sparkles', { size: 13 }) + ' VIP' : LoopIcons.svg('crown', { size: 13 }) + ' PRO')) : LoopIcons.svg('crown', { size: 13 }) + ' PRO'}
                             </button>
                             <button class="btn-action primary" onclick="openUserListingsModal(${u.id}, '${escapeHtml(u.firstName)} ${escapeHtml(u.lastName)}', '${escapeHtml(u.email)}')" title="Переглянути оголошення користувача">
                                 ${LoopIcons.svg('package', { size: 14 })}
@@ -4545,8 +4564,7 @@ async function loadAnnouncementsList() {
                 const res = await adminFetch(`/api/users/admin/${userId}/pro`, {
                     method: 'POST',
                     headers: {
-                        'Content-Type': 'application/json',
-                        'Authorization': `Bearer ${token}`
+                        'Content-Type': 'application/json'
                     },
                     body: JSON.stringify({
                         isPremium: isGrant,
@@ -4590,9 +4608,9 @@ async function loadAnnouncementsList() {
             <div style="margin-bottom: 16px;">
                 <label style="display: block; font-size: 0.82rem; font-weight: 700; color: var(--text-muted); margin-bottom: 6px;">Тарифний план:</label>
                 <select id="adminProPlanSelect" style="width: 100%; box-sizing: border-box; background: var(--bg-color); border: 1.5px solid var(--border-color); border-radius: 10px; padding: 10px 12px; color: var(--text-main); font-size: 0.92rem; outline: none;">
-                    <option value="pro_monthly">LoopMarket PRO (Місячний)</option>
-                    <option value="brand_annual">Бренд & Бізнес (Річний)</option>
-                    <option value="vip_lifetime">VIP Партнер / Безліміт</option>
+                    <option value="pro_monthly">LoopMarket PRO (Місячний — 199 ₴)</option>
+                    <option value="brand_annual">VIP Партнер (Річний — 1490 ₴)</option>
+                    <option value="vip_lifetime">VIP Партнер (Безліміт / Lifetime)</option>
                 </select>
             </div>
 
@@ -4655,21 +4673,292 @@ async function loadAnnouncementsList() {
     </div>
 
     <script src="/js/responsive-nav.js?v=3.7" defer></script>
-    <script src="/js/cookie-consent.js?v=1.1">
+        <!-- ==================== MODAL: BRAND LISTINGS MANAGEMENT ==================== -->
+    <div class="admin-modal-overlay" id="brandListingsModal" style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.75); backdrop-filter: blur(8px); z-index: 100000; align-items: center; justify-content: center; padding: 20px;">
+        <div style="background: var(--surface); border: 1.5px solid var(--border-color); border-radius: 20px; max-width: 980px; width: 100%; max-height: 90vh; overflow-y: auto; padding: 28px; box-shadow: 0 25px 60px rgba(0,0,0,0.5); position: relative;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; padding-bottom: 14px; border-bottom: 1px solid var(--border-color); flex-wrap: wrap; gap: 12px;">
+                <div style="display: flex; align-items: center; gap: 12px;">
+                    <div style="width: 44px; height: 44px; border-radius: 12px; background: rgba(16,185,129,0.15); color: #10b981; display: flex; align-items: center; justify-content: center; font-size: 1.3rem;">
+                        🛍️
+                    </div>
+                    <div>
+                        <h3 style="margin: 0; font-size: 1.35rem; font-weight: 800; color: var(--text-main);" id="brandListingsModalTitle">Товари бренду</h3>
+                        <p style="margin: 2px 0 0 0; font-size: 0.84rem; color: var(--text-muted);" id="brandListingsModalSub">Керування оголошеннями, що входять до вітрини бренду</p>
+                    </div>
+                </div>
+                <div style="display: flex; align-items: center; gap: 10px;">
+                    <a id="brandListingsStorefrontLink" href="/brands.html" target="_blank" class="btn-action" style="padding: 8px 14px; font-size: 0.84rem; text-decoration: none; display: inline-flex; align-items: center; gap: 6px;">
+                        <span>Вітрина на сайті</span> ↗
+                    </a>
+                    <button type="button" onclick="closeBrandListingsModal()" style="background: var(--bg-color); border: 1px solid var(--border-color); width: 36px; height: 36px; border-radius: 10px; cursor: pointer; color: var(--text-muted); font-size: 1.15rem; display: flex; align-items: center; justify-content: center;">✕</button>
+                </div>
+            </div>
+
+            <input type="hidden" id="brandListingsCurrentBrandId">
+
+            <!-- Toolbar: Attach listing by ID/Code/URL -->
+            <div style="background: var(--bg-color); border: 1px solid var(--border-color); border-radius: 14px; padding: 16px; margin-bottom: 20px;">
+                <div style="font-size: 0.86rem; font-weight: 800; color: var(--text-main); margin-bottom: 10px; display: flex; align-items: center; gap: 6px;">
+                    <span>➕ Прив'язати товар до цього бренду</span>
+                </div>
+                <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                    <input type="text" id="brandAttachListingInput" placeholder="Введіть ID, код товару (напр. 5mPyHdL) або посилання /details.html?id=..." style="flex: 1; min-width: 280px; box-sizing: border-box; background: var(--surface); border: 1.5px solid var(--border-color); border-radius: 10px; padding: 10px 14px; color: var(--text-main); font-size: 0.9rem; outline: none;">
+                    <button type="button" id="btnAttachListingToBrand" onclick="submitAttachListingToBrand()" class="btn-primary" style="padding: 10px 20px; border-radius: 10px; font-weight: 800; cursor: pointer; white-space: nowrap;">Прив'язати товар</button>
+                </div>
+            </div>
+
+            <!-- Search filter for linked listings -->
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; flex-wrap: wrap; gap: 10px;">
+                <div style="font-weight: 700; font-size: 0.92rem; color: var(--text-main);">
+                    Список закріплених товарів: <span id="brandListingsCountBadge" style="background: rgba(16,185,129,0.15); color: #10b981; padding: 2px 8px; border-radius: 12px; font-size: 0.8rem; font-weight: 800;">0</span>
+                </div>
+                <input type="text" id="brandListingsFilterInput" oninput="filterBrandListingsInModal()" placeholder="🔍 Фільтр за назвою, кодом чи ціною..." style="padding: 6px 12px; border-radius: 8px; border: 1px solid var(--border-color); background: var(--bg-color); color: var(--text-main); font-size: 0.84rem; min-width: 240px;">
+            </div>
+
+            <div class="table-responsive">
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 50px;">Фото</th>
+                            <th>Товар / Код</th>
+                            <th>Ціна</th>
+                            <th>Категорія</th>
+                            <th>Продавець</th>
+                            <th style="text-align: center;">Статус</th>
+                            <th style="text-align: right;">Дії</th>
+                        </tr>
+                    </thead>
+                    <tbody id="brandListingsTableBody">
+                        <tr>
+                            <td colspan="7" style="text-align: center; padding: 30px; color: var(--text-muted);">Завантаження списку товарів бренду...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL: ASSIGN BRAND OWNER ==================== -->
+    <div class="admin-modal-overlay" id="brandAssignOwnerModal" style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.75); backdrop-filter: blur(8px); z-index: 100000; align-items: center; justify-content: center; padding: 20px;">
+        <div style="background: var(--surface); border: 1.5px solid var(--border-color); border-radius: 20px; max-width: 500px; width: 100%; padding: 26px; box-shadow: 0 25px 60px rgba(0,0,0,0.5); position: relative;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; padding-bottom: 12px; border-bottom: 1px solid var(--border-color);">
+                <div style="display: flex; align-items: center; gap: 10px;">
+                    <div style="width: 40px; height: 40px; border-radius: 12px; background: rgba(16,185,129,0.15); color: #10b981; display: flex; align-items: center; justify-content: center;">
+                        <svg class="loop-svg-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                    </div>
+                    <div>
+                        <h3 style="margin: 0; font-size: 1.25rem; font-weight: 800; color: var(--text-main);">Головний представник</h3>
+                        <p style="margin: 2px 0 0 0; font-size: 0.8rem; color: var(--text-muted);" id="assignOwnerBrandSubtitle">Бренд: ...</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeAssignOwnerModal()" style="background: var(--bg-color); border: 1px solid var(--border-color); width: 34px; height: 34px; border-radius: 8px; cursor: pointer; color: var(--text-muted); font-size: 1.1rem; display: flex; align-items: center; justify-content: center;">✕</button>
+            </div>
+
+            <input type="hidden" id="assignOwnerBrandId">
+
+            <div id="assignOwnerCurrentBox" style="margin-bottom: 16px; padding: 12px 14px; border-radius: 12px; background: rgba(37,99,235,0.08); border: 1px solid rgba(37,99,235,0.25); font-size: 0.85rem; color: var(--text-main);">
+                Поточний представник: <b id="assignOwnerCurrentText" style="color: #10b981;">Не призначено</b>
+            </div>
+
+            <div style="margin-bottom: 18px;">
+                <label style="display: block; font-size: 0.82rem; font-weight: 700; color: var(--text-muted); margin-bottom: 6px;">Email або ID користувача в LoopMarket:</label>
+                <input type="text" id="assignOwnerUserInput" placeholder="Наприклад: seller@gmail.com або 42" style="width: 100%; box-sizing: border-box; background: var(--bg-color); border: 1.5px solid var(--border-color); border-radius: 10px; padding: 12px 14px; color: var(--text-main); font-size: 0.92rem; font-weight: 600; outline: none;">
+                <div style="font-size: 0.78rem; color: var(--text-muted); margin-top: 6px; line-height: 1.4;">
+                    Користувач отримає доступ до цього бренду у своєму профілі та зможе виставляти товари від імені бренду.
+                </div>
+            </div>
+
+            <div style="display: flex; gap: 10px; flex-wrap: wrap; justify-content: flex-end; padding-top: 14px; border-top: 1px solid var(--border-color);">
+                <button type="button" id="btnUnassignOwnerAction" onclick="submitUnassignOwner()" class="btn-action danger" style="padding: 10px 14px; font-size: 0.86rem; border-radius: 10px; cursor: pointer; display: none;">Зняти представника</button>
+                <button type="button" onclick="closeAssignOwnerModal()" style="padding: 10px 16px; border-radius: 10px; border: 1px solid var(--border-color); background: var(--bg-color); color: var(--text-muted); font-weight: 700; cursor: pointer;">Скасувати</button>
+                <button type="button" id="btnSubmitAssignOwner" onclick="submitAssignOwner()" class="btn-primary" style="padding: 10px 20px; border-radius: 10px; font-weight: 800; cursor: pointer; box-shadow: 0 4px 14px rgba(16,185,129,0.3);">Зберегти прив\'язку</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="/js/cookie-consent.js?v=1.1"></script>
+    <script>
         // ==========================================
         // КЕРУВАННЯ БРЕНДАМИ ТА МАГАЗИНАМИ
         // ==========================================
         let adminBrandsList = [];
+        let currentBrandListings = [];
+        let currentBrandListingsBrandId = null;
+
+        async function openBrandListingsModal(brandId) {
+            currentBrandListingsBrandId = brandId;
+            const modal = document.getElementById('brandListingsModal');
+            const b = adminBrandsList.find(x => x.id === brandId);
+            if (!modal) return;
+
+            document.getElementById('brandListingsCurrentBrandId').value = brandId;
+            document.getElementById('brandListingsModalTitle').textContent = `Товари бренду «${b ? b.name : ''}»`;
+            document.getElementById('brandListingsModalSub').textContent = `ID бренду: ${brandId} • Вітрина: /brands.html?id=${b ? (b.slug || b.id) : brandId}`;
+
+            const storefrontLink = document.getElementById('brandListingsStorefrontLink');
+            if (storefrontLink && b) {
+                storefrontLink.href = `/brands.html?id=${encodeURIComponent(b.slug || b.id)}`;
+            }
+
+            document.getElementById('brandAttachListingInput').value = '';
+            document.getElementById('brandListingsFilterInput').value = '';
+
+            modal.style.display = 'flex';
+            await loadBrandListings(brandId);
+        }
+
+        function closeBrandListingsModal() {
+            const modal = document.getElementById('brandListingsModal');
+            if (modal) modal.style.display = 'none';
+        }
+
+        async function loadBrandListings(brandId) {
+            const tbody = document.getElementById('brandListingsTableBody');
+            if (tbody) tbody.innerHTML = '<tr><td colspan="7" style="text-align: center; padding: 30px; color: var(--text-muted);">Завантаження товарів...</td></tr>';
+
+            try {
+                const res = await adminFetch(`/api/brands/${brandId}/admin-listings`);
+                if (!res.ok) throw new Error('Не вдалося завантажити товари бренду');
+                const data = await res.json();
+                currentBrandListings = data.listings || [];
+                document.getElementById('brandListingsCountBadge').textContent = currentBrandListings.length;
+                renderBrandListingsTable(currentBrandListings);
+            } catch (e) {
+                if (tbody) tbody.innerHTML = `<tr><td colspan="7" style="text-align: center; padding: 24px; color: #ef4444;">Помилка: ${escapeHtml(e.message)}</td></tr>`;
+            }
+        }
+
+        function filterBrandListingsInModal() {
+            const q = (document.getElementById('brandListingsFilterInput')?.value || '').toLowerCase().trim();
+            if (!q) {
+                renderBrandListingsTable(currentBrandListings);
+                return;
+            }
+            const filtered = currentBrandListings.filter(l =>
+                (l.title && l.title.toLowerCase().includes(q)) ||
+                (l.code && l.code.toLowerCase().includes(q)) ||
+                (String(l.id).includes(q)) ||
+                (l.sellerEmail && l.sellerEmail.toLowerCase().includes(q)) ||
+                (String(l.price).includes(q))
+            );
+            renderBrandListingsTable(filtered);
+        }
+
+        function renderBrandListingsTable(items) {
+            const tbody = document.getElementById('brandListingsTableBody');
+            if (!tbody) return;
+
+            if (!items.length) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="7" style="text-align: center; padding: 40px 20px; color: var(--text-muted);">
+                            <div style="font-size: 2rem; margin-bottom: 8px;">📦</div>
+                            <div style="font-weight: 700; color: var(--text-main); margin-bottom: 4px;">У цьому бренді ще немає товарів</div>
+                            <div style="font-size: 0.85rem;">Введіть ID або код оголошення у полі вище та натисніть «Прив'язати товар»</div>
+                        </td>
+                    </tr>`;
+                return;
+            }
+
+            tbody.innerHTML = items.map(l => `
+                <tr>
+                    <td>
+                        <img src="${l.imageUrl || '/images/no-photo.svg'}" onerror="this.onerror=null; this.src='/images/no-photo.svg';" style="width: 42px; height: 42px; border-radius: 8px; object-fit: cover; border: 1px solid var(--border-color);">
+                    </td>
+                    <td>
+                        <div style="font-weight: 700; color: var(--text-main); line-height: 1.3;">
+                            <a href="/details.html?id=${encodeURIComponent(l.code || l.id)}" target="_blank" style="color: var(--text-main); text-decoration: none;">
+                                ${escapeHtml(l.title)} ↗
+                            </a>
+                        </div>
+                        <div style="font-size: 0.75rem; color: var(--text-muted); margin-top: 2px;">
+                            ID: <b>${l.id}</b> • Код: <span style="font-family: monospace; background: var(--bg-color); padding: 1px 4px; border-radius: 4px;">${escapeHtml(l.code || '—')}</span>
+                        </div>
+                    </td>
+                    <td>
+                        <span style="font-weight: 800; color: var(--text-main);">${l.price} ₴</span>
+                    </td>
+                    <td>
+                        <span style="font-size: 0.84rem; color: var(--text-muted);">${escapeHtml(l.categoryName || '—')}</span>
+                    </td>
+                    <td>
+                        <span style="font-size: 0.82rem; color: var(--text-muted);">${escapeHtml(l.sellerEmail || '—')}</span>
+                    </td>
+                    <td style="text-align: center;">
+                        <span style="font-size: 0.78rem; font-weight: 800; padding: 3px 8px; border-radius: 6px; ${l.status === 'Active' ? 'background: rgba(16,185,129,0.15); color: #10b981;' : 'background: rgba(239,68,68,0.15); color: #ef4444;'}">
+                            ${l.status === 'Active' ? 'Активний' : escapeHtml(l.status || 'Архів')}
+                        </span>
+                    </td>
+                    <td style="text-align: right;">
+                        <div style="display: inline-flex; gap: 6px;">
+                            <button type="button" class="btn-action" onclick="openAdminEditListingModal(${l.id})" style="padding: 5px 9px; font-size: 0.78rem;" title="Редагувати оголошення">Редагувати</button>
+                            <button type="button" class="btn-action danger" onclick="submitUnlinkListingFromBrand(${currentBrandListingsBrandId}, ${l.id})" style="padding: 5px 9px; font-size: 0.78rem; color: #ef4444; border-color: rgba(239,68,68,0.3);" title="Відкріпити від бренду">Відкріпити</button>
+                        </div>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        async function submitAttachListingToBrand() {
+            const inputVal = document.getElementById('brandAttachListingInput').value.trim();
+            if (!inputVal) {
+                alert("Вкажіть ID або код товару");
+                document.getElementById('brandAttachListingInput').focus();
+                return;
+            }
+
+            const btn = document.getElementById('btnAttachListingToBrand');
+            if (btn) { btn.disabled = true; btn.textContent = 'Прив\'язка...'; }
+
+            try {
+                const res = await adminFetch(`/api/brands/${currentBrandListingsBrandId}/assign-listing`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ listingIdOrCode: inputVal })
+                });
+
+                const data = await res.json().catch(() => ({}));
+                if (!res.ok) throw new Error(data.error || 'Не вдалося прив\'язати товар');
+
+                showAdminToast(data.message || 'Товар успішно прив\'язано до бренду!', 'success');
+                document.getElementById('brandAttachListingInput').value = '';
+                await loadBrandListings(currentBrandListingsBrandId);
+                await loadAdminBrands();
+            } catch (e) {
+                alert('Помилка: ' + e.message);
+            } finally {
+                if (btn) { btn.disabled = false; btn.textContent = "Прив'язати товар"; }
+            }
+        }
+
+        async function submitUnlinkListingFromBrand(brandId, listingId) {
+            const item = currentBrandListings.find(x => x.id === listingId);
+            const title = item ? item.title : listingId;
+            if (!confirm(`Відкріпити товар «${title}» від цього бренду? (Товар залишиться активним на сайті, але не показуватиметься у вітрині бренду)`)) return;
+
+            try {
+                const res = await adminFetch(`/api/brands/${brandId}/unlink-listing/${listingId}`, {
+                    method: 'POST'
+                });
+
+                const data = await res.json().catch(() => ({}));
+                if (!res.ok) throw new Error(data.error || 'Помилка відкріплення');
+
+                showAdminToast(data.message || 'Товар відкріплено від бренду', 'success');
+                await loadBrandListings(brandId);
+                await loadAdminBrands();
+            } catch (e) {
+                alert('Помилка: ' + e.message);
+            }
+        }
+
 
         async function loadAdminBrands() {
             const tbody = document.getElementById('adminBrandsTableBody');
-            if (tbody) tbody.innerHTML = '<tr><td colspan="6" style="text-align: center; padding: 40px; color: var(--text-muted);">Завантаження брендів...</td></tr>';
+            if (tbody) tbody.innerHTML = '<tr><td colspan="7" style="text-align: center; padding: 40px; color: var(--text-muted);">Завантаження брендів...</td></tr>';
 
-            const token = localStorage.getItem('loopToken') || localStorage.getItem('token');
             try {
-                const res = await fetch('/api/brands', {
-                    headers: token ? { 'Authorization': `Bearer ${token}` } : {}
-                });
+                const res = await adminFetch('/api/brands');
                 if (!res.ok) throw new Error('Помилка завантаження брендів');
                 const data = await res.json();
                 adminBrandsList = data.brands || [];
@@ -4680,11 +4969,27 @@ async function loadAnnouncementsList() {
                     badge.style.display = adminBrandsList.length > 0 ? 'inline-flex' : 'none';
                 }
 
-                renderAdminBrands(adminBrandsList);
+                filterAdminBrands();
             } catch (err) {
                 console.error('loadAdminBrands error:', err);
-                if (tbody) tbody.innerHTML = `<tr><td colspan="6" style="text-align: center; padding: 30px; color: #ef4444;">Не вдалося завантажити бренди: ${escapeHtml(err.message)}</td></tr>`;
+                if (tbody) tbody.innerHTML = `<tr><td colspan="7" style="text-align: center; padding: 30px; color: #ef4444;">Не вдалося завантажити бренди: ${escapeHtml(err.message)}</td></tr>`;
             }
+        }
+
+        function filterAdminBrands() {
+            const q = (document.getElementById('adminBrandSearchInput')?.value || '').toLowerCase().trim();
+            if (!q) {
+                renderAdminBrands(adminBrandsList);
+                return;
+            }
+            const filtered = adminBrandsList.filter(b =>
+                (b.name && b.name.toLowerCase().includes(q)) ||
+                (b.slug && b.slug.toLowerCase().includes(q)) ||
+                (b.sellerEmail && b.sellerEmail.toLowerCase().includes(q)) ||
+                (b.sellerName && b.sellerName.toLowerCase().includes(q)) ||
+                (b.description && b.description.toLowerCase().includes(q))
+            );
+            renderAdminBrands(filtered);
         }
 
         function renderAdminBrands(brands) {
@@ -4694,9 +4999,9 @@ async function loadAnnouncementsList() {
             if (!brands.length) {
                 tbody.innerHTML = `
                     <tr>
-                        <td colspan="6" style="text-align: center; padding: 50px 20px;">
+                        <td colspan="7" style="text-align: center; padding: 50px 20px;">
                             <div style="font-size: 2.5rem; margin-bottom: 10px;">🏷️</div>
-                            <div style="font-size: 1.1rem; font-weight: 700; color: var(--text-main); margin-bottom: 6px;">Брендів ще не створено</div>
+                            <div style="font-size: 1.1rem; font-weight: 700; color: var(--text-main); margin-bottom: 6px;">Брендів не знайдено</div>
                             <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 18px;">Натисніть "Базові бренди (Демо)" або додайте перший бренд вручну</p>
                             <button type="button" onclick="seedDefaultBrands()" class="btn-primary" style="padding: 10px 20px; border-radius: 10px;">Завантажити базові бренди</button>
                         </td>
@@ -4717,6 +5022,24 @@ async function loadAnnouncementsList() {
                         </div>
                         <a href="/brands.html?id=${encodeURIComponent(b.slug || b.id)}" target="_blank" style="color: #38bdf8; text-decoration: underline; font-size: 0.82rem; font-weight: 600;">/brands.html?id=${escapeHtml(b.slug || b.id)} ↗</a>
                     </td>
+                    <td>
+                        ${b.sellerEmail ? `
+                            <div style="display: flex; flex-direction: column; gap: 4px;">
+                                <span style="font-weight: 700; color: #10b981; font-size: 0.86rem; display: inline-flex; align-items: center; gap: 4px;">
+                                    👤 ${escapeHtml(b.sellerEmail)}
+                                </span>
+                                <div style="display: flex; gap: 6px; margin-top: 2px;">
+                                    <button type="button" class="btn-action" onclick="openAssignOwnerModal(${b.id})" style="padding: 2px 8px; font-size: 0.72rem; border-radius: 6px;" title="Змінити представника">Змінити</button>
+                                    <button type="button" class="btn-action danger" onclick="unassignBrandOwner(${b.id})" style="padding: 2px 8px; font-size: 0.72rem; border-radius: 6px;" title="Зняти прив'язку">Зняти</button>
+                                </div>
+                            </div>
+                        ` : `
+                            <div style="display: flex; align-items: center; gap: 6px;">
+                                <span style="color: var(--text-muted); font-size: 0.8rem; font-style: italic;">Не призначено</span>
+                                <button type="button" class="btn-action" onclick="openAssignOwnerModal(${b.id})" style="padding: 3px 8px; font-size: 0.72rem; border-radius: 6px; background: rgba(37,99,235,0.1); color: #38bdf8; border: 1px solid rgba(56,189,248,0.3);">+ Призначити</button>
+                            </div>
+                        `}
+                    </td>
                     <td style="max-width: 280px;">
                         <span style="font-size: 0.85rem; color: var(--text-muted); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; line-height: 1.4;">
                             ${escapeHtml(b.description || 'Немає опису')}
@@ -4728,22 +5051,32 @@ async function loadAnnouncementsList() {
                         </div>
                     </td>
                     <td style="text-align: center;">
-                        <span style="background: rgba(16,185,129,0.12); color: var(--primary-light); font-weight: 800; padding: 4px 10px; border-radius: 20px; font-size: 0.85rem;">
-                            ${b.listingsCount || 0} товарів
-                        </span>
+                        <button type="button" class="btn-action" onclick="openBrandListingsModal(${b.id})" style="background: rgba(16,185,129,0.12); color: var(--primary-light); font-weight: 800; padding: 4px 10px; border-radius: 20px; font-size: 0.84rem; cursor: pointer; border: 1px solid rgba(16,185,129,0.3);" title="Керувати товарами цього бренду">
+                            🛍️ ${b.listingsCount || 0} товарів ⚙️
+                        </button>
                     </td>
                     <td style="text-align: center;">
-                        ${b.isVerified ? '<span style="color: #10b981; font-weight: 700; font-size: 0.82rem;">Верифікований</span>' : '<span style="color: var(--text-muted); font-size: 0.82rem;">Звичайний</span>'}
+                        <div style="display: flex; flex-direction: column; align-items: center; gap: 4px;">
+                            <button type="button" class="btn-action" onclick="toggleBrandVerify(${b.id})" style="padding: 3px 8px; font-size: 0.75rem; border-radius: 6px; cursor: pointer; ${b.isVerified ? 'color: #10b981; border-color: rgba(16,185,129,0.4); font-weight: 800;' : 'color: var(--text-muted);'}" title="Клікніть, щоб перемкнути верифікацію">
+                                ${b.isVerified ? '✓ Верифікований' : '+ Верифікувати'}
+                            </button>
+                            <button type="button" class="btn-action" onclick="toggleBrandFeatured(${b.id})" style="padding: 2px 7px; font-size: 0.72rem; border-radius: 6px; cursor: pointer; ${b.isFeatured ? 'background: rgba(245,158,11,0.15); color: #f59e0b; border-color: rgba(245,158,11,0.4); font-weight: 800;' : 'color: var(--text-muted);'}" title="Клікніть, щоб перемкнути статус ТОП">
+                                ${b.isFeatured ? '★ ТОП на головній' : '☆ В ТОП'}
+                            </button>
+                        </div>
                     </td>
                     <td style="text-align: right;">
                         <div style="display: inline-flex; gap: 6px; align-items: center;">
+                            <button type="button" class="btn-action" onclick="openBrandListingsModal(${b.id})" style="padding: 6px 10px; font-size: 0.82rem; background: rgba(37,99,235,0.08); color: #38bdf8; border-color: rgba(56,189,248,0.3); font-weight: 700; cursor: pointer;" title="Керувати товарами бренду">
+                                Товари
+                            </button>
                             <a href="/brands.html?id=${encodeURIComponent(b.slug || b.id)}" target="_blank" class="btn-action" style="padding: 6px 10px; font-size: 0.82rem; text-decoration: none; display: inline-flex; align-items: center; gap: 4px;" title="Переглянути вітрину">
                                 <span>Вітрина</span> ↗
                             </a>
                             <button type="button" class="btn-action" onclick="openBrandModal(${b.id})" style="padding: 6px 10px; font-size: 0.82rem; cursor: pointer;" title="Редагувати бренд">
                                 Редагувати
                             </button>
-                            <button type="button" class="btn-action danger" onclick="deleteBrand(${b.id}, '${escapeHtml(b.name).replace(/'/g, "\\'")}')" style="padding: 6px 10px; font-size: 0.82rem; color: #ef4444; border-color: rgba(239,68,68,0.3); cursor: pointer;" title="Видалити бренд">
+                            <button type="button" class="btn-action danger" onclick="deleteBrand(${b.id})" style="padding: 6px 10px; font-size: 0.82rem; color: #ef4444; border-color: rgba(239,68,68,0.3); cursor: pointer;" title="Видалити бренд">
                                 Видалити
                             </button>
                         </div>
@@ -4774,11 +5107,13 @@ async function loadAnnouncementsList() {
                     document.getElementById('brandFormWebsite').value = b.websiteUrl || '';
                     document.getElementById('brandFormInstagram').value = b.instagramUrl || '';
                     document.getElementById('brandFormTelegram').value = b.telegramUrl || '';
+                    document.getElementById('brandFormOwner').value = b.sellerEmail || (b.sellerId ? String(b.sellerId) : '');
                     document.getElementById('brandFormVerified').checked = !!b.isVerified;
                     document.getElementById('brandFormFeatured').checked = !!b.isFeatured;
                 }
             } else {
                 titleEl.textContent = 'Додати новий бренд';
+                document.getElementById('brandFormOwner').value = '';
                 document.getElementById('brandFormVerified').checked = true;
                 document.getElementById('brandFormFeatured').checked = false;
             }
@@ -4803,11 +5138,11 @@ async function loadAnnouncementsList() {
                 websiteUrl: document.getElementById('brandFormWebsite').value.trim() || null,
                 instagramUrl: document.getElementById('brandFormInstagram').value.trim() || null,
                 telegramUrl: document.getElementById('brandFormTelegram').value.trim() || null,
+                sellerEmail: document.getElementById('brandFormOwner').value.trim() || null,
                 isVerified: document.getElementById('brandFormVerified').checked,
                 isFeatured: document.getElementById('brandFormFeatured').checked
             };
 
-            const token = localStorage.getItem('loopToken') || localStorage.getItem('token');
             const submitBtn = document.getElementById('brandSubmitBtn');
             if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = 'Збереження...'; }
 
@@ -4815,17 +5150,16 @@ async function loadAnnouncementsList() {
                 const url = id ? `/api/brands/${id}` : '/api/brands';
                 const method = id ? 'PUT' : 'POST';
 
-                const res = await fetch(url, {
+                const res = await adminFetch(url, {
                     method: method,
                     headers: {
-                        'Content-Type': 'application/json',
-                        ...(token ? { 'Authorization': `Bearer ${token}` } : {})
+                        'Content-Type': 'application/json'
                     },
                     body: JSON.stringify(payload)
                 });
 
                 if (!res.ok) {
-                    const err = await res.json();
+                    const err = await res.json().catch(() => ({}));
                     throw new Error(err.error || 'Помилка при збереженні бренду');
                 }
 
@@ -4839,16 +5173,129 @@ async function loadAnnouncementsList() {
             }
         }
 
-        async function deleteBrand(id, name) {
+        function openAssignOwnerModal(brandId) {
+            const b = adminBrandsList.find(x => x.id === brandId);
+            if (!b) return;
+
+            document.getElementById('assignOwnerBrandId').value = b.id;
+            document.getElementById('assignOwnerBrandSubtitle').textContent = `Бренд: «${b.name}» (ID: ${b.id})`;
+
+            const currentBox = document.getElementById('assignOwnerCurrentText');
+            const unassignBtn = document.getElementById('btnUnassignOwnerAction');
+            const userInput = document.getElementById('assignOwnerUserInput');
+
+            if (b.sellerEmail) {
+                currentBox.innerHTML = `👤 ${escapeHtml(b.sellerEmail)} ${b.sellerName ? `(${escapeHtml(b.sellerName)})` : ''}`;
+                userInput.value = b.sellerEmail;
+                unassignBtn.style.display = 'inline-block';
+            } else {
+                currentBox.textContent = 'Не призначено';
+                userInput.value = '';
+                unassignBtn.style.display = 'none';
+            }
+
+            const modal = document.getElementById('brandAssignOwnerModal');
+            if (modal) modal.style.display = 'flex';
+        }
+
+        function closeAssignOwnerModal() {
+            const modal = document.getElementById('brandAssignOwnerModal');
+            if (modal) modal.style.display = 'none';
+        }
+
+        async function submitAssignOwner() {
+            const brandId = document.getElementById('assignOwnerBrandId').value;
+            const inputVal = document.getElementById('assignOwnerUserInput').value.trim();
+            const submitBtn = document.getElementById('btnSubmitAssignOwner');
+
+            if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = 'Збереження...'; }
+
+            try {
+                const res = await adminFetch(`/api/brands/${brandId}/assign-owner`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ sellerEmail: inputVal })
+                });
+
+                const data = await res.json().catch(() => ({}));
+                if (!res.ok) throw new Error(data.error || 'Не вдалося призначити представника');
+
+                closeAssignOwnerModal();
+                showAdminToast(data.message || 'Представника призначено', 'success');
+                await loadAdminBrands();
+            } catch (e) {
+                alert('Помилка: ' + e.message);
+            } finally {
+                if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = "Зберегти прив'язку"; }
+            }
+        }
+
+        async function submitUnassignOwner() {
+            const brandId = document.getElementById('assignOwnerBrandId').value;
+            const b = adminBrandsList.find(x => x.id === parseInt(brandId, 10));
+            const name = b ? b.name : 'цього бренду';
+
+            if (!confirm(`Зняти користувача з посади головного представника бренду «${name}»?`)) return;
+
+            try {
+                const res = await adminFetch(`/api/brands/${brandId}/assign-owner`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ sellerEmail: '' })
+                });
+
+                const data = await res.json().catch(() => ({}));
+                if (!res.ok) throw new Error(data.error || 'Помилка');
+
+                closeAssignOwnerModal();
+                showAdminToast('Представника бренду успішно знято', 'success');
+                await loadAdminBrands();
+            } catch (e) {
+                alert('Помилка: ' + e.message);
+            }
+        }
+
+        async function toggleBrandVerify(brandId) {
+            try {
+                const res = await adminFetch(`/api/brands/${brandId}/toggle-verify`, {
+                    method: 'POST'
+                });
+                const data = await res.json().catch(() => ({}));
+                if (!res.ok) throw new Error(data.error || 'Помилка оновлення статусу');
+                showAdminToast(data.message || 'Статус верифікації оновлено', 'success');
+                await loadAdminBrands();
+            } catch (err) {
+                alert('Помилка: ' + err.message);
+            }
+        }
+
+        async function toggleBrandFeatured(brandId) {
+            try {
+                const res = await adminFetch(`/api/brands/${brandId}/toggle-featured`, {
+                    method: 'POST'
+                });
+                const data = await res.json().catch(() => ({}));
+                if (!res.ok) throw new Error(data.error || 'Помилка оновлення ТОП');
+                showAdminToast(data.message || 'Статус ТОП оновлено', 'success');
+                await loadAdminBrands();
+            } catch (err) {
+                alert('Помилка: ' + err.message);
+            }
+        }
+
+        async function deleteBrand(id) {
+            const b = adminBrandsList.find(x => x.id === id);
+            const name = b ? b.name : 'цей бренд';
             if (!confirm(`Ви дійсно бажаєте видалити бренд "${name}"? Прив'язані товари залишаться активними, але втратять позначку бренду.`)) return;
 
-            const token = localStorage.getItem('loopToken') || localStorage.getItem('token');
             try {
-                const res = await fetch(`/api/brands/${id}`, {
-                    method: 'DELETE',
-                    headers: token ? { 'Authorization': `Bearer ${token}` } : {}
+                const res = await adminFetch(`/api/brands/${id}`, {
+                    method: 'DELETE'
                 });
-                if (!res.ok) throw new Error('Не вдалося видалити бренд');
+                if (!res.ok) {
+                    const err = await res.json().catch(() => ({}));
+                    throw new Error(err.error || 'Не вдалося видалити бренд');
+                }
                 showAdminToast(`Бренд "${name}" видалено`, 'success');
                 await loadAdminBrands();
             } catch (err) {
@@ -4857,20 +5304,20 @@ async function loadAnnouncementsList() {
         }
 
         async function seedDefaultBrands() {
-            const token = localStorage.getItem('loopToken') || localStorage.getItem('token');
             try {
-                const res = await fetch('/api/brands/seed-defaults', {
-                    method: 'POST',
-                    headers: token ? { 'Authorization': `Bearer ${token}` } : {}
+                const res = await adminFetch('/api/brands/seed-defaults', {
+                    method: 'POST'
                 });
-                if (!res.ok) throw new Error('Не вдалося завантажити демо-бренди');
+                if (!res.ok) {
+                    const err = await res.json().catch(() => ({}));
+                    throw new Error(err.error || 'Не вдалося завантажити демо-бренди');
+                }
                 showAdminToast('Демо-бренди успішно завантажені та прив\'язані!', 'success');
                 await loadAdminBrands();
             } catch (err) {
                 alert('Помилка: ' + err.message);
             }
         }
-
 </script>
 </body>
 </html>

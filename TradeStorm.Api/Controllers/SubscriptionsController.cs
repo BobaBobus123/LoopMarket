@@ -5,6 +5,7 @@ using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using TradeStorm.Api.Data;
@@ -14,6 +15,7 @@ namespace TradeStorm.Api.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
+[EnableRateLimiting("GlobalApiLimit")]
 public class SubscriptionsController : ControllerBase
 {
     private readonly AppDbContext _context;
@@ -56,8 +58,8 @@ public class SubscriptionsController : ControllerBase
             new
             {
                 id = "brand_annual",
-                title = "Бренд & Бізнес",
-                subtitle = "Для інтернет-магазинів, брендів та топ-продавців",
+                title = "VIP Партнер",
+                subtitle = "Для магазинів, виробників та топ-продавців",
                 price = 1490,
                 period = "рік",
                 badge = "Максимум можливостей",
@@ -66,11 +68,11 @@ public class SubscriptionsController : ControllerBase
                 features = new[]
                 {
                     "💎 Усі можливості підписки LoopMarket PRO",
-                    "🏷️ Офіційний верифікований статус «Бренд»",
+                    "👑 Королівський бейдж VIP Партнера у каталозі та профілі",
                     "📌 Закріплення до 5 оголошень у ТОП-блоці каталогу",
-                    "📊 Розширена аналітика переглядів, збережень та контактів",
-                    "🎨 Персональне брендування сторінки магазину / майстра",
-                    "📞 Персональний менеджер та щомісячний звіт"
+                    "📊 Розширена аналітика переглядів, збережень та переходів",
+                    "⚡ Пріоритетні виплати та спеціальні умови угод",
+                    "📞 Персональний менеджер та підтримка 24/7"
                 }
             }
         };
@@ -140,9 +142,9 @@ public class SubscriptionsController : ControllerBase
         }
 
         var planId = (dto.PlanId ?? "pro_monthly").Trim().ToLowerInvariant();
-        int days = planId == "brand_annual" ? 365 : 30;
-        string planName = planId == "brand_annual" ? "Бренд & Бізнес (Річний)" : "LoopMarket PRO (Місячний)";
-        decimal price = planId == "brand_annual" ? 1490m : 199m;
+        int days = (planId == "brand_annual" || planId == "vip_annual") ? 365 : 30;
+        string planName = (planId == "brand_annual" || planId == "vip_annual") ? "VIP Партнер (Річний)" : "LoopMarket PRO (Місячний)";
+        decimal price = (planId == "brand_annual" || planId == "vip_annual") ? 1490m : 199m;
 
         // Подовження поточної або нарахування нової підписки
         var currentExpiry = user.PremiumUntil.HasValue && user.PremiumUntil.Value > DateTime.UtcNow

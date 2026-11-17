@@ -31,4 +31,5 @@ public class UpdateListingDto
     public string? Status { get; set; }
 
     public bool? IsFeatured { get; set; }
+    public int? BrandId { get; set; }
 }

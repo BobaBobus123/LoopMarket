@@ -1,10 +1,24 @@
 <!DOCTYPE html>
 <html lang="uk">
 <head>
+    <script>window.location.replace("/index.html");</script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Офіційні бренди та дизайнери | LoopMarket</title>
     <meta name="description" content="Каталог офіційних брендів, українських дизайнерів та виробників одягу й техніки на маркетплейсі LoopMarket.">
+
+    <!-- OpenGraph (Telegram, Viber, Facebook, Instagram) -->
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="LoopMarket">
+    <meta property="og:title" content="Офіційні бренди та дизайнери | LoopMarket">
+    <meta property="og:description" content="Каталог офіційних брендів, українських дизайнерів та виробників одягу й техніки на маркетплейсі LoopMarket.">
+    <meta property="og:image" content="/images/brand-loop-banner.svg">
+
+    <!-- Twitter Cards -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Офіційні бренди | LoopMarket">
+    <meta name="twitter:description" content="Каталог українських брендів та виробників одягу на LoopMarket.">
+    <meta name="twitter:image" content="/images/brand-loop-banner.svg">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -437,6 +451,222 @@
                 grid-template-columns: 1fr;
             }
         }
+    
+        .brand-share-btn {
+            background: var(--surface);
+            border: 1.5px solid var(--border-color);
+            color: var(--text-main);
+            border-radius: 20px;
+            padding: 6px 16px;
+            font-size: 0.88rem;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+        }
+        .brand-share-btn:hover {
+            border-color: #2563eb;
+            color: #2563eb;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.15);
+        }
+
+        /* SHARE MODAL & TOAST */
+        .share-modal-overlay {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(15, 23, 42, 0.7);
+            backdrop-filter: blur(6px);
+            z-index: 10000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            opacity: 0;
+            transition: opacity 0.25s ease;
+        }
+        .share-modal-overlay.active {
+            display: flex;
+            opacity: 1;
+        }
+        .share-modal-card {
+            background: var(--surface);
+            border: 1.5px solid var(--border-color);
+            border-radius: 20px;
+            width: 100%;
+            max-width: 460px;
+            padding: 24px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.25);
+            transform: translateY(20px) scale(0.96);
+            transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+            box-sizing: border-box;
+        }
+        .share-modal-overlay.active .share-modal-card {
+            transform: translateY(0) scale(1);
+        }
+        .share-modal-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 18px;
+        }
+        .share-modal-title {
+            font-size: 1.15rem;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--text-main);
+        }
+        .share-modal-close {
+            background: transparent;
+            border: none;
+            font-size: 1.8rem;
+            line-height: 1;
+            color: var(--text-muted);
+            cursor: pointer;
+            padding: 0;
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.2s, color 0.2s;
+        }
+        .share-modal-close:hover {
+            background: var(--bg-color);
+            color: var(--text-main);
+        }
+        .share-preview-box {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px;
+            background: var(--bg-color);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            margin-bottom: 18px;
+        }
+        .share-preview-thumb {
+            width: 52px;
+            height: 52px;
+            border-radius: 10px;
+            object-fit: cover;
+            border: 1px solid var(--border-color);
+            flex-shrink: 0;
+            background: var(--surface);
+        }
+        .share-preview-info {
+            min-width: 0;
+            flex: 1;
+        }
+        .share-preview-title {
+            font-size: 0.92rem;
+            font-weight: 700;
+            color: var(--text-main);
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        .share-preview-price {
+            font-size: 0.88rem;
+            font-weight: 800;
+            color: var(--primary-light);
+            margin-top: 3px;
+        }
+        .share-copy-row {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 20px;
+        }
+        .share-copy-input {
+            flex: 1;
+            background: var(--bg-color);
+            border: 1.5px solid var(--border-color);
+            border-radius: 10px;
+            padding: 10px 14px;
+            font-size: 0.88rem;
+            color: var(--text-main);
+            outline: none;
+        }
+        .share-copy-btn {
+            background: var(--primary-light);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            padding: 10px 16px;
+            font-weight: 700;
+            font-size: 0.88rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            cursor: pointer;
+            transition: all 0.2s;
+            white-space: nowrap;
+        }
+        .share-copy-btn:hover {
+            filter: brightness(1.1);
+            transform: translateY(-1px);
+        }
+        .share-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+        }
+        .share-channel-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            padding: 12px;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 0.9rem;
+            text-decoration: none;
+            border: 1px solid transparent;
+            cursor: pointer;
+            transition: all 0.2s;
+            color: white;
+        }
+        .share-channel-btn:hover {
+            transform: translateY(-2px);
+            filter: brightness(1.08);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+        .share-tg { background: #229ed9; }
+        .share-viber { background: #7360f2; }
+        .share-fb { background: #1877f2; }
+        .share-x { background: #0f1419; border-color: #334155; }
+
+        .share-toast {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%) translateY(30px);
+            background: #10b981;
+            color: white;
+            padding: 12px 24px;
+            border-radius: 30px;
+            font-weight: 700;
+            font-size: 0.95rem;
+            box-shadow: 0 10px 25px rgba(16, 185, 129, 0.4);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            z-index: 10001;
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .share-toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
     </style>
 </head>
 <body>
@@ -454,27 +684,61 @@
                     Головна
                 </a>
                 <a href="/brands.html" class="nav-link active" id="navBrands">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m20.59 13.41-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
                     Бренди
                 </a>
                 <a href="/index.html?type=service" class="nav-link" id="navServices">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
                     Послуги
                 </a>
-                <a href="/messages.html" class="nav-link" id="navChat">
+                <a href="/messages.html" class="nav-link" id="navChat" style="position: relative;">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-                    Чат
+                    <span>Чат</span>
+                    <span class="badge-count header-badge" id="navChatBadge" style="display: none;">0</span>
                 </a>
-                <a href="/profile.html" class="nav-link" id="navProfile">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="7" r="4"/><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/></svg>
-                    Профіль
+                <a href="/safety.html" class="nav-link" id="navSafety">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                    Безпека
                 </a>
-                <a href="/create.html" class="btn-create-top">
-                    + Створити
+                <a href="/about.html" class="nav-link" id="navAbout">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="16" y2="12"/><line x1="12" x2="12.01" y1="8" y2="8"/></svg>
+                    Про нас
                 </a>
-                <button class="btn-icon" id="themeToggleBtn" onclick="toggleTheme()" title="Змінити тему">
-                    <svg class="loop-svg-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+                <a href="/profile.html" class="nav-link" id="navProfileLink">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                    <span id="navProfileText">Профіль</span>
+                </a>
+
+                <button class="btn-icon" id="notifBtn" onclick="toggleNotifications()" title="Сповіщення" aria-label="Сповіщення">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
+                    <span class="notif-badge" id="notifBadge" style="display: none;"></span>
                 </button>
+
+                <button class="btn-icon" id="themeToggleBtn" onclick="toggleTheme()" title="Змінити тему"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></button>
+
+                <a href="/create.html" class="btn-create-top">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>
+                    Створити
+                </a>
+
+                <button class="btn-icon" id="btnLogoutHeader" onclick="showLogoutModal()" title="Вийти з акаунта" style="color: #ef4444; display: none;">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/></svg>
+                </button>
+
+                <!-- КНОПКА "ТРИ ПОЛОСКИ" ДЛЯ МОБІЛЬНИХ (HAMBURGER MENU) -->
+                <button type="button" class="btn-icon mobile-menu-btn" id="mobileMenuBtn" onclick="toggleMobileNavDrawer()" title="Меню платформи">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>
+                </button>
+            </div>
+        </div>
+
+        <div class="notif-dropdown" id="notifDropdown">
+            <div class="notif-header">
+                <span>Сповіщення</span>
+                <span style="font-size: 0.8rem; color: #2563eb; cursor: pointer; font-weight: 700;" onclick="clearNotifications()">Позначити прочитаними</span>
+            </div>
+            <div class="notif-body" id="notifList">
+                <p style="padding: 16px; text-align: center; color: var(--text-muted); font-size: 0.85rem;">Завантаження...</p>
             </div>
         </div>
     </header>
@@ -519,7 +783,13 @@
                         <div class="brand-title-box">
                             <h1 id="brandShowcaseTitle">Назва бренду</h1>
                             <p id="brandShowcaseDesc">Опис бренду</p>
-                            <div class="brand-socials-row" id="brandSocialsRow"></div>
+                            <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 8px;">
+                                <div class="brand-socials-row" id="brandSocialsRow"></div>
+                                <button id="brandShareBtn" class="brand-share-btn" onclick="openBrandShareModal()" title="Поділитися брендом">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+                                    <span>Поділитися брендом</span>
+                                </button>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -767,6 +1037,281 @@
         });
 
         document.addEventListener('DOMContentLoaded', initBrandsPage);
+    </script>
+
+    <!-- SHARE MODAL -->
+    <div id="shareModalOverlay" class="share-modal-overlay" onclick="closeShareModal(event)">
+        <div class="share-modal-card" onclick="event.stopPropagation()">
+            <div class="share-modal-header">
+                <div class="share-modal-title">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+                    <span id="shareModalHeading">Поділитися</span>
+                </div>
+                <button class="share-modal-close" onclick="closeShareModal()" aria-label="Закрити">&times;</button>
+            </div>
+
+            <div class="share-preview-box">
+                <img id="sharePreviewImg" src="/images/brand-loop-logo.svg" alt="Preview" class="share-preview-thumb">
+                <div class="share-preview-info">
+                    <div id="sharePreviewTitle" class="share-preview-title">Назва бренду</div>
+                    <div id="sharePreviewPrice" class="share-preview-price">Офіційний магазин на LoopMarket</div>
+                </div>
+            </div>
+
+            <div class="share-copy-row">
+                <input type="text" id="shareCopyInput" readonly class="share-copy-input">
+                <button id="shareCopyBtn" onclick="copyShareLink()" class="share-copy-btn">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+                    <span>Копіювати</span>
+                </button>
+            </div>
+
+            <div class="share-grid">
+                <button type="button" class="share-channel-btn share-tg" onclick="shareToTelegram()">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm4.64 6.8c-.15 1.58-.8 5.42-1.13 7.19-.14.75-.42 1-.68 1.03-.58.05-1.02-.38-1.58-.75-.88-.58-1.38-.94-2.23-1.5-.99-.65-.35-1.01.22-1.59.15-.15 2.71-2.48 2.76-2.69a.2.2 0 0 0-.05-.18c-.06-.05-.14-.03-.21-.02-.09.02-1.49.95-4.22 2.79-.4.27-.76.41-1.08.4-.36-.01-1.04-.2-1.55-.37-.63-.2-1.12-.31-1.08-.66.02-.18.27-.36.75-.55 2.92-1.27 4.86-2.11 5.83-2.51 2.78-1.16 3.35-1.36 3.73-1.36.08 0 .27.02.39.12.1.08.13.19.14.27-.01.06.01.24 0 .38z"/></svg>
+                    <span>Telegram</span>
+                </button>
+                <button type="button" class="share-channel-btn share-viber" onclick="shareToViber()">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12c0 2.12.67 4.09 1.81 5.7L2.5 21.5l4.02-1.28C8.07 21.35 9.97 22 12 22c5.52 0 10-4.48 10-10S17.52 2 12 2zm4.7 13.9c-.2.55-1.16 1.05-1.6 1.09-.41.04-.95.06-1.55-.14-1.39-.47-2.92-1.67-4.13-3.23-1.03-1.33-1.68-2.67-1.84-3.41-.12-.55.15-1.12.55-1.52.28-.28.62-.4.89-.4.18 0 .33.01.44.02.24.01.37.1.48.33.19.45.65 1.59.71 1.71.06.12.08.26.01.4-.08.15-.14.24-.26.39-.12.15-.24.27-.37.42-.14.15-.29.31-.12.6.21.36.93 1.54 2 2.49 1.38 1.23 2.55 1.61 2.91 1.79.28.14.45.12.62-.07.21-.24.9-1.05 1.14-1.41.18-.28.4-.23.63-.15.24.08 1.52.72 1.78.85.26.13.43.2.5.31.06.12.06.68-.14 1.23z"/></svg>
+                    <span>Viber</span>
+                </button>
+                <button type="button" class="share-channel-btn share-fb" onclick="shareToFacebook()">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M22 12c0-5.52-4.48-10-10-10S2 6.48 2 12c0 4.84 3.44 8.87 8 9.8V15H8v-3h2V9.5C10 7.57 11.57 6 13.5 6H16v3h-2c-.55 0-1 .45-1 1v2h3v3h-3v6.95c5.05-.5 9-4.76 9-9.95z"/></svg>
+                    <span>Facebook</span>
+                </button>
+                <button type="button" class="share-channel-btn share-x" onclick="shareToX()">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+                    <span>Twitter / X</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div id="shareToast" class="share-toast">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+        <span id="shareToastText">Посилання скопійовано в буфер!</span>
+    </div>
+
+    <script>
+    function getBrandShareData() {
+        const brandName = document.getElementById('brandShowcaseTitle')?.innerText?.trim() || 'Бренд на LoopMarket';
+        const brandDesc = document.getElementById('brandShowcaseDesc')?.innerText?.trim() || '';
+        const text = `Офіційний магазин бренду ${brandName} на LoopMarket!`;
+        const url = window.location.href;
+        const logoImg = document.querySelector('#brandBigLogo img')?.src || '/images/brand-loop-logo.svg';
+        return { title: brandName, subtitle: 'Офіційний магазин бренду', text, url, thumb: logoImg };
+    }
+
+    async function openBrandShareModal() {
+        const data = getBrandShareData();
+        if (navigator.share) {
+            try {
+                await navigator.share({
+                    title: data.title,
+                    text: data.text,
+                    url: data.url
+                });
+                return;
+            } catch (err) {
+                if (err.name === 'AbortError') return;
+            }
+        }
+        showBrandShareModalPopup(data);
+    }
+
+    function showBrandShareModalPopup(data) {
+        data = data || getBrandShareData();
+        const modal = document.getElementById('shareModalOverlay');
+        const copyInput = document.getElementById('shareCopyInput');
+        const previewImg = document.getElementById('sharePreviewImg');
+        const previewTitle = document.getElementById('sharePreviewTitle');
+        const previewPrice = document.getElementById('sharePreviewPrice');
+        const heading = document.getElementById('shareModalHeading');
+
+        if (heading) heading.textContent = 'Поділитися брендом';
+        if (copyInput) copyInput.value = data.url;
+        if (previewImg) previewImg.src = data.thumb;
+        if (previewTitle) previewTitle.textContent = data.title;
+        if (previewPrice) previewPrice.textContent = data.subtitle;
+
+        if (modal) {
+            modal.style.display = 'flex';
+            setTimeout(() => modal.classList.add('active'), 10);
+        }
+    }
+
+    function closeShareModal(e) {
+        if (e && e.target && e.target !== e.currentTarget && !e.target.classList.contains('share-modal-close')) return;
+        const modal = document.getElementById('shareModalOverlay');
+        if (modal) {
+            modal.classList.remove('active');
+            setTimeout(() => { modal.style.display = 'none'; }, 250);
+        }
+    }
+
+    function copyShareLink() {
+        const data = getBrandShareData();
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(data.url).then(() => {
+                showShareToast('✓ Посилання на бренд скопійовано в буфер обміну!');
+            }).catch(() => {
+                fallbackCopy(data.url);
+            });
+        } else {
+            fallbackCopy(data.url);
+        }
+    }
+
+    function fallbackCopy(text) {
+        const copyInput = document.getElementById('shareCopyInput');
+        if (copyInput) {
+            copyInput.select();
+            document.execCommand('copy');
+            showShareToast('✓ Посилання скопійовано!');
+        }
+    }
+
+    function shareToTelegram() {
+        const data = getBrandShareData();
+        window.open(`https://t.me/share/url?url=${encodeURIComponent(data.url)}&text=${encodeURIComponent(data.text)}`, '_blank', 'noopener,noreferrer');
+    }
+
+    function shareToViber() {
+        const data = getBrandShareData();
+        window.open(`viber://forward?text=${encodeURIComponent(data.text + '\n' + data.url)}`, '_blank');
+    }
+
+    function shareToFacebook() {
+        const data = getBrandShareData();
+        window.open(`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(data.url)}`, '_blank', 'noopener,noreferrer,width=600,height=500');
+    }
+
+    function shareToX() {
+        const data = getBrandShareData();
+        window.open(`https://twitter.com/intent/tweet?url=${encodeURIComponent(data.url)}&text=${encodeURIComponent(data.text)}`, '_blank', 'noopener,noreferrer,width=600,height=500');
+    }
+
+    function showShareToast(message) {
+        const toast = document.getElementById('shareToast');
+        const toastText = document.getElementById('shareToastText');
+        if (!toast) return;
+        if (toastText && message) toastText.textContent = message;
+        toast.classList.add('show');
+        setTimeout(() => toast.classList.remove('show'), 2800);
+    }
+    </script>
+
+    <!-- Realtime In-App Push Notifications & Chat Badge -->
+    <script src="/js/push-notifications.js?v=1.2"></script>
+    <script>
+        // Header Auth Auto-fill
+        (function() {
+            const tk = localStorage.getItem('loopToken');
+            if (tk) {
+                try {
+                    const b64 = tk.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+                    const u = JSON.parse(decodeURIComponent(atob(b64).split('').map(c => '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2)).join('')));
+                    const nm = u["http://schemas.xmlsoap.org/ws/2005/05/identity/claims/name"] || "Профіль";
+                    const pText = document.getElementById('navProfileText');
+                    if (pText) pText.innerText = nm.split(' ')[0] || "Профіль";
+                    const btnLo = document.getElementById('btnLogoutHeader');
+                    if (btnLo) btnLo.style.display = 'inline-flex';
+                } catch(e) {}
+            } else {
+                const pLink = document.getElementById('navProfileLink');
+                if (pLink) pLink.href = '/login.html';
+                const pText = document.getElementById('navProfileText');
+                if (pText) pText.innerText = 'Увійти';
+                const btnLo = document.getElementById('btnLogoutHeader');
+                if (btnLo) btnLo.style.display = 'none';
+            }
+        })();
+
+        // Notifications Dropdown Handler
+        let notifsLoaded = false;
+        async function toggleNotifications() {
+            const drop = document.getElementById('notifDropdown');
+            if (!drop) return;
+            const isShown = drop.classList.contains('show');
+            if (isShown) {
+                drop.classList.remove('show');
+            } else {
+                drop.classList.add('show');
+                if (!notifsLoaded) loadNotifications();
+            }
+        }
+
+        async function loadNotifications() {
+            const token = localStorage.getItem('loopToken');
+            const list = document.getElementById('notifList');
+            if (!list) return;
+            if (!token) {
+                list.innerHTML = '<p style="padding: 16px; text-align: center; color: var(--text-muted); font-size: 0.85rem;">Увійдіть для перегляду сповіщень</p>';
+                return;
+            }
+            try {
+                const res = await fetch('/api/notifications', {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                if (res.ok) {
+                    const items = await res.json();
+                    notifsLoaded = true;
+                    if (!items.length) {
+                        list.innerHTML = '<p style="padding: 16px; text-align: center; color: var(--text-muted); font-size: 0.85rem;">Нових сповіщень немає</p>';
+                        return;
+                    }
+                    list.innerHTML = items.map(n => `
+                        <div class="notif-item ${n.isRead ? '' : 'unread'}" style="padding: 10px 14px; border-bottom: 1px solid var(--border-color); font-size: 0.85rem;">
+                            <div style="font-weight: 700; color: var(--text-main); margin-bottom: 2px;">${escapeHtml(n.title)}</div>
+                            <div style="color: var(--text-muted); font-size: 0.8rem;">${escapeHtml(n.message)}</div>
+                        </div>
+                    `).join('');
+                }
+            } catch (e) {}
+        }
+
+        async function clearNotifications() {
+            const token = localStorage.getItem('loopToken');
+            if (!token) return;
+            await fetch('/api/notifications/read-all', {
+                method: 'POST',
+                headers: { 'Authorization': `Bearer ${token}` }
+            }).catch(() => {});
+            const badge = document.getElementById('notifBadge');
+            if (badge) badge.style.display = 'none';
+            loadNotifications();
+        }
+
+        window.toggleNotifications = toggleNotifications;
+        window.clearNotifications = clearNotifications;
+
+        function showLogoutModal() {
+            if (typeof LoopDialog !== 'undefined' && LoopDialog.confirm) {
+                LoopDialog.confirm('Ви впевнені, що бажаєте вийти з акаунта?', { title: 'Вихід', confirmText: 'Вийти' }).then(ok => {
+                    if (ok && window.performLoopLogout) window.performLoopLogout();
+                });
+            } else if (confirm('Ви впевнені, що бажаєте вийти з акаунта?')) {
+                if (window.performLoopLogout) window.performLoopLogout();
+            }
+        }
+        window.showLogoutModal = showLogoutModal;
+
+        // Sync theme toggle icon
+        function updateThemeIcon() {
+            const btn = document.getElementById('themeToggleBtn');
+            if (!btn) return;
+            const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+            btn.innerHTML = isDark 
+                ? '<svg class="loop-svg-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>'
+                : '<svg class="loop-svg-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>';
+        }
+
+        const origToggleTheme = window.toggleTheme;
+        window.toggleTheme = function() {
+            if (origToggleTheme) origToggleTheme();
+            updateThemeIcon();
+        };
+        document.addEventListener('DOMContentLoaded', updateThemeIcon);
     </script>
 </body>
 </html>

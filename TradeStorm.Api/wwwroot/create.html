@@ -1519,6 +1519,24 @@
                     </div>
                 </div>
 
+                <!-- BRAND PUBLISHER BADGE & TOGGLE -->
+                <div id="brandPublishCard" style="display: none !important; background: linear-gradient(135deg, rgba(37, 99, 235, 0.05) 0%, rgba(16, 185, 129, 0.07) 100%); border: 1.5px solid rgba(16,185,129,0.3); border-radius: 14px; padding: 14px 18px; margin-top: 20px; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;">
+                    <div style="display: flex; align-items: center; gap: 12px;">
+                        <img id="brandPublishLogo" src="/images/brand-loop-logo.svg" alt="Логотип бренду" style="width: 42px; height: 42px; border-radius: 10px; object-fit: contain; background: white; border: 1px solid rgba(16,185,129,0.3); padding: 2px;">
+                        <div>
+                            <div style="font-weight: 800; font-size: 0.98rem; color: var(--text-main); display: flex; align-items: center; gap: 6px;">
+                                <span id="brandPublishName">Назва бренду</span>
+                                <span style="color: #10b981; font-size: 0.82rem; font-weight: 800;">✓ Офіційний бренд</span>
+                            </div>
+                            <div style="font-size: 0.8rem; color: var(--text-muted); margin-top: 2px;">Товар буде опубліковано у вітрині вашого бренду та позначено фірмовим бейджем</div>
+                        </div>
+                    </div>
+                    <label style="display: inline-flex; align-items: center; gap: 8px; font-size: 0.88rem; font-weight: 700; color: var(--text-main); cursor: pointer; user-select: none;">
+                        <input type="checkbox" id="publishAsBrandCheckbox" checked style="width: 18px; height: 18px; accent-color: #10b981;">
+                        Публікувати від бренду
+                    </label>
+                </div>
+
                 <!-- SUBMIT CARD -->
                 <div class="publish-card" style="margin-top: 24px;">
                     <!-- BotShield Honeypot trap -->
@@ -2060,7 +2078,7 @@
                     cardMonthly.style.borderColor = 'var(--border-color)';
                     cardMonthly.style.background = 'var(--bg-color)';
                 }
-                if (btn) btn.innerHTML = '<span style="display: inline-flex; align-items: center; gap: 6px;"><svg class="loop-svg-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12l4 6-10 13L2 9Z"/><path d="M11 3 8 9l4 13 4-13-3-6"/><path d="M2 9h20"/></svg> Оплатити 1490 ₴ та активувати Бренд</span>';
+                if (btn) btn.innerHTML = '<span style="display: inline-flex; align-items: center; gap: 6px;"><svg class="loop-svg-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12l4 6-10 13L2 9Z"/><path d="M11 3 8 9l4 13 4-13-3-6"/><path d="M2 9h20"/></svg> Оплатити 1490 ₴ та активувати VIP Партнер</span>';
             if (typeof updateModalOfficialData === 'function') {
                 updateModalOfficialData(price, planId === 'pro_monthly' ? 'Loop PRO' : 'Бренд & Бізнес');
             }
@@ -2574,6 +2592,7 @@
                         condition: conditionVal,
                         location: locVal || 'Кременчук',
                         isShippingAvailable: isShipping,
+                        brandId: (window.currentUserBrand && document.getElementById('publishAsBrandCheckbox')?.checked) ? window.currentUserBrand.id : 0,
                         honeypotTrap: honeypotVal
                     };
 
@@ -2812,7 +2831,30 @@
         });
 
         // СТАРТ ПРИ ЗАВАНТАЖЕННІ DOM
+        window.currentUserBrand = null;
+        async function initBrandPublisher() { return;
+            const token = localStorage.getItem('loopToken') || localStorage.getItem('token');
+            if (!token) return;
+            try {
+                const res = await fetch('/api/brands/my-brand', {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                if (!res.ok) return;
+                const data = await res.json();
+                if (data.hasBrand && data.brand) {
+                    window.currentUserBrand = data.brand;
+                    const card = document.getElementById('brandPublishCard');
+                    const logo = document.getElementById('brandPublishLogo');
+                    const nameEl = document.getElementById('brandPublishName');
+                    if (card) card.style.display = 'flex';
+                    if (logo && data.brand.logoUrl) logo.src = data.brand.logoUrl;
+                    if (nameEl) nameEl.textContent = data.brand.name;
+                }
+            } catch(e) {}
+        }
+
         document.addEventListener('DOMContentLoaded', () => {
+            initBrandPublisher();
             loadCategories();
             checkUserPremiumStatus();
             checkUserVerificationAndStatus();
@@ -3030,7 +3072,26 @@
                 </div>
             </div>
 
-                        <!-- PAYMENT METHOD SELECTOR -->
+                                    <!-- FOP & MANUAL ACTIVATION NOTICE -->
+            <div style="background: rgba(37,99,235,0.08); border: 1.5px solid rgba(37,99,235,0.25); border-radius: 14px; padding: 14px 16px; margin-bottom: 18px;">
+                <div style="font-weight: 800; font-size: 0.88rem; color: #38bdf8; display: flex; align-items: center; gap: 6px; margin-bottom: 6px;">
+                    <span>ℹ️ Як отримати підписку (поки завершується реєстрація ФОП):</span>
+                </div>
+                <div style="font-size: 0.80rem; color: var(--text-secondary); line-height: 1.45;">
+                    Офіційний автоматичний банківський еквайринг (LiqPay / Monobank) наразі налаштовується та очікує відкриття рахунків ФОП. Щоб активувати <b>PRO</b> або <b>VIP Партнер</b> прямо зараз:
+                    <ul style="margin: 4px 0 0 16px; padding: 0;">
+                        <li>Напишіть нашому менеджеру в <b>Telegram</b>: <b>@LoopMarket_Support</b> або в чат підтримки на сайті.</li>
+                        <li>Вкажіть ваш Email акаунта та обраний тариф.</li>
+                        <li>Здійсніть переказ за реквізитами (картка / IBAN), і адміністратор моментально активує підписку в системі!</li>
+                    </ul>
+                </div>
+                <a href="https://t.me/LoopMarket_Support" target="_blank" style="display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; box-sizing: border-box; background: linear-gradient(135deg, #2563eb, #1d4ed8); color: white; padding: 10px 16px; border-radius: 10px; font-weight: 800; font-size: 0.86rem; text-decoration: none; margin-top: 10px; box-shadow: 0 4px 14px rgba(37,99,235,0.25);">
+                    <svg class="loop-svg-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
+                    <span>Написати менеджеру в Telegram (@LoopMarket_Support)</span>
+                </a>
+            </div>
+
+<!-- PAYMENT METHOD SELECTOR -->
             <div style="margin-bottom: 18px;">
                 <label style="font-size: 0.82rem; font-weight: 700; color: var(--text-muted); margin-bottom: 8px; display: block;">Оберіть зручний спосіб оплати:</label>
                 <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-bottom: 14px;">
