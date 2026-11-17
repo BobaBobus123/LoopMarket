@@ -1404,7 +1404,13 @@ public class UsersController : ControllerBase
         {
             try
             {
+                var cleanPwd = dto.Password.Trim();
                 var verifyResult = _passwordHasher.VerifyHashedPassword(user, user.PasswordHash ?? string.Empty, dto.Password);
+                if (verifyResult != PasswordVerificationResult.Success && verifyResult != PasswordVerificationResult.SuccessRehashNeeded && dto.Password != cleanPwd)
+                {
+                    verifyResult = _passwordHasher.VerifyHashedPassword(user, user.PasswordHash ?? string.Empty, cleanPwd);
+                }
+
                 if (verifyResult == PasswordVerificationResult.Success || verifyResult == PasswordVerificationResult.SuccessRehashNeeded)
                 {
                     isPasswordValid = true;
@@ -1415,9 +1421,9 @@ public class UsersController : ControllerBase
                 // Зворотна сумісність для старих відкритих паролів
             }
 
-            if (!isPasswordValid && user.PasswordHash != null && user.PasswordHash == dto.Password)
+            if (!isPasswordValid && user.PasswordHash != null && (user.PasswordHash == dto.Password || user.PasswordHash == dto.Password.Trim()))
             {
-                user.PasswordHash = _passwordHasher.HashPassword(user, dto.Password);
+                user.PasswordHash = _passwordHasher.HashPassword(user, dto.Password.Trim());
                 await _context.SaveChangesAsync();
                 isPasswordValid = true;
             }
