@@ -2963,7 +2963,10 @@
                             <button type="submit" id="btnSubmitProfileReview" style="padding: 10px 20px; border: none; background: #10b981; color: white; border-radius: 10px; font-weight: 700; cursor: pointer;">Опублікувати відгук</button>
                         </div>
                     </form>
-                    <!-- РОЗДІЛ: ПРАВО НА ЗАБУТТЯ ТА ВИДАЛЕННЯ АКАУНТА (GDPR / СТ. 8 ЗУ №2297-VI) -->
+                </div>
+            </div>
+
+            <!-- РОЗДІЛ: ПРАВО НА ЗАБУТТЯ ТА ВИДАЛЕННЯ АКАУНТА (GDPR / СТ. 8 ЗУ №2297-VI) -->
                     <div style="background: rgba(239, 68, 68, 0.04); border: 1.5px solid rgba(239, 68, 68, 0.22); border-radius: 16px; padding: 22px; margin-top: 24px;">
                         <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px;">
                             <div>
@@ -2981,8 +2984,6 @@
                             </button>
                         </div>
                     </div>
-                </div>
-            </div>
 
             <!-- РОЗДІЛ: ОТРИМАНІ ВІДГУКИ (АДАПТИВНО) -->
             <div id="reviewsContainerTab" class="reviews-container" style="display: none;">
@@ -3302,6 +3303,42 @@
     </div>
 
     
+    <!-- МОДАЛЬНЕ ВІКНО ПІДТВЕРДЖЕННЯ ОТРИМАННЯ ПОСИЛКИ (ПОКУПЕЦЬ) -->
+    <div class="modal-overlay" id="confirmReceiptModal">
+        <div class="modal-box" style="max-width: 480px; text-align: left; padding: 26px;">
+            <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px;">
+                <div style="display: flex; align-items: center; gap: 12px;">
+                    <div style="width: 44px; height: 44px; border-radius: 12px; background: rgba(16, 185, 129, 0.15); color: #10b981; display: flex; align-items: center; justify-content: center; font-size: 1.4rem;">
+                        <svg class="loop-svg-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m7.5 4.27 9 5.15"/><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>
+                    </div>
+                    <div>
+                        <h3 class="modal-title" style="margin: 0; font-size: 1.25rem;">Підтвердити отримання?</h3>
+                        <div style="font-size: 0.82rem; color: var(--text-muted);" id="receiptModalSubtitle">Замовлення #...</div>
+                    </div>
+                </div>
+                <button type="button" onclick="closeConfirmReceiptModal()" style="background: transparent; border: none; font-size: 1.3rem; color: var(--text-muted); cursor: pointer; padding: 4px 8px; border-radius: 8px; display: inline-flex; align-items: center;"><svg class="loop-svg-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+            </div>
+
+            <p style="font-size: 0.9rem; color: var(--text-main); line-height: 1.5; margin-bottom: 14px;">
+                Ви підтверджуєте, що посилку успішно отримано і претензій до товару немає?
+            </p>
+
+            <div style="padding: 12px 14px; background: rgba(16, 185, 129, 0.08); border: 1px solid rgba(16, 185, 129, 0.25); border-radius: 12px; margin-bottom: 20px; font-size: 0.83rem; color: var(--text-main); line-height: 1.45;">
+                <strong style="color: #10b981;">Що відбудеться після підтвердження:</strong><br>
+                • Замовлення перейде в статус <b>«Успішно завершено»</b>.<br>
+                • Успішну угоду та дохід буде <b>додано до статистики продавця</b>.<br>
+                • Вам відкриється форма, де ви зможете <b>залишити відгук та оцінити продавця</b>.
+            </div>
+
+            <div class="modal-actions" style="gap: 10px;">
+                <button type="button" class="btn-cancel" onclick="closeConfirmReceiptModal()">Скасувати</button>
+                <button type="button" id="btnSubmitReceipt" onclick="submitOrderReceipt()" style="flex: 1.4; padding: 13px 18px; border-radius: 10px; border: none; background: linear-gradient(135deg, #10b981 0%, #059669 100%); color: white; font-weight: 800; font-size: 0.92rem; cursor: pointer; transition: 0.2s; box-shadow: 0 4px 14px rgba(16, 185, 129, 0.35);">
+                    Так, посилку отримано!
+                </button>
+            </div>
+        </div>
+    </div>
+
     <!-- МОДАЛЬНЕ ВІКНО ВІДСТЕЖЕННЯ ТТН НОВОЇ ПОШТИ -->
     <div class="modal-overlay" id="trackingModal">
         <div class="modal-box" style="max-width: 480px; text-align: left; padding: 24px;">
@@ -4695,8 +4732,13 @@
                                         ${window.LoopIcons ? LoopIcons.svg('x', 14) + ' ' : ''}Скасувати замовлення
                                     </button>
                                 ` : ''}
+                                ${(o.status === 'Shipped' || o.status === 'Confirmed') ? `
+                                    <button type="button" onclick="openConfirmReceiptModal(${o.id}, ${o.sellerId}, ${o.listingId}, '${(o.listingTitle || "").replace(/'/g, "\\'")}', '${o.orderCode || ""}')" style="padding: 8px 18px; background: linear-gradient(135deg, #10b981 0%, #059669 100%); color: white; border: none; border-radius: 8px; font-weight: 800; font-size: 0.86rem; cursor: pointer; transition: 0.2s; box-shadow: 0 4px 12px rgba(16,185,129,0.3); display: inline-flex; align-items: center; gap: 6px;">
+                                        ${window.LoopIcons ? LoopIcons.svg('checkCircle', 14) + ' ' : ''}Підтвердити отримання
+                                    </button>
+                                ` : ''}
                                 ${o.status === 'Completed' ? `
-                                    <button type="button" onclick="openOrderReviewModal(${o.sellerId}, ${o.listingId}, '${o.listingTitle.replace(/'/g, "\\'")}')" style="padding: 8px 16px; background: rgba(245, 158, 11, 0.14); color: #d97706; border: 1.5px solid rgba(245, 158, 11, 0.35); border-radius: 8px; font-weight: 800; font-size: 0.86rem; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; transition: 0.2s;">
+                                    <button type="button" onclick="openOrderReviewModal(${o.sellerId}, ${o.listingId}, '${(o.listingTitle || "").replace(/'/g, "\\'")}')" style="padding: 8px 16px; background: rgba(245, 158, 11, 0.14); color: #d97706; border: 1.5px solid rgba(245, 158, 11, 0.35); border-radius: 8px; font-weight: 800; font-size: 0.86rem; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; transition: 0.2s;">
                                         ${window.LoopIcons ? LoopIcons.svg('starFilled', { size: 14, color: '#f59e0b' }) + ' ' : ''}Оцінити продавця
                                     </button>
                                 ` : ''}
@@ -4714,6 +4756,146 @@
         let currentShipOrderId = null;
         let currentShipOrderCode = '';
         let currentCarrier = 'novaposhta';
+        let currentReceiptData = null;
+
+        // Підтвердження отримання замовлення покупцем
+        window.openConfirmReceiptModal = function(orderId, sellerId, listingId, listingTitle, orderCode) {
+            currentReceiptData = { orderId, sellerId, listingId, listingTitle, orderCode };
+            const sub = document.getElementById('receiptModalSubtitle');
+            if (sub) sub.innerText = `Замовлення ${orderCode || ('#' + orderId)}`;
+            const modal = document.getElementById('confirmReceiptModal');
+            if (modal) modal.classList.add('active');
+        };
+
+        window.closeConfirmReceiptModal = function() {
+            const modal = document.getElementById('confirmReceiptModal');
+            if (modal) modal.classList.remove('active');
+            currentReceiptData = null;
+        };
+
+        window.submitOrderReceipt = async function() {
+            if (!currentReceiptData) return;
+            const { orderId, sellerId, listingId, listingTitle, orderCode } = currentReceiptData;
+            const btn = document.getElementById('btnSubmitReceipt');
+            const oldText = btn.innerText;
+            btn.disabled = true;
+            btn.innerText = 'Підтвердження...';
+
+            try {
+                const res = await fetch(`/api/orders/${orderId}/status`, {
+                    method: 'PATCH',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify({ status: 'Completed' })
+                });
+
+                if (res.ok) {
+                    closeConfirmReceiptModal();
+                    showToast('Угоду завершено!', `Замовлення ${orderCode || ('#' + orderId)} позначено як отримане! Успішну угоду та дохід зараховано до статистики продавця.`, 'sparkles');
+                    loadUserOrders(currentOrderSubTab);
+                    if (typeof loadUserAnalytics === 'function') loadUserAnalytics();
+
+                    // Запропонувати покупцю оцінити продавця та написати відгук
+                    setTimeout(() => {
+                        openOrderReviewModal(sellerId, listingId, listingTitle);
+                    }, 400);
+                } else {
+                    const err = await res.json();
+                    showToast('Помилка', err.error || 'Не вдалося підтвердити отримання', 'error');
+                }
+            } catch(e) {
+                showToast('Помилка', "Помилка зв'язку з сервером", 'error');
+            } finally {
+                btn.disabled = false;
+                btn.innerText = oldText;
+            }
+        };
+
+        // Модальне вікно відгуку про продавця
+        window.openOrderReviewModal = function(sellerId, listingId, listingTitle) {
+            const modal = document.getElementById('profileReviewModal');
+            if (!modal) return;
+            const targetEl = document.getElementById('reviewTargetUserId');
+            if (targetEl) targetEl.value = sellerId;
+            const listingEl = document.getElementById('reviewListingId');
+            if (listingEl) listingEl.value = listingId || '';
+            const titleEl = document.getElementById('reviewOrderTitle');
+            if (titleEl) titleEl.innerText = listingTitle ? `Товар: ${listingTitle}` : '';
+            const ratingSelect = document.getElementById('reviewRatingSelect');
+            if (ratingSelect) ratingSelect.value = '5';
+            const commentText = document.getElementById('reviewCommentText');
+            if (commentText) commentText.value = '';
+            modal.style.display = 'flex';
+            setTimeout(() => {
+                if (commentText) commentText.focus();
+            }, 100);
+        };
+
+        window.closeProfileReviewModal = function() {
+            const modal = document.getElementById('profileReviewModal');
+            if (modal) modal.style.display = 'none';
+        };
+
+        window.submitProfileReview = async function(e) {
+            if (e) e.preventDefault();
+            const targetUserIdVal = document.getElementById('reviewTargetUserId').value;
+            const targetUserId = parseInt(targetUserIdVal);
+            const listingIdVal = document.getElementById('reviewListingId').value;
+            const listingId = listingIdVal ? parseInt(listingIdVal) : null;
+            const rating = parseInt(document.getElementById('reviewRatingSelect').value);
+            const comment = document.getElementById('reviewCommentText').value.trim();
+
+            if (!targetUserId) {
+                showToast('Помилка', 'Не вказано продавця для відгуку', 'error');
+                return;
+            }
+            if (!rating || rating < 1 || rating > 5) {
+                showToast('Помилка', 'Оберіть оцінку від 1 до 5', 'error');
+                return;
+            }
+            if (!comment) {
+                showToast('Увага', 'Будь ласка, напишіть коментар до відгуку', 'warning');
+                return;
+            }
+
+            const btn = document.getElementById('btnSubmitProfileReview');
+            const oldText = btn.innerText;
+            btn.disabled = true;
+            btn.innerText = 'Публікація...';
+
+            try {
+                const res = await fetch('/api/reviews', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify({
+                        targetUserId,
+                        listingId,
+                        rating,
+                        comment
+                    })
+                });
+
+                if (res.ok) {
+                    closeProfileReviewModal();
+                    showToast('Дякуємо за відгук!', 'Ваш відгук успішно опубліковано і додано до рейтингу продавця!', 'sparkles');
+                    loadUserOrders(currentOrderSubTab);
+                    if (typeof loadUserReviews === 'function') loadUserReviews();
+                } else {
+                    const data = await res.json();
+                    showToast('Помилка', data.error || 'Не вдалося опублікувати відгук', 'error');
+                }
+            } catch(err) {
+                showToast('Помилка', "Помилка зв'язку з сервером", 'error');
+            } finally {
+                btn.disabled = false;
+                btn.innerText = oldText;
+            }
+        };
         let currentServiceOrderId = null;
         let currentServiceOrderPrice = 0;
         let currentGeneralAction = null;
