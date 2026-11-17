@@ -1105,57 +1105,25 @@ public class TelegramBotService : BackgroundService
             return;
         }
 
-        // 4.5 📱 АВТОМАТИЧНЕ РОЗПІЗНАВАННЯ НОМЕРА ТЕЛЕФОНУ, ВВЕДЕНОГО ТЕКСТОМ (097..., +380..., 97...)
+        // 4.5 🔒 ЗАХИСТ ВІД ШАХРАЇВ: ВВЕДЕННЯ НОМЕРА ТЕКСТОМ ЗАБОРОНЕНО
+        // Щоб шахраї не могли підтвердити чужий номер, верифікація виконується виключно через перевірений контакт Telegram (Contact)
         if (PhoneNumberHelper.LooksLikeUkrainianPhone(rawText, out var textNormalizedPhone) && !string.IsNullOrEmpty(textNormalizedPhone))
         {
             using var scope = _scopeFactory.CreateScope();
             var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-            var textLast9 = PhoneNumberHelper.ExtractLast9Digits(textNormalizedPhone);
+            var currentUser = await db.Users.FirstOrDefaultAsync(u => u.TelegramChatId == chatId, cancellationToken);
+            bool isVerified = currentUser != null && currentUser.IsPhoneVerified;
 
-            var user = await db.Users
-                .Where(u => u.PhoneNumber != null && 
-                    (u.PhoneNumber == textNormalizedPhone || 
-                     u.PhoneNumber == rawText || 
-                     (textLast9.Length == 9 && u.PhoneNumber.EndsWith(textLast9))))
-                .OrderByDescending(u => u.Id)
-                .FirstOrDefaultAsync(cancellationToken);
-
-            if (user != null)
-            {
-                var oldUsers = await db.Users.Where(u => u.TelegramChatId == chatId && u.Id != user.Id).ToListAsync(cancellationToken);
-                foreach (var ou in oldUsers)
-                {
-                    ou.TelegramChatId = 0;
-                }
-
-                user.IsPhoneVerified = true;
-                user.TelegramChatId = chatId;
-                user.ReceiveTelegramNotifications = true;
-                user.PhoneNumber = textNormalizedPhone;
-                await db.SaveChangesAsync(cancellationToken);
-
-                await botClient.SendMessage(
-                    chatId: chatId,
-                    text: $"🎉 <b>Вітаємо, {System.Net.WebUtility.HtmlEncode(user.FirstName)}!</b>\n\n" +
-                          $"✅ <b>Номер {user.PhoneNumber} успішно розпізнано та підтверджено!</b>\n" +
-                          $"Ваш акаунт Loop Market підключено до Telegram-бота.\n\n" +
-                          $"🔔 <b>Сповіщення активовано:</b> тепер ви будете миттєво отримувати оновлення статусів замовлень, ТТН Нової Пошти та особисті повідомлення.",
-                    parseMode: ParseMode.Html,
-                    replyMarkup: GetUserKeyboard(true, true),
-                    cancellationToken: cancellationToken);
-                return;
-            }
-            else
-            {
-                await botClient.SendMessage(
-                    chatId: chatId,
-                    text: $"⚠️ <b>Номер {textNormalizedPhone} розпізнано, але акаунт на Loop Market не знайдено.</b>\n\n" +
-                          $"Переконайтеся, що ви зареєструвалися на сайті з цим номером: <code>{textNormalizedPhone}</code>, або перевірте правильність введених цифр.",
-                    parseMode: ParseMode.Html,
-                    replyMarkup: GetUserKeyboard(false),
-                    cancellationToken: cancellationToken);
-                return;
-            }
+            await botClient.SendMessage(
+                chatId: chatId,
+                text: "🔒 <b>З міркувань безпеки введення номера текстом вимкнено!</b>\n\n" +
+                      "⚠️ <i>Щоб запобігти шахрайству та підробці чужих номерів, платформа приймає лише офіційне підтвердження через Telegram.</i>\n\n" +
+                      "Будь ласка, натисніть кнопку нижче для безпечної прив'язки номера в 1 клік:\n" +
+                      "👇 <b>«📱 Надіслати мій номер (Прив'язати акаунт)»</b>",
+                parseMode: ParseMode.Html,
+                replyMarkup: GetUserKeyboard(isVerified, currentUser?.ReceiveTelegramNotifications ?? true),
+                cancellationToken: cancellationToken);
+            return;
         }
 
         // 5. 🚨 АНТИ-ШАХРАЙ АНАЛІЗАТОР ТА БЕЗПЕКА (SCAM & PHISHING DETECTION)

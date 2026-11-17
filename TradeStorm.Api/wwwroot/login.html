@@ -926,6 +926,174 @@
             cursor: not-allowed;
         }
 
+        /* 📱 Інтерактивний вибір країни та телефонний інпут */
+        .phone-input-group {
+            display: flex;
+            position: relative;
+            width: 100%;
+            gap: 8px;
+            align-items: stretch;
+        }
+
+        .country-picker-wrap {
+            position: relative;
+            flex-shrink: 0;
+        }
+
+        .country-picker-btn {
+            height: 100%;
+            min-height: 48px;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 0 12px;
+            background: var(--surface);
+            border: 1.5px solid var(--border-color);
+            border-radius: 10px;
+            color: var(--text-main);
+            font-weight: 700;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            user-select: none;
+            font-family: inherit;
+        }
+
+        .country-picker-btn:hover {
+            border-color: var(--primary-light);
+            background: rgba(16, 185, 129, 0.05);
+        }
+
+        .country-picker-btn.is-active {
+            border-color: var(--primary-light);
+            box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.15);
+        }
+
+        .country-flag {
+            font-size: 1.25rem;
+            line-height: 1;
+            display: inline-flex;
+            align-items: center;
+        }
+
+        .country-dial {
+            font-size: 0.92rem;
+            font-weight: 800;
+            color: var(--text-main);
+            letter-spacing: 0.2px;
+        }
+
+        .country-chevron {
+            color: var(--text-muted);
+            transition: transform 0.2s ease;
+        }
+
+        .country-picker-btn.is-active .country-chevron {
+            transform: rotate(180deg);
+        }
+
+        .phone-number-field {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .country-dropdown-menu {
+            position: absolute;
+            top: calc(100% + 6px);
+            left: 0;
+            z-index: 1000;
+            width: 320px;
+            max-width: 90vw;
+            background: var(--surface);
+            border: 1.5px solid var(--border-color);
+            border-radius: 12px;
+            box-shadow: 0 12px 36px rgba(24, 21, 18, 0.18), 0 4px 12px rgba(24, 21, 18, 0.08);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .country-search-wrap {
+            padding: 10px;
+            border-bottom: 1px solid var(--border-color);
+            background: var(--bg-color);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            position: sticky;
+            top: 0;
+            z-index: 2;
+        }
+
+        .country-search-wrap .search-icon {
+            color: var(--text-muted);
+            flex-shrink: 0;
+        }
+
+        .country-search-input {
+            width: 100%;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 8px 10px;
+            font-size: 0.86rem;
+            background: var(--surface);
+            color: var(--text-main);
+            outline: none;
+            transition: border-color 0.2s;
+            font-family: inherit;
+        }
+
+        .country-search-input:focus {
+            border-color: var(--primary-light);
+            box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.12);
+        }
+
+        .country-list {
+            max-height: 250px;
+            overflow-y: auto;
+            padding: 6px;
+        }
+
+        .country-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 8px 10px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background 0.15s;
+            font-size: 0.88rem;
+            color: var(--text-main);
+            user-select: none;
+        }
+
+        .country-item:hover, .country-item.is-selected {
+            background: rgba(16, 185, 129, 0.12);
+        }
+
+        .country-item-left {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .country-item-name {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .country-item-dial {
+            font-weight: 800;
+            color: #10b981;
+            font-size: 0.85rem;
+            margin-left: 8px;
+            flex-shrink: 0;
+        }
+
     </style>
 
 </head>
@@ -1118,12 +1286,27 @@
                         </div>
 
                         <div class="form-group">
-
                             <label>Номер телефону</label>
-
-                            <input type="tel" id="regPhone" class="modern-input" required placeholder="099 123 45 67 або +380...">
-                            <div style="font-size: 0.76rem; color: var(--text-muted); margin-top: 4px;">Можна вводити як з +38, так і без (наприклад: <code>097 123 45 67</code>)</div>
-
+                            <div class="phone-input-group" id="phoneInputGroup">
+                                <div class="country-picker-wrap" id="countryPickerWrap">
+                                    <button type="button" class="country-picker-btn" id="countryPickerBtn" onclick="toggleCountryDropdown(event)" aria-haspopup="listbox" aria-expanded="false" title="Вибрати код країни">
+                                        <span class="country-flag" id="selectedCountryFlag">🇺🇦</span>
+                                        <span class="country-dial" id="selectedCountryDial">+380</span>
+                                        <svg class="country-chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+                                    </button>
+                                    <div class="country-dropdown-menu" id="countryDropdownMenu" role="listbox" style="display: none;">
+                                        <div class="country-search-wrap">
+                                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" class="search-icon"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                                            <input type="text" id="countrySearchInput" class="country-search-input" placeholder="Пошук країни чи коду (+380, UA, Польща...)" autocomplete="off">
+                                        </div>
+                                        <div class="country-list" id="countryList"></div>
+                                    </div>
+                                </div>
+                                <input type="tel" id="regPhone" class="modern-input phone-number-field" required placeholder="097 123 45 67" autocomplete="tel-national">
+                            </div>
+                            <div style="font-size: 0.76rem; color: var(--text-muted); margin-top: 5px;" id="regPhoneHint">
+                                Код країни: <b>+380 (Україна)</b>. Можна вводити з 0 або без (наприклад: <code>097 123 45 67</code>).
+                            </div>
                         </div>
 
                         <div class="form-group">
@@ -2188,20 +2371,7 @@
 
             const email = document.getElementById('regEmail').value.trim();
 
-            let rawPhone = document.getElementById('regPhone').value.trim();
-            const phoneDigits = rawPhone.replace(/\D/g, '');
-            let phoneNumber = rawPhone;
-            if (phoneDigits.length === 9) {
-                phoneNumber = '+380' + phoneDigits;
-            } else if (phoneDigits.length === 10 && phoneDigits.startsWith('0')) {
-                phoneNumber = '+38' + phoneDigits;
-            } else if (phoneDigits.length === 11 && phoneDigits.startsWith('80')) {
-                phoneNumber = '+3' + phoneDigits;
-            } else if (phoneDigits.length === 12 && phoneDigits.startsWith('380')) {
-                phoneNumber = '+' + phoneDigits;
-            } else if (phoneDigits.length >= 7) {
-                phoneNumber = '+' + phoneDigits;
-            }
+            const phoneNumber = getFullRegistrationPhoneNumber();
 
             const password = document.getElementById('regPassword').value;
 
@@ -3194,12 +3364,224 @@
             }
         }
 
+        // =====================================================================
+        // 🌍 ІНТЕРАКТИВНИЙ ВИБІР КОДУ КРАЇНИ ДЛЯ РЕЄСТРАЦІЇ
+        // =====================================================================
+        const COUNTRIES_LIST = [
+            { iso: 'UA', name: 'Україна', dial: '+380', flag: '🇺🇦', placeholder: '097 123 45 67', aliases: ['ukraine', 'украина', 'україна', '380', '+380', 'ua'] },
+            { iso: 'PL', name: 'Польща (Poland)', dial: '+48', flag: '🇵🇱', placeholder: '512 345 678', aliases: ['poland', 'польша', 'польща', '48', '+48', 'pl'] },
+            { iso: 'DE', name: 'Німеччина (Germany)', dial: '+49', flag: '🇩🇪', placeholder: '151 23456789', aliases: ['germany', 'германия', 'німеччина', '49', '+49', 'de'] },
+            { iso: 'US', name: 'США / Канада (USA)', dial: '+1', flag: '🇺🇸', placeholder: '(555) 123-4567', aliases: ['usa', 'us', 'сша', 'канада', 'canada', '1', '+1'] },
+            { iso: 'GB', name: 'Велика Британія (UK)', dial: '+44', flag: '🇬🇧', placeholder: '7911 123456', aliases: ['uk', 'great britain', 'великобритания', 'велика британія', '44', '+44', 'gb'] },
+            { iso: 'CZ', name: 'Чехія (Czechia)', dial: '+420', flag: '🇨🇿', placeholder: '601 123 456', aliases: ['czech', 'чехия', 'чехія', '420', '+420', 'cz'] },
+            { iso: 'MD', name: 'Молдова (Moldova)', dial: '+373', flag: '🇲🇩', placeholder: '69 123 456', aliases: ['moldova', 'молдова', 'молдавия', '373', '+373', 'md'] },
+            { iso: 'RO', name: 'Румунія (Romania)', dial: '+40', flag: '🇷🇴', placeholder: '712 345 678', aliases: ['romania', 'румыния', 'румунія', '40', '+40', 'ro'] },
+            { iso: 'SK', name: 'Словаччина (Slovakia)', dial: '+421', flag: '🇸🇰', placeholder: '901 123 456', aliases: ['slovakia', 'словакия', 'словаччина', '421', '+421', 'sk'] },
+            { iso: 'LT', name: 'Литва (Lithuania)', dial: '+370', flag: '🇱🇹', placeholder: '612 34567', aliases: ['lithuania', 'литва', '370', '+370', 'lt'] },
+            { iso: 'LV', name: 'Латвія (Latvia)', dial: '+371', flag: '🇱🇻', placeholder: '21 234 567', aliases: ['latvia', 'латвия', 'латвія', '371', '+371', 'lv'] },
+            { iso: 'EE', name: 'Естонія (Estonia)', dial: '+372', flag: '🇪🇪', placeholder: '5123 4567', aliases: ['estonia', 'эстония', 'естонія', '372', '+372', 'ee'] },
+            { iso: 'IT', name: 'Італія (Italy)', dial: '+39', flag: '🇮🇹', placeholder: '312 345 6789', aliases: ['italy', 'италия', 'італія', '39', '+39', 'it'] },
+            { iso: 'ES', name: 'Іспанія (Spain)', dial: '+34', flag: '🇪🇸', placeholder: '612 34 56 78', aliases: ['spain', 'испания', 'іспанія', '34', '+34', 'es'] },
+            { iso: 'FR', name: 'Франція (France)', dial: '+33', flag: '🇫🇷', placeholder: '6 12 34 56 78', aliases: ['france', 'франция', 'франція', '33', '+33', 'fr'] },
+            { iso: 'TR', name: 'Туреччина (Turkey)', dial: '+90', flag: '🇹🇷', placeholder: '512 345 67 89', aliases: ['turkey', 'турция', 'туреччина', '90', '+90', 'tr'] },
+            { iso: 'GE', name: 'Грузія (Georgia)', dial: '+995', flag: '🇬🇪', placeholder: '555 12 34 56', aliases: ['georgia', 'грузия', 'грузія', '995', '+995', 'ge'] },
+            { iso: 'IL', name: 'Ізраїль (Israel)', dial: '+972', flag: '🇮🇱', placeholder: '50 123 4567', aliases: ['israel', 'израиль', 'ізраїль', '972', '+972', 'il'] },
+            { iso: 'AT', name: 'Австрія (Austria)', dial: '+43', flag: '🇦🇹', placeholder: '660 1234567', aliases: ['austria', 'австрия', 'австрія', '43', '+43', 'at'] },
+            { iso: 'CH', name: 'Швейцарія (Switzerland)', dial: '+41', flag: '🇨🇭', placeholder: '78 123 45 67', aliases: ['switzerland', 'швейцария', 'швейцарія', '41', '+41', 'ch'] },
+            { iso: 'NL', name: 'Нідерланди (Netherlands)', dial: '+31', flag: '🇳🇱', placeholder: '6 12345678', aliases: ['netherlands', 'нидерланды', 'нідерланди', '31', '+31', 'nl'] },
+            { iso: 'BE', name: 'Бельгія (Belgium)', dial: '+32', flag: '🇧🇪', placeholder: '470 12 34 56', aliases: ['belgium', 'бельгия', 'бельгія', '32', '+32', 'be'] },
+            { iso: 'SE', name: 'Швеція (Sweden)', dial: '+46', flag: '🇸🇪', placeholder: '70 123 45 67', aliases: ['sweden', 'швеция', 'швеція', '46', '+46', 'se'] },
+            { iso: 'NO', name: 'Норвегія (Norway)', dial: '+47', flag: '🇳🇴', placeholder: '412 34 567', aliases: ['norway', 'норвегия', 'норвегія', '47', '+47', 'no'] },
+            { iso: 'DK', name: 'Данія (Denmark)', dial: '+45', flag: '🇩🇰', placeholder: '20 12 34 56', aliases: ['denmark', 'дания', 'данія', '45', '+45', 'dk'] },
+            { iso: 'FI', name: 'Фінляндія (Finland)', dial: '+358', flag: '🇫🇮', placeholder: '40 1234567', aliases: ['finland', 'финляндия', 'фінляндія', '358', '+358', 'fi'] },
+            { iso: 'IE', name: 'Ірландія (Ireland)', dial: '+353', flag: '🇮🇪', placeholder: '85 123 4567', aliases: ['ireland', 'ирландия', 'ірландія', '353', '+353', 'ie'] },
+            { iso: 'PT', name: 'Португалія (Portugal)', dial: '+351', flag: '🇵🇹', placeholder: '912 345 678', aliases: ['portugal', 'португалия', 'португалія', '351', '+351', 'pt'] },
+            { iso: 'GR', name: 'Греція (Greece)', dial: '+30', flag: '🇬🇷', placeholder: '691 234 5678', aliases: ['greece', 'греция', 'греція', '30', '+30', 'gr'] },
+            { iso: 'HU', name: 'Угорщина (Hungary)', dial: '+36', flag: '🇭🇺', placeholder: '20 123 4567', aliases: ['hungary', 'венгрия', 'угорщина', '36', '+36', 'hu'] },
+            { iso: 'BG', name: 'Болгарія (Bulgaria)', dial: '+359', flag: '🇧🇬', placeholder: '87 123 4567', aliases: ['bulgaria', 'болгария', 'болгарія', '359', '+359', 'bg'] },
+            { iso: 'HR', name: 'Хорватія (Croatia)', dial: '+385', flag: '🇭🇷', placeholder: '91 123 4567', aliases: ['croatia', 'хорватия', 'хорватія', '385', '+385', 'hr'] },
+            { iso: 'KZ', name: 'Казахстан (Kazakhstan)', dial: '+7', flag: '🇰🇿', placeholder: '701 123 4567', aliases: ['kazakhstan', 'казахстан', '7', '+7', 'kz'] },
+            { iso: 'AZ', name: 'Азербайджан (Azerbaijan)', dial: '+994', flag: '🇦🇿', placeholder: '50 123 45 67', aliases: ['azerbaijan', 'азербайджан', '994', '+994', 'az'] },
+            { iso: 'AM', name: 'Вірменія (Armenia)', dial: '+374', flag: '🇦🇲', placeholder: '77 123456', aliases: ['armenia', 'армения', 'вірменія', '374', '+374', 'am'] },
+            { iso: 'UZ', name: 'Узбекистан (Uzbekistan)', dial: '+998', flag: '🇺🇿', placeholder: '90 123 45 67', aliases: ['uzbekistan', 'узбекистан', '998', '+998', 'uz'] },
+            { iso: 'AE', name: 'ОАЕ (UAE)', dial: '+971', flag: '🇦🇪', placeholder: '50 123 4567', aliases: ['uae', 'оаэ', 'оае', 'эмираты', '971', '+971', 'ae'] }
+        ];
+
+        let selectedCountry = COUNTRIES_LIST[0]; // Ukraine default
+
+        function selectCountry(country) {
+            selectedCountry = country;
+            const flagEl = document.getElementById('selectedCountryFlag');
+            const dialEl = document.getElementById('selectedCountryDial');
+            const phoneInput = document.getElementById('regPhone');
+            const hintEl = document.getElementById('regPhoneHint');
+            
+            if (flagEl) flagEl.innerText = country.flag;
+            if (dialEl) dialEl.innerText = country.dial;
+            if (phoneInput) {
+                phoneInput.placeholder = country.placeholder;
+                phoneInput.focus();
+            }
+            if (hintEl) {
+                if (country.iso === 'UA') {
+                    hintEl.innerHTML = 'Код країни: <b>+380 (Україна)</b>. Можна вводити з 0 або без (наприклад: <code>097 123 45 67</code>).';
+                } else {
+                    hintEl.innerHTML = `Код країни: <b>${country.dial} (${country.name})</b>. Введіть локальний номер.`;
+                }
+            }
+            closeCountryDropdown();
+        }
+
+        window.selectCountryByIso = function(iso) {
+            const found = COUNTRIES_LIST.find(c => c.iso === iso);
+            if (found) selectCountry(found);
+        };
+
+        function renderCountryList(filterText = '') {
+            const listEl = document.getElementById('countryList');
+            if (!listEl) return;
+            const q = filterText.trim().toLowerCase().replace(/^\+/, '');
+            
+            const filtered = COUNTRIES_LIST.filter(c => {
+                if (!q) return true;
+                const dialClean = c.dial.replace('+', '');
+                if (dialClean.startsWith(q) || c.dial.toLowerCase().includes(q)) return true;
+                if (c.iso.toLowerCase().includes(q)) return true;
+                if (c.name.toLowerCase().includes(q)) return true;
+                if (c.aliases && c.aliases.some(a => a.includes(q))) return true;
+                return false;
+            });
+
+            if (filtered.length === 0) {
+                listEl.innerHTML = '<div style="padding:16px;text-align:center;color:var(--text-muted);font-size:0.85rem;">Країну або код не знайдено</div>';
+                return;
+            }
+
+            listEl.innerHTML = filtered.map(c => `
+                <div class="country-item ${c.iso === selectedCountry.iso ? 'is-selected' : ''}" onclick="selectCountryByIso('${c.iso}')">
+                    <div class="country-item-left">
+                        <span class="country-flag">${c.flag}</span>
+                        <span class="country-item-name">${c.name}</span>
+                    </div>
+                    <span class="country-item-dial">${c.dial}</span>
+                </div>
+            `).join('');
+        }
+
+        function toggleCountryDropdown(event) {
+            if (event) event.stopPropagation();
+            const menu = document.getElementById('countryDropdownMenu');
+            const btn = document.getElementById('countryPickerBtn');
+            if (!menu || !btn) return;
+            const isOpen = menu.style.display !== 'none';
+            if (isOpen) {
+                closeCountryDropdown();
+            } else {
+                openCountryDropdown();
+            }
+        }
+
+        function openCountryDropdown() {
+            const menu = document.getElementById('countryDropdownMenu');
+            const btn = document.getElementById('countryPickerBtn');
+            const searchInput = document.getElementById('countrySearchInput');
+            if (!menu || !btn) return;
+            menu.style.display = 'flex';
+            btn.classList.add('is-active');
+            btn.setAttribute('aria-expanded', 'true');
+            renderCountryList('');
+            if (searchInput) {
+                searchInput.value = '';
+                setTimeout(() => searchInput.focus(), 60);
+            }
+        }
+
+        function closeCountryDropdown() {
+            const menu = document.getElementById('countryDropdownMenu');
+            const btn = document.getElementById('countryPickerBtn');
+            if (!menu || !btn) return;
+            menu.style.display = 'none';
+            btn.classList.remove('is-active');
+            btn.setAttribute('aria-expanded', 'false');
+        }
+
+        function getFullRegistrationPhoneNumber() {
+            const inputEl = document.getElementById('regPhone');
+            const rawVal = (inputEl ? inputEl.value : '').trim();
+            const digits = rawVal.replace(/\D/g, '');
+
+            if (selectedCountry.iso === 'UA') {
+                if (digits.length === 10 && digits.startsWith('0')) {
+                    return '+38' + digits; // +38097...
+                }
+                if (digits.length === 9) {
+                    return '+380' + digits; // +38097...
+                }
+                if (digits.length === 11 && digits.startsWith('80')) {
+                    return '+3' + digits;
+                }
+                if (digits.length === 12 && digits.startsWith('380')) {
+                    return '+' + digits;
+                }
+                return '+380' + digits;
+            } else {
+                const dialDigits = selectedCountry.dial.replace(/\D/g, '');
+                if (digits.startsWith(dialDigits)) {
+                    return '+' + digits;
+                }
+                return selectedCountry.dial + digits;
+            }
+        }
+
+        // Авто-розпізнавання при копіюванні номера з кодом країни
+        document.addEventListener('DOMContentLoaded', () => {
+            const regPhoneInput = document.getElementById('regPhone');
+            if (regPhoneInput) {
+                regPhoneInput.addEventListener('input', function() {
+                    let val = this.value.trim();
+                    if (val.startsWith('+')) {
+                        const matched = COUNTRIES_LIST
+                            .filter(c => val.startsWith(c.dial))
+                            .sort((a, b) => b.dial.length - a.dial.length)[0];
+                        if (matched) {
+                            selectCountry(matched);
+                            this.value = val.substring(matched.dial.length).trim();
+                        }
+                    }
+                });
+            }
+
+            const searchInput = document.getElementById('countrySearchInput');
+            if (searchInput) {
+                searchInput.addEventListener('input', function() {
+                    renderCountryList(this.value);
+                });
+                searchInput.addEventListener('keydown', function(e) {
+                    if (e.key === 'Escape') {
+                        closeCountryDropdown();
+                    } else if (e.key === 'Enter') {
+                        e.preventDefault();
+                        const firstItem = document.querySelector('#countryList .country-item');
+                        if (firstItem) firstItem.click();
+                    }
+                });
+            }
+
+            document.addEventListener('click', function(e) {
+                const wrap = document.getElementById('countryPickerWrap');
+                if (wrap && !wrap.contains(e.target)) {
+                    closeCountryDropdown();
+                }
+            });
+        });
+
         document.addEventListener('keydown', (e) => {
             if (e.key === 'Escape') {
                 const modal = document.getElementById('forgotPasswordModal');
                 if (modal && modal.classList.contains('active')) {
                     closeForgotPasswordModal();
                 }
+                closeCountryDropdown();
             }
         });
 
