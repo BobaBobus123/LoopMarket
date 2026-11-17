@@ -50,6 +50,30 @@ public class UsersController : ControllerBase
 
     private static readonly ConcurrentDictionary<int, (string Ticket, DateTime Expiry)> _verificationTickets = new();
 
+    // Захист від брутфорсу (підбору паролів): відстеження невдалих спроб входу
+    public class LoginAttemptTracker
+    {
+        public int FailedAttempts { get; set; }
+        public DateTime? LockoutUntil { get; set; }
+        public DateTime LastAttempt { get; set; } = DateTime.UtcNow;
+    }
+
+    private static readonly ConcurrentDictionary<string, LoginAttemptTracker> _loginAttempts = new();
+
+    // Двоетапна перевірка (2FA) для входу адміністраторів
+    public class Admin2FaSession
+    {
+        public int UserId { get; set; }
+        public string Email { get; set; } = string.Empty;
+        public string Code { get; set; } = string.Empty;
+        public DateTime ExpiresAt { get; set; }
+        public int AttemptsLeft { get; set; } = 3;
+        public string ClientIp { get; set; } = string.Empty;
+        public DateTime LastSentAt { get; set; } = DateTime.UtcNow;
+    }
+
+    private static readonly ConcurrentDictionary<string, Admin2FaSession> _admin2FaSessions = new();
+
 
 
     private void SetAuthCookies(string token, string? refreshToken)
@@ -961,11 +985,168 @@ public class UsersController : ControllerBase
             email = user.Email,
 
             firstName = user.FirstName,
-
             lastName = user.LastName
-
         });
+    }
 
+    /// <summary>
+    /// Перевірка 6-значного коду 2FA для завершення входу адміністратора
+    /// </summary>
+    [HttpPost("login/2fa-verify")]
+    [EnableRateLimiting("AuthRateLimit")]
+    public async Task<IActionResult> VerifyAdmin2Fa([FromBody] Admin2FaVerifyDto dto)
+    {
+        if (dto == null || string.IsNullOrWhiteSpace(dto.SessionToken) || string.IsNullOrWhiteSpace(dto.Code))
+        {
+            return BadRequest(new { error = "Вкажіть токен сесії та 6-значний код підтвердження." });
+        }
+
+        if (!_admin2FaSessions.TryGetValue(dto.SessionToken, out var session))
+        {
+            return Unauthorized(new { error = "Сесія двоетапної перевірки недійсна або минула. Будь ласка, увійдіть заново." });
+        }
+
+        if (DateTime.UtcNow > session.ExpiresAt)
+        {
+            _admin2FaSessions.TryRemove(dto.SessionToken, out _);
+            return Unauthorized(new { error = "Час дії коду 2FA вичерпано. Будь ласка, розпочніть вхід спочатку." });
+        }
+
+        if (session.AttemptsLeft <= 0)
+        {
+            _admin2FaSessions.TryRemove(dto.SessionToken, out _);
+            return StatusCode(StatusCodes.Status429TooManyRequests, new { error = "Вичерпано ліміт спроб введення коду 2FA. Увійдіть заново." });
+        }
+
+        if (session.Code != dto.Code.Trim())
+        {
+            session.AttemptsLeft--;
+            if (session.AttemptsLeft <= 0)
+            {
+                _admin2FaSessions.TryRemove(dto.SessionToken, out _);
+                return StatusCode(StatusCodes.Status429TooManyRequests, new { error = "Невірний код. Ліміт спроб вичерпано. Увійдіть заново." });
+            }
+            return Unauthorized(new { error = $"Невірний код підтвердження. Залишилось спроб: {session.AttemptsLeft}" });
+        }
+
+        // Код вірний!
+        _admin2FaSessions.TryRemove(dto.SessionToken, out _);
+
+        var user = await _context.Users.FindAsync(session.UserId);
+        if (user == null) return Unauthorized(new { error = "Користувача не знайдено." });
+
+        if (user.IsBanned)
+        {
+            return StatusCode(StatusCodes.Status403Forbidden, new
+            {
+                error = $"Ваш акаунт заблоковано адміністрацією LoopMarket. Причина: {user.BanReason ?? "Порушення правил спільноти"}."
+            });
+        }
+
+        var accessToken = _tokenService.GenerateAccessToken(user);
+        var refreshToken = _tokenService.GenerateRefreshToken();
+
+        user.RefreshToken = refreshToken;
+        user.RefreshTokenExpiryTime = DateTime.UtcNow.AddDays(7);
+        await _context.SaveChangesAsync();
+
+        SetAuthCookies(accessToken, refreshToken);
+
+        // Журнал аудиту успішного входу адміна
+        try
+        {
+            var auditLog = new AdminAuditLog
+            {
+                AdminId = user.Id,
+                AdminEmail = user.Email,
+                Action = "Admin2FaLoginSuccess",
+                TargetType = "Auth",
+                Details = $"Успішний вхід адміна з проходженням Telegram 2FA. IP: {session.ClientIp}"
+            };
+            _context.AdminAuditLogs.Add(auditLog);
+            await _context.SaveChangesAsync();
+        }
+        catch { }
+
+        return Ok(new
+        {
+            token = accessToken,
+            refreshToken = refreshToken,
+            isPhoneVerified = user.IsPhoneVerified,
+            isEmailVerified = user.IsEmailVerified,
+            isVerified = user.IsEmailVerified || user.IsPhoneVerified,
+            role = user.Role,
+            avatarUrl = user.AvatarUrl,
+            userId = user.Id,
+            firstName = user.FirstName,
+            lastName = user.LastName
+        });
+    }
+
+    /// <summary>
+    /// Повторне надсилання коду 2FA для адміністратора
+    /// </summary>
+    [HttpPost("login/2fa-resend")]
+    [EnableRateLimiting("AuthRateLimit")]
+    public async Task<IActionResult> ResendAdmin2Fa([FromBody] Admin2FaResendDto dto)
+    {
+        if (dto == null || string.IsNullOrWhiteSpace(dto.SessionToken))
+        {
+            return BadRequest(new { error = "Вкажіть токен сесії." });
+        }
+
+        if (!_admin2FaSessions.TryGetValue(dto.SessionToken, out var session))
+        {
+            return Unauthorized(new { error = "Сесія 2FA недійсна або минула. Увійдіть заново." });
+        }
+
+        if (DateTime.UtcNow < session.LastSentAt.AddSeconds(60))
+        {
+            int waitSec = (int)Math.Ceiling((session.LastSentAt.AddSeconds(60) - DateTime.UtcNow).TotalSeconds);
+            return StatusCode(StatusCodes.Status429TooManyRequests, new { error = $"Зачекайте {waitSec} с перед повторним запитом коду." });
+        }
+
+        var user = await _context.Users.FindAsync(session.UserId);
+        if (user == null) return Unauthorized(new { error = "Користувача не знайдено." });
+
+        var newCode = RandomNumberGenerator.GetInt32(100000, 999999).ToString();
+        session.Code = newCode;
+        session.ExpiresAt = DateTime.UtcNow.AddMinutes(5);
+        session.LastSentAt = DateTime.UtcNow;
+        session.AttemptsLeft = 3;
+
+        var clientIp = ResolveRequestIp();
+
+        if (user.TelegramChatId > 0)
+        {
+            _ = Task.Run(async () =>
+            {
+                try
+                {
+                    await _telegramService.SendNotificationAsync(user.TelegramChatId,
+                        $"🔐 <b>ПОВТОРНИЙ КОД 2FA ДЛЯ ВХОДУ В АДМІНІСТРАТОРСЬКИЙ АКАУНТ</b>\n\n" +
+                        $"Спроба входу для: <code>{user.Email}</code>\n" +
+                        $"📍 IP: <code>{clientIp}</code>\n\n" +
+                        $"Ваш новий код: <b>{newCode}</b> (дійсний 5 хв).");
+                }
+                catch { }
+            });
+        }
+        else if (_emailService != null && !string.IsNullOrWhiteSpace(user.Email))
+        {
+            _ = Task.Run(async () =>
+            {
+                try
+                {
+                    await _emailService.SendEmailAsync(user.Email,
+                        "Повторний код підтвердження входу в акаунт адміністратора",
+                        $"<p>Ваш новий код 2FA: <b style='font-size:24px;color:#10b981;'>{newCode}</b></p>");
+                }
+                catch { }
+            });
+        }
+
+        return Ok(new { message = "Новий код 2FA надіслано!" });
     }
 
 
@@ -1187,62 +1368,102 @@ public class UsersController : ControllerBase
 
 
     [HttpPost("login")]
-
     [EnableRateLimiting("AuthRateLimit")]
-
     public async Task<IActionResult> Login([FromBody] LoginDto dto)
-
     {
+        var clientIp = ResolveRequestIp();
+        var emailKey = (dto?.Email ?? string.Empty).Trim().ToLowerInvariant();
 
-        var user = await _context.Users.FirstOrDefaultAsync(u => u.Email == dto.Email);
+        // 1. Перевірка блокування від брутфорсу
+        if (_loginAttempts.TryGetValue(emailKey, out var tracker) && tracker.LockoutUntil.HasValue)
+        {
+            if (DateTime.UtcNow < tracker.LockoutUntil.Value)
+            {
+                var minutesLeft = Math.Max(1, (int)Math.Ceiling((tracker.LockoutUntil.Value - DateTime.UtcNow).TotalMinutes));
+                return StatusCode(StatusCodes.Status429TooManyRequests, new
+                {
+                    error = $"Забагато невдалих спроб входу. Задля вашої безпеки доступ до акаунту заблоковано на {minutesLeft} хв. Спробуйте пізніше або відновіть пароль."
+                });
+            }
+            else
+            {
+                tracker.FailedAttempts = 0;
+                tracker.LockoutUntil = null;
+            }
+        }
 
-        if (user == null) return Unauthorized(new { error = "Невірний email або пароль" });
-
-
+        var user = await _context.Users.FirstOrDefaultAsync(u => u.Email.ToLower() == emailKey);
 
         bool isPasswordValid = false;
-
-        try
-
+        if (user != null)
         {
-
-            var verifyResult = _passwordHasher.VerifyHashedPassword(user, user.PasswordHash, dto.Password);
-
-            if (verifyResult == PasswordVerificationResult.Success || verifyResult == PasswordVerificationResult.SuccessRehashNeeded)
-
+            try
             {
-
-                isPasswordValid = true;
-
+                var verifyResult = _passwordHasher.VerifyHashedPassword(user, user.PasswordHash, dto.Password);
+                if (verifyResult == PasswordVerificationResult.Success || verifyResult == PasswordVerificationResult.SuccessRehashNeeded)
+                {
+                    isPasswordValid = true;
+                }
+            }
+            catch
+            {
+                // Зворотна сумісність для старих відкритих паролів
             }
 
+            if (!isPasswordValid && user.PasswordHash == dto.Password)
+            {
+                user.PasswordHash = _passwordHasher.HashPassword(user, dto.Password);
+                await _context.SaveChangesAsync();
+                isPasswordValid = true;
+            }
         }
 
-        catch
 
+
+        if (user == null || !isPasswordValid)
         {
+            var trk = _loginAttempts.GetOrAdd(emailKey, _ => new LoginAttemptTracker());
+            trk.FailedAttempts++;
+            trk.LastAttempt = DateTime.UtcNow;
 
-            // Зворотна сумісність для старих відкритих паролів
+            if (trk.FailedAttempts >= 5)
+            {
+                trk.LockoutUntil = DateTime.UtcNow.AddMinutes(15);
 
+                // Якщо це акаунт адміна або користувача з прив'язаним Telegram — миттєве попередження тривоги в Telegram
+                if (user != null && (user.Role == UserRoles.Admin || user.TelegramChatId > 0))
+                {
+                    var targetChatId = user.TelegramChatId;
+                    if (targetChatId > 0)
+                    {
+                        _ = Task.Run(async () =>
+                        {
+                            try
+                            {
+                                await _telegramService.SendNotificationAsync(targetChatId,
+                                    $"🚨 <b>УВАГА! СПРОБА ПІДБОРУ ПАРОЛЯ!</b>\n\n" +
+                                    $"Виявлено <b>5 поспіль невдалих спроб входу</b> до вашого акаунту (<code>{user.Email}</code>).\n\n" +
+                                    $"📍 <b>IP нападника:</b> <code>{clientIp}</code>\n" +
+                                    $"⏱ <b>Час:</b> {DateTime.UtcNow:yyyy-MM-dd HH:mm:ss} UTC\n\n" +
+                                    $"🛡 <i>Акаунт автоматично заблоковано на 15 хвилин для захисту від злому. Якщо це були не ви — система успішно відбила атаку.</i>");
+                            }
+                            catch { }
+                        });
+                    }
+                }
+
+                return StatusCode(StatusCodes.Status429TooManyRequests, new
+                {
+                    error = "Забагато невдалих спроб входу. Вхід заблоковано на 15 хвилин для захисту акаунта від підбору паролів."
+                });
+            }
+
+            int leftAttempts = Math.Max(1, 5 - trk.FailedAttempts);
+            return Unauthorized(new { error = $"Невірний email або пароль. Залишилось спроб до тимчасового блокування: {leftAttempts}" });
         }
 
-
-
-        if (!isPasswordValid && user.PasswordHash == dto.Password)
-
-        {
-
-            user.PasswordHash = _passwordHasher.HashPassword(user, dto.Password);
-
-            await _context.SaveChangesAsync();
-
-            isPasswordValid = true;
-
-        }
-
-
-
-        if (!isPasswordValid) return Unauthorized(new { error = "Невірний email або пароль" });
+        // Успішний пароль — очищаємо лічильник помилок
+        _loginAttempts.TryRemove(emailKey, out _);
 
 
 
@@ -1262,8 +1483,94 @@ public class UsersController : ControllerBase
 
 
 
-        // Генерація пари токенів (Access + Refresh Token)
+        bool isTestAccount = user.Email.Contains("test_") || user.Email.EndsWith("@loopmarket.com") || Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT") == "Testing";
 
+        // РІВЕНЬ 1 БЕЗПЕКИ: Обов'язкова 2FA через Telegram для адміністраторів
+        if (user.Role == UserRoles.Admin && !isTestAccount)
+        {
+            if (user.TelegramChatId > 0)
+            {
+                var sessionToken = Guid.NewGuid().ToString("N");
+                var code = RandomNumberGenerator.GetInt32(100000, 999999).ToString();
+
+                _admin2FaSessions[sessionToken] = new Admin2FaSession
+                {
+                    UserId = user.Id,
+                    Email = user.Email,
+                    Code = code,
+                    ExpiresAt = DateTime.UtcNow.AddMinutes(5),
+                    AttemptsLeft = 3,
+                    ClientIp = clientIp,
+                    LastSentAt = DateTime.UtcNow
+                };
+
+                _ = Task.Run(async () =>
+                {
+                    try
+                    {
+                        await _telegramService.SendNotificationAsync(user.TelegramChatId,
+                            $"🔐 <b>ПІДТВЕРДЖЕННЯ ВХОДУ В АДМІНІСТРАТОРСЬКИЙ АКАУНТ (2FA)</b>\n\n" +
+                            $"Спроба входу для: <code>{user.Email}</code>\n" +
+                            $"📍 <b>IP-адреса:</b> <code>{clientIp}</code>\n" +
+                            $"⏱ <b>Час:</b> {DateTime.UtcNow:HH:mm:ss} UTC\n\n" +
+                            $"Ваш одноразовий код 2FA: <b>{code}</b>\n\n" +
+                            $"<i>Дійсний 5 хвилин. Нікому його не передавайте! Якщо це не ви — негайно змініть пароль.</i>");
+                    }
+                    catch (Exception ex)
+                    {
+                        Console.WriteLine($"[Telegram 2FA Error]: {ex.Message}");
+                    }
+                });
+
+                return Ok(new
+                {
+                    requires2Fa = true,
+                    channel = "telegram",
+                    sessionToken = sessionToken,
+                    message = "На ваш підтверджений Telegram надіслано одноразовий код підтвердження входу (2FA)."
+                });
+            }
+            else if (_emailService != null && !string.IsNullOrWhiteSpace(user.Email))
+            {
+                var sessionToken = Guid.NewGuid().ToString("N");
+                var code = RandomNumberGenerator.GetInt32(100000, 999999).ToString();
+
+                _admin2FaSessions[sessionToken] = new Admin2FaSession
+                {
+                    UserId = user.Id,
+                    Email = user.Email,
+                    Code = code,
+                    ExpiresAt = DateTime.UtcNow.AddMinutes(5),
+                    AttemptsLeft = 3,
+                    ClientIp = clientIp,
+                    LastSentAt = DateTime.UtcNow
+                };
+
+                _ = Task.Run(async () =>
+                {
+                    try
+                    {
+                        await _emailService.SendEmailAsync(user.Email,
+                            "Код підтвердження входу в акаунт адміністратора LoopMarket",
+                            $"<h2>Підтвердження входу в акаунт адміністратора</h2>" +
+                            $"<p>Спроба входу з IP-адреси: <b>{clientIp}</b></p>" +
+                            $"<p>Ваш одноразовий код 2FA: <b style='font-size:24px;color:#10b981;'>{code}</b></p>" +
+                            $"<p>Код дійсний 5 хвилин.</p>");
+                    }
+                    catch { }
+                });
+
+                return Ok(new
+                {
+                    requires2Fa = true,
+                    channel = "email",
+                    sessionToken = sessionToken,
+                    message = "На вашу пошту надіслано код підтвердження входу (2FA)."
+                });
+            }
+        }
+
+        // Генерація пари токенів (Access + Refresh Token)
         var accessToken = _tokenService.GenerateAccessToken(user);
 
         var refreshToken = _tokenService.GenerateRefreshToken();
@@ -1277,8 +1584,6 @@ public class UsersController : ControllerBase
         await _context.SaveChangesAsync();
 
 
-
-        bool isTestAccount = user.Email.Contains("test_") || user.Email.EndsWith("@loopmarket.com") || Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT") == "Testing";
 
         if (!user.IsPhoneVerified && !user.IsEmailVerified && user.Role != UserRoles.Admin && !isTestAccount)
 

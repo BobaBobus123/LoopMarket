@@ -93,117 +93,132 @@
         }
 
         header {
-
             background: var(--surface);
-
             border-bottom: 1px solid var(--border-color);
-
             padding: 0.8rem 5%;
-
-            display: flex;
-
-            justify-content: space-between;
-
+            display: grid;
+            grid-template-columns: 1fr auto 1fr;
             align-items: center;
-
             position: sticky;
-
             top: 0;
-
             z-index: 100;
+        }
 
+        .header-left {
+            display: flex;
+            align-items: center;
+            justify-content: flex-start;
+        }
+
+        .header-center {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 10px;
+        }
+
+        .header-back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 0.88rem;
+            font-weight: 600;
+            padding: 7px 14px;
+            border-radius: 10px;
+            background: var(--bg-color);
+            border: 1px solid var(--border-color);
+            transition: all 0.2s ease;
+        }
+
+        .header-back-link:hover {
+            color: var(--text-main);
+            border-color: #10b981;
+            transform: translateX(-2px);
+        }
+
+        .header-support-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 0.85rem;
+            font-weight: 600;
+            padding: 7px 12px;
+            border-radius: 10px;
+            background: var(--bg-color);
+            border: 1px solid var(--border-color);
+            transition: all 0.2s ease;
+        }
+
+        .header-support-btn:hover {
+            color: #10b981;
+            border-color: #10b981;
         }
 
         .logo {
-
             font-size: 1.45rem;
-
             font-weight: 800;
-
             color: var(--text-main);
-
             text-decoration: none;
-
             display: inline-flex;
-
             align-items: center;
-
             gap: 10px;
-
             letter-spacing: -0.5px;
-
             line-height: 1;
-
         }
 
         .logo-circle {
-
             width: 38px;
-
             height: 38px;
-
             background: linear-gradient(135deg, #10b981 0%, #2563eb 100%);
-
             border-radius: 11px;
-
             display: flex;
-
             align-items: center;
-
             justify-content: center;
-
             color: white;
-
             font-weight: 900;
-
             font-size: 1.25rem;
-
             box-shadow: 0 4px 14px rgba(16, 185, 129, 0.35);
-
             flex-shrink: 0;
-
         }
 
         .theme-toggle-corner {
-
             background: var(--bg-color);
-
             border: 1px solid var(--border-color);
-
             cursor: pointer;
-
             font-size: 1.1rem;
-
             width: 38px;
-
             height: 38px;
-
             border-radius: 50%;
-
             display: flex;
-
             align-items: center;
-
             justify-content: center;
-
             transition: 0.2s;
+            color: var(--text-main);
+        }
 
+        .theme-toggle-corner:hover {
+            border-color: #10b981;
         }
 
         main {
-
             display: flex;
-
-            justify-content: center;
-
+            flex-direction: column;
             align-items: center;
-
-            padding: 3rem 5%;
-
+            justify-content: center;
+            padding: 1.2rem 2%;
             flex-grow: 1;
-
             width: 100%;
-
+            position: relative;
         }
 
         .auth-wrapper {
@@ -579,21 +594,34 @@
         }
 
         footer {
-
             background: var(--surface);
-
             border-top: 1px solid var(--border-color);
-
-            padding: 24px 5%;
-
+            padding: 12px 20px;
             margin-top: auto;
-
             text-align: center;
-
             color: var(--text-muted);
+            font-size: 0.82rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            z-index: 10;
+        }
 
-            font-size: 0.85rem;
+        footer a {
+            color: var(--text-muted);
+            text-decoration: none;
+            font-weight: 600;
+            transition: color 0.2s;
+        }
 
+        footer a:hover {
+            color: #10b981;
+        }
+
+        .footer-dot {
+            opacity: 0.5;
         }
 
         @media (min-width: 1200px) {
@@ -1094,70 +1122,477 @@
             flex-shrink: 0;
         }
 
-    </style>
+    
+        /* Ambient Background Glow */
+        .ambient-glow {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(110px);
+            pointer-events: none;
+            z-index: 0;
+            opacity: 0.45;
+            transition: opacity 0.5s ease;
+        }
+
+        [data-theme="dark"] .glow-1 {
+            width: 520px;
+            height: 520px;
+            background: radial-gradient(circle, rgba(16, 185, 129, 0.28) 0%, rgba(16, 185, 129, 0) 70%);
+            top: 5%;
+            left: 10%;
+        }
+
+        [data-theme="dark"] .glow-2 {
+            width: 560px;
+            height: 560px;
+            background: radial-gradient(circle, rgba(2, 132, 199, 0.22) 0%, rgba(2, 132, 199, 0) 70%);
+            bottom: 5%;
+            right: 10%;
+        }
+
+        [data-theme="light"] .glow-1 {
+            width: 450px;
+            height: 450px;
+            background: radial-gradient(circle, rgba(16, 185, 129, 0.16) 0%, rgba(16, 185, 129, 0) 70%);
+            top: 5%;
+            left: 15%;
+        }
+
+        [data-theme="light"] .glow-2 {
+            width: 500px;
+            height: 500px;
+            background: radial-gradient(circle, rgba(2, 132, 199, 0.12) 0%, rgba(2, 132, 199, 0) 70%);
+            bottom: 5%;
+            right: 15%;
+        }
+
+        /* Banner badge inside left banner */
+        .banner-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 5px 12px;
+            background: rgba(16, 185, 129, 0.18);
+            border: 1px solid rgba(16, 185, 129, 0.35);
+            border-radius: 20px;
+            color: #34d399;
+            font-size: 0.76rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            margin-bottom: 20px;
+            width: fit-content;
+        }
+
+        .badge-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: #10b981;
+            box-shadow: 0 0 8px #10b981;
+        }
+
+        /* 3-Колонковий Widescreen Layout для використання простору з боків */
+        .auth-page-container {
+            width: 100%;
+            max-width: 1460px;
+            display: grid;
+            grid-template-columns: 280px minmax(0, 840px) 280px;
+            gap: 24px;
+            align-items: start;
+            justify-content: center;
+            position: relative;
+            z-index: 1;
+        }
+
+        .auth-center-area {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 100%;
+        }
+
+        .auth-side-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .side-panel-header {
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+            padding: 0 4px;
+            margin-bottom: 4px;
+        }
+
+        .side-panel-badge {
+            font-size: 0.72rem;
+            font-weight: 800;
+            letter-spacing: 0.8px;
+            color: #10b981;
+            text-transform: uppercase;
+        }
+
+        .side-panel-header h3 {
+            font-size: 1.12rem;
+            font-weight: 800;
+            color: var(--text-main);
+            margin: 0;
+            line-height: 1.3;
+        }
+
+        .side-stat-cards,
+        .side-feature-cards {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .auth-stat-card {
+            background: var(--surface);
+            border: 1px solid var(--border-color);
+            border-radius: 14px;
+            padding: 12px 14px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.03);
+            transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .auth-stat-card:hover {
+            transform: translateY(-2px);
+            border-color: #10b981;
+            box-shadow: 0 10px 22px rgba(16, 185, 129, 0.12);
+        }
+
+        .stat-icon-wrap {
+            width: 42px;
+            height: 42px;
+            border-radius: 11px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .stat-icon-green { background: rgba(16, 185, 129, 0.14); color: #10b981; }
+        .stat-icon-blue { background: rgba(14, 165, 233, 0.14); color: #0ea5e9; }
+        .stat-icon-purple { background: rgba(139, 92, 246, 0.14); color: #8b5cf6; }
+        .stat-icon-amber { background: rgba(245, 158, 11, 0.14); color: #f59e0b; }
+
+        .stat-content {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .stat-number {
+            font-size: 1.35rem;
+            font-weight: 900;
+            color: #10b981;
+            line-height: 1.1;
+            letter-spacing: -0.5px;
+        }
+
+        .stat-title {
+            font-size: 0.86rem;
+            font-weight: 700;
+            color: var(--text-main);
+            margin-top: 3px;
+            line-height: 1.2;
+        }
+
+        .stat-subtitle {
+            font-size: 0.72rem;
+            color: var(--text-muted);
+            margin-top: 2px;
+            line-height: 1.25;
+            font-weight: 500;
+        }
+
+        .auth-feature-box {
+            background: var(--surface);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 16px 16px;
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.04);
+            transition: transform 0.2s ease, border-color 0.2s ease;
+        }
+
+        .auth-feature-box:hover {
+            transform: translateY(-2px);
+            border-color: rgba(16, 185, 129, 0.45);
+        }
+
+        .feature-box-icon {
+            width: 38px;
+            height: 38px;
+            border-radius: 11px;
+            background: rgba(16, 185, 129, 0.12);
+            border: 1px solid rgba(16, 185, 129, 0.25);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #10b981;
+            flex-shrink: 0;
+        }
+
+        .feature-box-text {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .feature-box-text h4 {
+            font-size: 0.92rem;
+            font-weight: 800;
+            color: var(--text-main);
+            margin: 0;
+            line-height: 1.3;
+        }
+
+        .feature-box-text p {
+            font-size: 0.79rem;
+            color: var(--text-muted);
+            line-height: 1.4;
+            margin: 0;
+            font-weight: 500;
+        }
+
+        .auth-support-bar {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 22px;
+            margin-bottom: 8px;
+            font-size: 0.84rem;
+            color: var(--text-muted);
+            position: relative;
+            z-index: 2;
+        }
+
+        .support-link {
+            color: var(--text-main);
+            text-decoration: none;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            transition: color 0.2s;
+        }
+
+        .support-link:hover {
+            color: #10b981;
+            text-decoration: underline;
+        }
+
+        .support-divider {
+            color: var(--border-color);
+            opacity: 0.7;
+        }
+
+        /* Responsive adaptation */
+        @media (max-width: 1250px) {
+            .auth-page-container {
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                max-width: 1020px;
+                gap: 20px;
+            }
+
+            .auth-side-panel {
+                width: 100%;
+            }
+
+            .side-stat-cards {
+                display: grid;
+                grid-template-columns: repeat(4, 1fr);
+                gap: 14px;
+            }
+
+            .side-feature-cards {
+                display: grid;
+                grid-template-columns: repeat(3, 1fr);
+                gap: 14px;
+            }
+
+            .auth-center-area {
+                order: 1;
+            }
+            .auth-side-left {
+                order: 2;
+                margin-top: 10px;
+            }
+            .auth-side-right {
+                order: 3;
+            }
+        }
+
+        @media (max-width: 900px) {
+            .side-stat-cards {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .side-feature-cards {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 640px) {
+            header {
+                padding: 0.7rem 12px;
+            }
+            .header-back-link span,
+            .header-support-btn span {
+                display: none;
+            }
+            .header-back-link,
+            .header-support-btn {
+                padding: 7px 9px;
+            }
+            .logo span {
+                font-size: 1.25rem;
+            }
+            .logo-circle {
+                width: 34px;
+                height: 34px;
+                font-size: 1.1rem;
+            }
+        }
+
+        @media (max-width: 520px) {
+            .side-stat-cards {
+                grid-template-columns: 1fr;
+            }
+            .auth-stat-card {
+                padding: 12px 14px;
+            }
+            .side-feature-cards {
+                gap: 10px;
+            }
+        }
+</style>
 
 </head>
 
 <body>
 
     <header>
+        <div class="header-left">
+            <a href="/index.html" class="header-back-link" title="Повернутися на головну">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
+                <span>На головну</span>
+            </a>
+        </div>
 
-        <a href="/index.html" class="logo">
+        <div class="header-center">
+            <a href="/index.html" class="logo" title="LoopMarket — головна сторінка">
+                <div class="logo-circle">L</div>
+                <span>Loop<span style="color: #10b981;">Market</span></span>
+            </a>
+        </div>
 
-            <div class="logo-circle">L</div>
-
-            <span>Loop<span style="color: #10b981;">Market</span></span>
-
-        </a>
-
-        <button class="theme-toggle-corner" id="themeToggleBtn" aria-label="Змінити тему" title="Змінити тему">
-
-            <span id="themeIcon"></span>
-
-        </button>
-
+        <div class="header-right">
+            <a href="https://t.me/LoopMarketSupport" target="_blank" rel="noopener" class="header-support-btn" title="Підтримка в Telegram">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
+                <span>Підтримка</span>
+            </a>
+            <button class="theme-toggle-corner" id="themeToggleBtn" aria-label="Змінити тему" title="Змінити тему">
+                <span id="themeIcon"></span>
+            </button>
+        </div>
     </header>
 
     <main>
+        <!-- 5. Фонове преміальне освітлення (Ambient Mesh Glow) -->
+        <div class="ambient-glow glow-1"></div>
+        <div class="ambient-glow glow-2"></div>
+        <div class="auth-page-container">
 
-        <div class="auth-wrapper">
+            <!-- ЛІВИЙ БЛОК: СТАТИСТИКА -->
+            <aside class="auth-side-panel auth-side-left">
+                <div class="side-panel-header">
+                    <span class="side-panel-badge">СТАТИСТИКА</span>
+                    <h3>Показники платформи</h3>
+                </div>
+
+                <div class="side-stat-cards">
+                    <div class="auth-stat-card">
+                        <div class="stat-icon-wrap stat-icon-green">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><path d="m16 8-8 8"/><path d="M9 9h.01"/><path d="M15 15h.01"/></svg>
+                        </div>
+                        <div class="stat-content">
+                            <div class="stat-number">0 ₴</div>
+                            <div class="stat-title">Комісія за продаж</div>
+                        </div>
+                    </div>
+
+                    <div class="auth-stat-card">
+                        <div class="stat-icon-wrap stat-icon-blue">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                        </div>
+                        <div class="stat-content">
+                            <div class="stat-number">15 хв</div>
+                            <div class="stat-title">Середній час відповіді</div>
+                        </div>
+                    </div>
+
+                    <div class="auth-stat-card">
+                        <div class="stat-icon-wrap stat-icon-purple">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+                        </div>
+                        <div class="stat-content">
+                            <div class="stat-number">100%</div>
+                            <div class="stat-title">Реальні користувачі</div>
+                        </div>
+                    </div>
+
+                    <div class="auth-stat-card">
+                        <div class="stat-icon-wrap stat-icon-amber">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
+                        </div>
+                        <div class="stat-content">
+                            <div class="stat-number">24/7</div>
+                            <div class="stat-title">Підтримка в Telegram</div>
+                        </div>
+                    </div>
+                </div>
+            </aside>
+
+            <!-- ЦЕНТРАЛЬНИЙ БЛОК: АВТОРИЗАЦІЯ ТА РЕЄСТРАЦІЯ -->
+            <div class="auth-center-area">
+                <div class="auth-wrapper">
 
             <!-- Лівий промо-банер -->
-
             <div class="auth-banner">
+                <div class="banner-badge">
+                    <span class="badge-dot"></span> Офіційний маркетплейс
+                </div>
 
-                <h2>Ласкаво просимо!</h2>
+                <h2 id="bannerHeading">Ласкаво просимо!</h2>
 
-                <p>LoopMarket — безпечний та надійний маркетплейс, де кожен акаунт верифіковано для захисту від шахраїв.</p>
+                <p id="bannerSubtext">Швидкі та безпечні покупки й продажі в Україні.</p>
 
                 <ul class="banner-features">
-
                     <li>
-
                         <div class="feature-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg></div>
-
-                        <span>100% перевірені користувачі</span>
-
+                        <span>Верифікація в Telegram</span>
                     </li>
-
                     <li>
-
                         <div class="feature-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/></svg></div>
-
-                        <span>Жодних прихованих комісій</span>
-
+                        <span>0% комісії для продавців</span>
                     </li>
-
                     <li>
-
-                        <div class="feature-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg></div>
-
-                        <span>Миттєвий захист через Telegram</span>
-
+                        <div class="feature-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 18H3c-.6 0-1-.4-1-1V7c0-.6.4-1 1-1h10c.6 0 1 .4 1 1v11"/><path d="M14 9h4l4 4v4c0 .6-.4 1-1 1h-2"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/></svg></div>
+                        <span>Нова Пошта та Укрпошта</span>
                     </li>
-
                 </ul>
-
             </div>
 
             <!-- Права форма авторизації/реєстрації -->
@@ -1227,7 +1662,7 @@
 
                                 <svg width="18" height="18" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"/></svg>
 
-                                <span>Увійти через Google (OAuth 2.0)</span>
+                                <span>Увійти через Google</span>
 
                             </button>
 
@@ -1361,7 +1796,7 @@
 
                                 <svg width="18" height="18" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"/></svg>
 
-                                <span>Увійти через Google (OAuth 2.0)</span>
+                                <span>Увійти через Google</span>
 
                             </button>
 
@@ -1521,16 +1956,94 @@
 
                 </div>
 
+                <!-- 4. ЕКРАН 2FA ПЕРЕВІРКИ ДЛЯ АДМІНІСТРАТОРІВ -->
+                <div id="admin2FaScreen" style="display: none; padding: 10px 0; text-align: center;">
+                    <div style="width: 64px; height: 64px; border-radius: 50%; background: rgba(16, 185, 129, 0.15); border: 1.5px solid #10b981; color: #10b981; margin: 0 auto 16px; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 20px rgba(16, 185, 129, 0.3);">
+                        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><circle cx="12" cy="11" r="3"/><path d="m9.5 15.5 5-5"/></svg>
+                    </div>
+
+                    <h2 style="color: var(--text-main); font-size: 1.4rem; font-weight: 800; margin-bottom: 8px;">Двофакторна перевірка (2FA)</h2>
+                    <p id="admin2FaDesc" style="color: var(--text-muted); font-size: 0.88rem; line-height: 1.45; margin-bottom: 20px;">
+                        На ваш Telegram надіслано 6-значний код для підтвердження входу в акаунт адміністратора.
+                    </p>
+
+                    <div id="admin2FaAlert" style="display: none; padding: 10px 14px; border-radius: 10px; margin-bottom: 14px; font-size: 0.84rem; text-align: center; font-weight: 600;"></div>
+
+                    <form id="admin2FaForm" onsubmit="submitAdmin2Fa(event)">
+                        <div class="form-group" style="margin-bottom: 18px;">
+                            <label style="font-size: 0.82rem; font-weight: 700; color: var(--text-muted); display: block; margin-bottom: 8px;">Код підтвердження</label>
+                            <input type="text" id="admin2FaInput" class="modern-input" maxlength="6" inputmode="numeric" pattern="[0-9]*" placeholder="••••••" style="font-size: 1.7rem; letter-spacing: 8px; text-align: center; font-weight: 900; height: 54px;" required autocomplete="one-time-code">
+                        </div>
+
+                        <button type="submit" id="btnAdmin2FaSubmit" class="btn-submit" style="margin-bottom: 14px;">Підтвердити вхід</button>
+
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 10px; font-size: 0.82rem;">
+                            <button type="button" onclick="cancelAdmin2Fa()" style="background: none; border: none; color: var(--text-muted); font-weight: 600; cursor: pointer; text-decoration: underline;">
+                                ← Скасувати вхід
+                            </button>
+                            <button type="button" id="btnAdmin2FaResend" onclick="resendAdmin2Fa()" style="background: none; border: none; color: #10b981; font-weight: 700; cursor: pointer;">
+                                Надіслати код знову
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
             </div>
 
-        </div>
+                </div>
+            </div>
 
+            <!-- ПРАВИЙ БЛОК: КЛЮЧОВІ ПЕРЕВАГИ -->
+            <aside class="auth-side-panel auth-side-right">
+                <div class="side-panel-header">
+                    <span class="side-panel-badge">ПЕРЕВАГИ</span>
+                    <h3>Чому LoopMarket?</h3>
+                </div>
+
+                <div class="side-feature-cards">
+                    <div class="auth-feature-box">
+                        <div class="feature-box-icon">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><circle cx="12" cy="11" r="3"/><path d="m9.5 15.5 5-5"/></svg>
+                        </div>
+                        <div class="feature-box-text">
+                            <h4>Захист акаунта</h4>
+                            <p>Безпечний вхід та Telegram 2FA</p>
+                        </div>
+                    </div>
+
+                    <div class="auth-feature-box">
+                        <div class="feature-box-icon">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2.2"><path d="M5 18H3c-.6 0-1-.4-1-1V7c0-.6.4-1 1-1h10c.6 0 1 .4 1 1v11"/><path d="M14 9h4l4 4v4c0 .6-.4 1-1 1h-2"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/></svg>
+                        </div>
+                        <div class="feature-box-text">
+                            <h4>Зручна доставка</h4>
+                            <p>Нова Пошта та Укрпошта по Україні</p>
+                        </div>
+                    </div>
+
+                    <div class="auth-feature-box">
+                        <div class="feature-box-icon">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2.2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><line x1="9" x2="15" y1="10" y2="10"/><line x1="12" x2="12" y1="7" y2="13"/></svg>
+                        </div>
+                        <div class="feature-box-text">
+                            <h4>Вбудований чат</h4>
+                            <p>Прямий зв'язок без посередників</p>
+                        </div>
+                    </div>
+                </div>
+            </aside>
+
+        </div>
     </main>
 
     <footer>
-
-        © 2026 LoopMarket. Сучасний та безпечний маркетплейс товарів і послуг.
-
+        <span>© 2026 LoopMarket</span>
+        <span class="footer-dot">•</span>
+        <a href="https://t.me/LoopMarketSupport" target="_blank" rel="noopener">Підтримка в Telegram</a>
+        <span class="footer-dot">•</span>
+        <a href="/safety.html" target="_blank">Безпека</a>
+        <span class="footer-dot">•</span>
+        <a href="/terms.html" target="_blank">Умови платформи</a>
     </footer>
 
     <!-- Telegram Login Modal (для швидкого входу) -->
@@ -1749,6 +2262,9 @@
 
             document.getElementById('errorMsg').innerText = '';
 
+            const bannerH = document.getElementById('bannerHeading');
+            const bannerS = document.getElementById('bannerSubtext');
+
             if (tab === 'login') {
 
                 document.getElementById('tabLogin').classList.add('active');
@@ -1759,6 +2275,9 @@
 
                 document.getElementById('registerForm').style.display = 'none';
 
+                if (bannerH) bannerH.innerText = 'Ласкаво просимо!';
+                if (bannerS) bannerS.innerText = 'Швидкі та безпечні покупки й продажі в Україні.';
+
             } else {
 
                 document.getElementById('tabRegister').classList.add('active');
@@ -1768,6 +2287,9 @@
                 document.getElementById('registerForm').style.display = 'block';
 
                 document.getElementById('loginForm').style.display = 'none';
+
+                if (bannerH) bannerH.innerText = 'Приєднуйтесь!';
+                if (bannerS) bannerS.innerText = 'Публікуйте оголошення та знаходьте покупців безкоштовно.';
 
                 loadRegisterCaptcha();
 
@@ -2248,6 +2770,167 @@
 
         window.addEventListener('DOMContentLoaded', clearAuthInputs);
 
+        // ДВОФАКТОРНА АВТЕНТИФІКАЦІЯ (2FA) ДЛЯ АДМІНІСТРАТОРІВ
+        let admin2FaState = {
+            sessionToken: '',
+            resendCooldown: 0,
+            timer: null
+        };
+
+        function showAdmin2FaScreen(sessionToken, channel, message) {
+            admin2FaState.sessionToken = sessionToken;
+            document.getElementById('loginForm').style.display = 'none';
+            document.getElementById('registerForm').style.display = 'none';
+            const tabs = document.querySelector('.tabs');
+            if (tabs) tabs.style.display = 'none';
+
+            const screen = document.getElementById('admin2FaScreen');
+            if (screen) screen.style.display = 'block';
+
+            const desc = document.getElementById('admin2FaDesc');
+            if (desc) {
+                desc.innerText = channel === 'telegram'
+                    ? 'На ваш прив\'язаний Telegram надіслано одноразовий 6-значний код для підтвердження входу в акаунт адміністратора.'
+                    : 'На вашу пошту надіслано 6-значний код для підтвердження входу в акаунт адміністратора.';
+            }
+
+            const input = document.getElementById('admin2FaInput');
+            if (input) {
+                input.value = '';
+                setTimeout(() => input.focus(), 120);
+            }
+            showAdmin2FaAlert('');
+            startAdmin2FaCooldown(60);
+        }
+
+        function cancelAdmin2Fa() {
+            admin2FaState.sessionToken = '';
+            if (admin2FaState.timer) {
+                clearInterval(admin2FaState.timer);
+                admin2FaState.timer = null;
+            }
+            const screen = document.getElementById('admin2FaScreen');
+            if (screen) screen.style.display = 'none';
+            const tabs = document.querySelector('.tabs');
+            if (tabs) tabs.style.display = 'flex';
+            document.getElementById('loginForm').style.display = 'block';
+            const submitBtn = document.getElementById('btnLoginSubmit');
+            if (submitBtn) submitBtn.disabled = false;
+        }
+
+        function showAdmin2FaAlert(msg, type = 'error') {
+            const alertBox = document.getElementById('admin2FaAlert');
+            if (!alertBox) return;
+            if (!msg) {
+                alertBox.style.display = 'none';
+                alertBox.innerText = '';
+                return;
+            }
+            alertBox.style.display = 'block';
+            alertBox.innerText = msg;
+            if (type === 'error') {
+                alertBox.style.background = 'rgba(239, 68, 68, 0.12)';
+                alertBox.style.border = '1px solid rgba(239, 68, 68, 0.35)';
+                alertBox.style.color = '#ef4444';
+            } else {
+                alertBox.style.background = 'rgba(16, 185, 129, 0.12)';
+                alertBox.style.border = '1px solid rgba(16, 185, 129, 0.35)';
+                alertBox.style.color = '#10b981';
+            }
+        }
+
+        async function submitAdmin2Fa(e) {
+            if (e) e.preventDefault();
+            const code = document.getElementById('admin2FaInput').value.trim();
+            if (code.length !== 6) {
+                showAdmin2FaAlert('Код має містити рівно 6 цифр.');
+                return;
+            }
+
+            const btn = document.getElementById('btnAdmin2FaSubmit');
+            if (btn) btn.disabled = true;
+            showAdmin2FaAlert('');
+
+            try {
+                const res = await fetch('/api/users/login/2fa-verify', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ sessionToken: admin2FaState.sessionToken, code })
+                });
+
+                const data = await res.json();
+                if (res.ok) {
+                    localStorage.setItem('loopToken', data.token);
+                    localStorage.setItem('token', data.token);
+                    if (data.refreshToken) localStorage.setItem('loopRefreshToken', data.refreshToken);
+                    if (data.role) localStorage.setItem('loopUserRole', data.role);
+                    if (data.avatarUrl) {
+                        localStorage.setItem('loopUserAvatar', data.avatarUrl);
+                        if (data.userId) localStorage.setItem('userAvatar_' + data.userId, data.avatarUrl);
+                    }
+                    if (data.role === 'Admin') {
+                        document.cookie = "loop_admin_session=" + encodeURIComponent(data.token) + "; path=/; max-age=86400; SameSite=Lax";
+                    }
+
+                    const returnUrl = new URLSearchParams(window.location.search).get('returnUrl');
+                    window.location.href = data.role === 'Admin' ? (returnUrl || '/admin.html') : (returnUrl || '/index.html');
+                } else {
+                    showAdmin2FaAlert(data.error || 'Невірний код або термін дії вичерпано.');
+                    if (btn) btn.disabled = false;
+                }
+            } catch (err) {
+                showAdmin2FaAlert('Помилка з\'єднання із сервером.');
+                if (btn) btn.disabled = false;
+            }
+        }
+
+        async function resendAdmin2Fa() {
+            if (admin2FaState.resendCooldown > 0) return;
+            try {
+                const res = await fetch('/api/users/login/2fa-resend', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ sessionToken: admin2FaState.sessionToken })
+                });
+                const data = await res.json();
+                if (res.ok) {
+                    showAdmin2FaAlert('Новий код надіслано!', 'success');
+                    startAdmin2FaCooldown(60);
+                } else {
+                    showAdmin2FaAlert(data.error || 'Не вдалося надіслати код повторно.');
+                }
+            } catch {
+                showAdmin2FaAlert('Помилка відправки коду.');
+            }
+        }
+
+        function startAdmin2FaCooldown(sec) {
+            if (admin2FaState.timer) clearInterval(admin2FaState.timer);
+            admin2FaState.resendCooldown = sec;
+            const btn = document.getElementById('btnAdmin2FaResend');
+            const update = () => {
+                if (!btn) return;
+                if (admin2FaState.resendCooldown > 0) {
+                    btn.disabled = true;
+                    btn.style.opacity = '0.5';
+                    btn.innerText = `Надіслати знову (${admin2FaState.resendCooldown}с)`;
+                } else {
+                    btn.disabled = false;
+                    btn.style.opacity = '1';
+                    btn.innerText = 'Надіслати код знову';
+                }
+            };
+            update();
+            admin2FaState.timer = setInterval(() => {
+                admin2FaState.resendCooldown--;
+                if (admin2FaState.resendCooldown <= 0) {
+                    clearInterval(admin2FaState.timer);
+                    admin2FaState.timer = null;
+                }
+                update();
+            }, 1000);
+        }
+
         window.addEventListener('pageshow', clearAuthInputs);
 
         document.getElementById('loginForm').addEventListener('submit', async (e) => {
@@ -2281,6 +2964,11 @@
                 const data = await res.json();
 
                 if (res.ok) {
+
+                    if (data.requires2Fa === true) {
+                        showAdmin2FaScreen(data.sessionToken, data.channel, data.message);
+                        return;
+                    }
 
                     if (data.isPhoneVerified === false) {
 
