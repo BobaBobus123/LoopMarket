@@ -3283,10 +3283,6 @@
                 </span>
             </div>
 
-            <button type="button" id="btnAutoGenerateTtn" onclick="autoGenerateNovaPoshtaTtn()" style="width: 100%; margin-bottom: 12px; padding: 10px 14px; border-radius: 10px; border: 1.5px dashed #ef4444; background: rgba(239, 68, 68, 0.08); color: #ef4444; font-weight: 800; font-size: 0.88rem; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; transition: 0.2s;">
-                <svg class="loop-svg-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg> Створити ТТН автоматично через API Нової Пошти
-            </button>
-
             <div style="position: relative; margin-bottom: 12px;">
                 <input type="text" id="shipTtnInput" placeholder="20450912345678" oninput="onTtnInputChange(this.value)" style="width: 100%; box-sizing: border-box; padding: 13px 16px; border-radius: 12px; border: 1.5px solid var(--border-color); background: var(--bg-color); color: var(--text-main); font-size: 1.15rem; font-weight: 800; letter-spacing: 1px; outline: none; transition: all 0.2s;">
             </div>
@@ -4921,7 +4917,7 @@
             valBox.style.background = 'rgba(37,99,235,0.08)';
             valBox.style.borderColor = 'rgba(37,99,235,0.25)';
             valBox.style.color = 'var(--text-main)';
-            valBox.innerHTML = `${window.LoopIcons ? LoopIcons.svg('refresh', { size: 15, color: '#38bdf8' }) + ' ' : ''}Відправка запиту до API Нової Пошти...`;
+            valBox.innerHTML = `${window.LoopIcons ? LoopIcons.svg('refresh', { size: 15, color: '#38bdf8' }) + ' ' : ''}Створення накладної...`;
 
             try {
                 const token = localStorage.getItem('loopToken');
@@ -4955,7 +4951,7 @@
                 valBox.style.background = 'rgba(239, 68, 68, 0.1)';
                 valBox.style.borderColor = 'rgba(239, 68, 68, 0.35)';
                 valBox.style.color = '#ef4444';
-                valBox.innerHTML = `${window.LoopIcons ? LoopIcons.svg('ban', { size: 15, color: '#ef4444' }) + ' ' : ''}Помилка зв'язку з API Нової Пошти`;
+                valBox.innerHTML = `${window.LoopIcons ? LoopIcons.svg('ban', { size: 15, color: '#ef4444' }) + ' ' : ''}Помилка зв'язку з поштовою службою`;
             } finally {
                 btn.disabled = false;
                 btn.innerHTML = originalText;
@@ -5052,7 +5048,7 @@
                 contentEl.innerHTML = `
                     <div style="padding: 16px; background: rgba(239,68,68,0.1); border-radius: 12px; border: 1px solid rgba(239,68,68,0.25); color: #ef4444; font-size: 0.9rem;">
                         <div style="font-weight: 700; margin-bottom: 4px;">${window.LoopIcons ? LoopIcons.svg('alertTriangle', { size: 15, color: '#ef4444' }) + ' ' : ''}Тимчасова затримка перевізника</div>
-                        <div>Не вдалося зв'язатися з API Нової Пошти для накладної ${ttn}.</div>
+                        <div>Не вдалося отримати статус накладної ${ttn}.</div>
                         <div style="margin-top: 12px; font-size: 0.82rem; color: var(--text-muted);">
                             Перевірте накладно на сайті: <br>
                             <a href="https://tracking.novaposhta.ua/#/uk/cargo/${encodeURIComponent(ttn)}" target="_blank" rel="noopener noreferrer" style="color: #3b82f6; text-decoration: underline; font-weight: 700; display: inline-block; margin-top: 4px;">
