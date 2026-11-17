@@ -501,6 +501,10 @@ public class EmailService : IEmailService
 
             if (!res.IsSuccessStatusCode)
             {
+                if (res.StatusCode == System.Net.HttpStatusCode.Forbidden)
+                {
+                    return (false, "HTTP 403: Доступ заборонено Google Apps Script. Відкрийте script.google.com -> Deploy -> Manage deployments -> Редагувати -> встановіть 'Who has access: Anyone (Усі)' та оберіть Version: 'New version'.");
+                }
                 return (false, $"HTTP {(int)res.StatusCode}: {TruncateDetail(body)}");
             }
 

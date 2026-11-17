@@ -149,7 +149,7 @@ builder.Services.AddHostedService<QueuedHostedService>();
 // Зовнішня автентифікація OAuth 2.0 (Етап 7)
 builder.Services.AddScoped<IExternalAuthService, ExternalAuthService>();
 builder.Services.AddSingleton<ICaptchaService, CaptchaService>();
-builder.Services.AddHttpClient("EmailApiClient", client => { client.Timeout = TimeSpan.FromSeconds(10); });
+builder.Services.AddHttpClient("EmailApiClient", client => { client.Timeout = TimeSpan.FromSeconds(10); client.DefaultRequestHeaders.TryAddWithoutValidation("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"); });
 builder.Services.AddHttpClient<TradeStorm.Api.Services.ICloudinaryStorageService, TradeStorm.Api.Services.CloudinaryStorageService>(client => { client.Timeout = TimeSpan.FromSeconds(30); });
 builder.Services.AddSingleton<IEmailService, EmailService>();
 
