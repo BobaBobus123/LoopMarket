@@ -17,6 +17,16 @@ namespace TradeStorm.Api.Tests;
 
 public class BrandManagementAndAssignmentTests : IClassFixture<CustomWebApplicationFactory>
 {
+    [Fact]
+    public async Task GetAllBrandsEndpointWorksCorrectly()
+    {
+        var client = _factory.CreateClient();
+        var res = await client.GetAsync("/api/brands");
+        res.EnsureSuccessStatusCode();
+        var json = await res.Content.ReadAsStringAsync();
+        Assert.Contains("brands", json);
+    }
+
     private readonly CustomWebApplicationFactory _factory;
 
     public BrandManagementAndAssignmentTests(CustomWebApplicationFactory factory)
@@ -193,6 +203,21 @@ public class BrandManagementAndAssignmentTests : IClassFixture<CustomWebApplicat
             var b = doc.RootElement.GetProperty("brand");
             Assert.Equal(brandId, b.GetProperty("id").GetInt32());
             Assert.Equal(user.Email, b.GetProperty("sellerEmail").GetString());
+        }
+
+        // 3.5 Admin toggles verification and featured status
+        var toggleVerifyRes = await adminClient.PostAsync($"/api/brands/{brandId}/toggle-verify", null);
+        Assert.Equal(HttpStatusCode.OK, toggleVerifyRes.StatusCode);
+        using (var doc = JsonDocument.Parse(await toggleVerifyRes.Content.ReadAsStringAsync()))
+        {
+            Assert.False(doc.RootElement.GetProperty("isVerified").GetBoolean());
+        }
+
+        var toggleFeaturedRes = await adminClient.PostAsync($"/api/brands/{brandId}/toggle-featured", null);
+        Assert.Equal(HttpStatusCode.OK, toggleFeaturedRes.StatusCode);
+        using (var doc = JsonDocument.Parse(await toggleFeaturedRes.Content.ReadAsStringAsync()))
+        {
+            Assert.True(doc.RootElement.GetProperty("isFeatured").GetBoolean());
         }
 
         // 4. Admin unassigns user from the brand

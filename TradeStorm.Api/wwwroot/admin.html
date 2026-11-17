@@ -1415,6 +1415,7 @@
                     Офіційні бренди та вітрини LoopMarket
                 </div>
                 <div style="display: flex; gap: 10px; flex-wrap: wrap; align-items: center;">
+                    <input type="text" id="adminBrandSearchInput" oninput="filterAdminBrands()" placeholder="🔍 Пошук за назвою, slug чи email..." style="box-sizing: border-box; padding: 8px 14px; border-radius: 10px; border: 1px solid var(--border-color); background: var(--bg-color); color: var(--text-main); font-size: 0.88rem; min-width: 260px;">
                     <button type="button" class="btn-filter" onclick="seedDefaultBrands()" style="cursor: pointer; display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; font-weight: 700; border-radius: 10px;">
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
                         Базові бренди (Демо)
@@ -2037,6 +2038,17 @@
             }
             return t;
         }
+
+        function showAdminToast(message, type = 'success') {
+            if (window.LoopToast) {
+                if (type === 'error' || type === 'danger') LoopToast.error(message);
+                else if (type === 'warning') LoopToast.warning(message);
+                else LoopToast.success(message);
+            } else {
+                alert(message);
+            }
+        }
+        window.showAdminToast = showAdminToast;
 
         function parseJwt(tok) {
             try {
@@ -4662,7 +4674,46 @@ async function loadAnnouncementsList() {
     </div>
 
     <script src="/js/responsive-nav.js?v=3.7" defer></script>
-    <script src="/js/cookie-consent.js?v=1.1">
+        <!-- ==================== MODAL: ASSIGN BRAND OWNER ==================== -->
+    <div class="admin-modal-overlay" id="brandAssignOwnerModal" style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.75); backdrop-filter: blur(8px); z-index: 100000; align-items: center; justify-content: center; padding: 20px;">
+        <div style="background: var(--surface); border: 1.5px solid var(--border-color); border-radius: 20px; max-width: 500px; width: 100%; padding: 26px; box-shadow: 0 25px 60px rgba(0,0,0,0.5); position: relative;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; padding-bottom: 12px; border-bottom: 1px solid var(--border-color);">
+                <div style="display: flex; align-items: center; gap: 10px;">
+                    <div style="width: 40px; height: 40px; border-radius: 12px; background: rgba(16,185,129,0.15); color: #10b981; display: flex; align-items: center; justify-content: center;">
+                        <svg class="loop-svg-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                    </div>
+                    <div>
+                        <h3 style="margin: 0; font-size: 1.25rem; font-weight: 800; color: var(--text-main);">Головний представник</h3>
+                        <p style="margin: 2px 0 0 0; font-size: 0.8rem; color: var(--text-muted);" id="assignOwnerBrandSubtitle">Бренд: ...</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeAssignOwnerModal()" style="background: var(--bg-color); border: 1px solid var(--border-color); width: 34px; height: 34px; border-radius: 8px; cursor: pointer; color: var(--text-muted); font-size: 1.1rem; display: flex; align-items: center; justify-content: center;">✕</button>
+            </div>
+
+            <input type="hidden" id="assignOwnerBrandId">
+
+            <div id="assignOwnerCurrentBox" style="margin-bottom: 16px; padding: 12px 14px; border-radius: 12px; background: rgba(37,99,235,0.08); border: 1px solid rgba(37,99,235,0.25); font-size: 0.85rem; color: var(--text-main);">
+                Поточний представник: <b id="assignOwnerCurrentText" style="color: #10b981;">Не призначено</b>
+            </div>
+
+            <div style="margin-bottom: 18px;">
+                <label style="display: block; font-size: 0.82rem; font-weight: 700; color: var(--text-muted); margin-bottom: 6px;">Email або ID користувача в LoopMarket:</label>
+                <input type="text" id="assignOwnerUserInput" placeholder="Наприклад: seller@gmail.com або 42" style="width: 100%; box-sizing: border-box; background: var(--bg-color); border: 1.5px solid var(--border-color); border-radius: 10px; padding: 12px 14px; color: var(--text-main); font-size: 0.92rem; font-weight: 600; outline: none;">
+                <div style="font-size: 0.78rem; color: var(--text-muted); margin-top: 6px; line-height: 1.4;">
+                    Користувач отримає доступ до цього бренду у своєму профілі та зможе виставляти товари від імені бренду.
+                </div>
+            </div>
+
+            <div style="display: flex; gap: 10px; flex-wrap: wrap; justify-content: flex-end; padding-top: 14px; border-top: 1px solid var(--border-color);">
+                <button type="button" id="btnUnassignOwnerAction" onclick="submitUnassignOwner()" class="btn-action danger" style="padding: 10px 14px; font-size: 0.86rem; border-radius: 10px; cursor: pointer; display: none;">Зняти представника</button>
+                <button type="button" onclick="closeAssignOwnerModal()" style="padding: 10px 16px; border-radius: 10px; border: 1px solid var(--border-color); background: var(--bg-color); color: var(--text-muted); font-weight: 700; cursor: pointer;">Скасувати</button>
+                <button type="button" id="btnSubmitAssignOwner" onclick="submitAssignOwner()" class="btn-primary" style="padding: 10px 20px; border-radius: 10px; font-weight: 800; cursor: pointer; box-shadow: 0 4px 14px rgba(16,185,129,0.3);">Зберегти прив\'язку</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="/js/cookie-consent.js?v=1.1"></script>
+    <script>
         // ==========================================
         // КЕРУВАННЯ БРЕНДАМИ ТА МАГАЗИНАМИ
         // ==========================================
@@ -4670,13 +4721,10 @@ async function loadAnnouncementsList() {
 
         async function loadAdminBrands() {
             const tbody = document.getElementById('adminBrandsTableBody');
-            if (tbody) tbody.innerHTML = '<tr><td colspan="6" style="text-align: center; padding: 40px; color: var(--text-muted);">Завантаження брендів...</td></tr>';
+            if (tbody) tbody.innerHTML = '<tr><td colspan="7" style="text-align: center; padding: 40px; color: var(--text-muted);">Завантаження брендів...</td></tr>';
 
-            const token = localStorage.getItem('loopToken') || localStorage.getItem('token');
             try {
-                const res = await fetch('/api/brands', {
-                    headers: token ? { 'Authorization': `Bearer ${token}` } : {}
-                });
+                const res = await adminFetch('/api/brands');
                 if (!res.ok) throw new Error('Помилка завантаження брендів');
                 const data = await res.json();
                 adminBrandsList = data.brands || [];
@@ -4687,11 +4735,27 @@ async function loadAnnouncementsList() {
                     badge.style.display = adminBrandsList.length > 0 ? 'inline-flex' : 'none';
                 }
 
-                renderAdminBrands(adminBrandsList);
+                filterAdminBrands();
             } catch (err) {
                 console.error('loadAdminBrands error:', err);
-                if (tbody) tbody.innerHTML = `<tr><td colspan="6" style="text-align: center; padding: 30px; color: #ef4444;">Не вдалося завантажити бренди: ${escapeHtml(err.message)}</td></tr>`;
+                if (tbody) tbody.innerHTML = `<tr><td colspan="7" style="text-align: center; padding: 30px; color: #ef4444;">Не вдалося завантажити бренди: ${escapeHtml(err.message)}</td></tr>`;
             }
+        }
+
+        function filterAdminBrands() {
+            const q = (document.getElementById('adminBrandSearchInput')?.value || '').toLowerCase().trim();
+            if (!q) {
+                renderAdminBrands(adminBrandsList);
+                return;
+            }
+            const filtered = adminBrandsList.filter(b =>
+                (b.name && b.name.toLowerCase().includes(q)) ||
+                (b.slug && b.slug.toLowerCase().includes(q)) ||
+                (b.sellerEmail && b.sellerEmail.toLowerCase().includes(q)) ||
+                (b.sellerName && b.sellerName.toLowerCase().includes(q)) ||
+                (b.description && b.description.toLowerCase().includes(q))
+            );
+            renderAdminBrands(filtered);
         }
 
         function renderAdminBrands(brands) {
@@ -4703,7 +4767,7 @@ async function loadAnnouncementsList() {
                     <tr>
                         <td colspan="7" style="text-align: center; padding: 50px 20px;">
                             <div style="font-size: 2.5rem; margin-bottom: 10px;">🏷️</div>
-                            <div style="font-size: 1.1rem; font-weight: 700; color: var(--text-main); margin-bottom: 6px;">Брендів ще не створено</div>
+                            <div style="font-size: 1.1rem; font-weight: 700; color: var(--text-main); margin-bottom: 6px;">Брендів не знайдено</div>
                             <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 18px;">Натисніть "Базові бренди (Демо)" або додайте перший бренд вручну</p>
                             <button type="button" onclick="seedDefaultBrands()" class="btn-primary" style="padding: 10px 20px; border-radius: 10px;">Завантажити базові бренди</button>
                         </td>
@@ -4731,14 +4795,14 @@ async function loadAnnouncementsList() {
                                     👤 ${escapeHtml(b.sellerEmail)}
                                 </span>
                                 <div style="display: flex; gap: 6px; margin-top: 2px;">
-                                    <button type="button" class="btn-action" onclick="assignBrandOwnerPrompt(${b.id}, '${escapeHtml(b.name).replace(/'/g, "\\'")}', '${escapeHtml(b.sellerEmail).replace(/'/g, "\\'")}')" style="padding: 2px 8px; font-size: 0.72rem; border-radius: 6px;" title="Змінити представника">Змінити</button>
-                                    <button type="button" class="btn-action danger" onclick="unassignBrandOwner(${b.id}, '${escapeHtml(b.name).replace(/'/g, "\\'")}')" style="padding: 2px 8px; font-size: 0.72rem; border-radius: 6px;" title="Зняти прив\'язку">Зняти</button>
+                                    <button type="button" class="btn-action" onclick="openAssignOwnerModal(${b.id})" style="padding: 2px 8px; font-size: 0.72rem; border-radius: 6px;" title="Змінити представника">Змінити</button>
+                                    <button type="button" class="btn-action danger" onclick="unassignBrandOwner(${b.id})" style="padding: 2px 8px; font-size: 0.72rem; border-radius: 6px;" title="Зняти прив'язку">Зняти</button>
                                 </div>
                             </div>
                         ` : `
                             <div style="display: flex; align-items: center; gap: 6px;">
                                 <span style="color: var(--text-muted); font-size: 0.8rem; font-style: italic;">Не призначено</span>
-                                <button type="button" class="btn-action" onclick="assignBrandOwnerPrompt(${b.id}, '${escapeHtml(b.name).replace(/'/g, "\\'")}', '')" style="padding: 3px 8px; font-size: 0.72rem; border-radius: 6px; background: rgba(37,99,235,0.1); color: #38bdf8; border: 1px solid rgba(56,189,248,0.3);">+ Призначити</button>
+                                <button type="button" class="btn-action" onclick="openAssignOwnerModal(${b.id})" style="padding: 3px 8px; font-size: 0.72rem; border-radius: 6px; background: rgba(37,99,235,0.1); color: #38bdf8; border: 1px solid rgba(56,189,248,0.3);">+ Призначити</button>
                             </div>
                         `}
                     </td>
@@ -4758,7 +4822,14 @@ async function loadAnnouncementsList() {
                         </span>
                     </td>
                     <td style="text-align: center;">
-                        ${b.isVerified ? '<span style="color: #10b981; font-weight: 700; font-size: 0.82rem;">Верифікований</span>' : '<span style="color: var(--text-muted); font-size: 0.82rem;">Звичайний</span>'}
+                        <div style="display: flex; flex-direction: column; align-items: center; gap: 4px;">
+                            <button type="button" class="btn-action" onclick="toggleBrandVerify(${b.id})" style="padding: 3px 8px; font-size: 0.75rem; border-radius: 6px; cursor: pointer; ${b.isVerified ? 'color: #10b981; border-color: rgba(16,185,129,0.4); font-weight: 800;' : 'color: var(--text-muted);'}" title="Клікніть, щоб перемкнути верифікацію">
+                                ${b.isVerified ? '✓ Верифікований' : '+ Верифікувати'}
+                            </button>
+                            <button type="button" class="btn-action" onclick="toggleBrandFeatured(${b.id})" style="padding: 2px 7px; font-size: 0.72rem; border-radius: 6px; cursor: pointer; ${b.isFeatured ? 'background: rgba(245,158,11,0.15); color: #f59e0b; border-color: rgba(245,158,11,0.4); font-weight: 800;' : 'color: var(--text-muted);'}" title="Клікніть, щоб перемкнути статус ТОП">
+                                ${b.isFeatured ? '★ ТОП на головній' : '☆ В ТОП'}
+                            </button>
+                        </div>
                     </td>
                     <td style="text-align: right;">
                         <div style="display: inline-flex; gap: 6px; align-items: center;">
@@ -4768,7 +4839,7 @@ async function loadAnnouncementsList() {
                             <button type="button" class="btn-action" onclick="openBrandModal(${b.id})" style="padding: 6px 10px; font-size: 0.82rem; cursor: pointer;" title="Редагувати бренд">
                                 Редагувати
                             </button>
-                            <button type="button" class="btn-action danger" onclick="deleteBrand(${b.id}, '${escapeHtml(b.name).replace(/'/g, "\\'")}')" style="padding: 6px 10px; font-size: 0.82rem; color: #ef4444; border-color: rgba(239,68,68,0.3); cursor: pointer;" title="Видалити бренд">
+                            <button type="button" class="btn-action danger" onclick="deleteBrand(${b.id})" style="padding: 6px 10px; font-size: 0.82rem; color: #ef4444; border-color: rgba(239,68,68,0.3); cursor: pointer;" title="Видалити бренд">
                                 Видалити
                             </button>
                         </div>
@@ -4835,7 +4906,6 @@ async function loadAnnouncementsList() {
                 isFeatured: document.getElementById('brandFormFeatured').checked
             };
 
-            const token = localStorage.getItem('loopToken') || localStorage.getItem('token');
             const submitBtn = document.getElementById('brandSubmitBtn');
             if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = 'Збереження...'; }
 
@@ -4843,17 +4913,16 @@ async function loadAnnouncementsList() {
                 const url = id ? `/api/brands/${id}` : '/api/brands';
                 const method = id ? 'PUT' : 'POST';
 
-                const res = await fetch(url, {
+                const res = await adminFetch(url, {
                     method: method,
                     headers: {
-                        'Content-Type': 'application/json',
-                        ...(token ? { 'Authorization': `Bearer ${token}` } : {})
+                        'Content-Type': 'application/json'
                     },
                     body: JSON.stringify(payload)
                 });
 
                 if (!res.ok) {
-                    const err = await res.json();
+                    const err = await res.json().catch(() => ({}));
                     throw new Error(err.error || 'Помилка при збереженні бренду');
                 }
 
@@ -4867,59 +4936,129 @@ async function loadAnnouncementsList() {
             }
         }
 
-        async function assignBrandOwnerPrompt(brandId, brandName, currentEmail) {
-            const input = prompt(`Введіть Email або ID користувача, якого бажаєте призначити головним представником бренду "${brandName}":`, currentEmail || '');
-            if (input === null) return;
-            const token = localStorage.getItem('loopToken') || localStorage.getItem('token');
+        function openAssignOwnerModal(brandId) {
+            const b = adminBrandsList.find(x => x.id === brandId);
+            if (!b) return;
+
+            document.getElementById('assignOwnerBrandId').value = b.id;
+            document.getElementById('assignOwnerBrandSubtitle').textContent = `Бренд: «${b.name}» (ID: ${b.id})`;
+
+            const currentBox = document.getElementById('assignOwnerCurrentText');
+            const unassignBtn = document.getElementById('btnUnassignOwnerAction');
+            const userInput = document.getElementById('assignOwnerUserInput');
+
+            if (b.sellerEmail) {
+                currentBox.innerHTML = `👤 ${escapeHtml(b.sellerEmail)} ${b.sellerName ? `(${escapeHtml(b.sellerName)})` : ''}`;
+                userInput.value = b.sellerEmail;
+                unassignBtn.style.display = 'inline-block';
+            } else {
+                currentBox.textContent = 'Не призначено';
+                userInput.value = '';
+                unassignBtn.style.display = 'none';
+            }
+
+            const modal = document.getElementById('brandAssignOwnerModal');
+            if (modal) modal.style.display = 'flex';
+        }
+
+        function closeAssignOwnerModal() {
+            const modal = document.getElementById('brandAssignOwnerModal');
+            if (modal) modal.style.display = 'none';
+        }
+
+        async function submitAssignOwner() {
+            const brandId = document.getElementById('assignOwnerBrandId').value;
+            const inputVal = document.getElementById('assignOwnerUserInput').value.trim();
+            const submitBtn = document.getElementById('btnSubmitAssignOwner');
+
+            if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = 'Збереження...'; }
+
             try {
-                const res = await fetch(`/api/brands/${brandId}/assign-owner`, {
+                const res = await adminFetch(`/api/brands/${brandId}/assign-owner`, {
                     method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        ...(token ? { 'Authorization': `Bearer ${token}` } : {})
-                    },
-                    body: JSON.stringify({ sellerEmail: input.trim() })
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ sellerEmail: inputVal })
                 });
-                const data = await res.json();
+
+                const data = await res.json().catch(() => ({}));
                 if (!res.ok) throw new Error(data.error || 'Не вдалося призначити представника');
+
+                closeAssignOwnerModal();
                 showAdminToast(data.message || 'Представника призначено', 'success');
                 await loadAdminBrands();
             } catch (e) {
                 alert('Помилка: ' + e.message);
+            } finally {
+                if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = "Зберегти прив'язку"; }
             }
         }
 
-        async function unassignBrandOwner(brandId, brandName) {
-            if (!confirm(`Зняти користувача з посади головного представника бренду "${brandName}"?`)) return;
-            const token = localStorage.getItem('loopToken') || localStorage.getItem('token');
+        async function submitUnassignOwner() {
+            const brandId = document.getElementById('assignOwnerBrandId').value;
+            const b = adminBrandsList.find(x => x.id === parseInt(brandId, 10));
+            const name = b ? b.name : 'цього бренду';
+
+            if (!confirm(`Зняти користувача з посади головного представника бренду «${name}»?`)) return;
+
             try {
-                const res = await fetch(`/api/brands/${brandId}/assign-owner`, {
+                const res = await adminFetch(`/api/brands/${brandId}/assign-owner`, {
                     method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        ...(token ? { 'Authorization': `Bearer ${token}` } : {})
-                    },
+                    headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ sellerEmail: '' })
                 });
-                const data = await res.json();
+
+                const data = await res.json().catch(() => ({}));
                 if (!res.ok) throw new Error(data.error || 'Помилка');
-                showAdminToast('Представника бренду знято', 'success');
+
+                closeAssignOwnerModal();
+                showAdminToast('Представника бренду успішно знято', 'success');
                 await loadAdminBrands();
             } catch (e) {
                 alert('Помилка: ' + e.message);
             }
         }
 
-        async function deleteBrand(id, name) {
+        async function toggleBrandVerify(brandId) {
+            try {
+                const res = await adminFetch(`/api/brands/${brandId}/toggle-verify`, {
+                    method: 'POST'
+                });
+                const data = await res.json().catch(() => ({}));
+                if (!res.ok) throw new Error(data.error || 'Помилка оновлення статусу');
+                showAdminToast(data.message || 'Статус верифікації оновлено', 'success');
+                await loadAdminBrands();
+            } catch (err) {
+                alert('Помилка: ' + err.message);
+            }
+        }
+
+        async function toggleBrandFeatured(brandId) {
+            try {
+                const res = await adminFetch(`/api/brands/${brandId}/toggle-featured`, {
+                    method: 'POST'
+                });
+                const data = await res.json().catch(() => ({}));
+                if (!res.ok) throw new Error(data.error || 'Помилка оновлення ТОП');
+                showAdminToast(data.message || 'Статус ТОП оновлено', 'success');
+                await loadAdminBrands();
+            } catch (err) {
+                alert('Помилка: ' + err.message);
+            }
+        }
+
+        async function deleteBrand(id) {
+            const b = adminBrandsList.find(x => x.id === id);
+            const name = b ? b.name : 'цей бренд';
             if (!confirm(`Ви дійсно бажаєте видалити бренд "${name}"? Прив'язані товари залишаться активними, але втратять позначку бренду.`)) return;
 
-            const token = localStorage.getItem('loopToken') || localStorage.getItem('token');
             try {
-                const res = await fetch(`/api/brands/${id}`, {
-                    method: 'DELETE',
-                    headers: token ? { 'Authorization': `Bearer ${token}` } : {}
+                const res = await adminFetch(`/api/brands/${id}`, {
+                    method: 'DELETE'
                 });
-                if (!res.ok) throw new Error('Не вдалося видалити бренд');
+                if (!res.ok) {
+                    const err = await res.json().catch(() => ({}));
+                    throw new Error(err.error || 'Не вдалося видалити бренд');
+                }
                 showAdminToast(`Бренд "${name}" видалено`, 'success');
                 await loadAdminBrands();
             } catch (err) {
@@ -4928,20 +5067,20 @@ async function loadAnnouncementsList() {
         }
 
         async function seedDefaultBrands() {
-            const token = localStorage.getItem('loopToken') || localStorage.getItem('token');
             try {
-                const res = await fetch('/api/brands/seed-defaults', {
-                    method: 'POST',
-                    headers: token ? { 'Authorization': `Bearer ${token}` } : {}
+                const res = await adminFetch('/api/brands/seed-defaults', {
+                    method: 'POST'
                 });
-                if (!res.ok) throw new Error('Не вдалося завантажити демо-бренди');
+                if (!res.ok) {
+                    const err = await res.json().catch(() => ({}));
+                    throw new Error(err.error || 'Не вдалося завантажити демо-бренди');
+                }
                 showAdminToast('Демо-бренди успішно завантажені та прив\'язані!', 'success');
                 await loadAdminBrands();
             } catch (err) {
                 alert('Помилка: ' + err.message);
             }
         }
-
 </script>
 </body>
 </html>

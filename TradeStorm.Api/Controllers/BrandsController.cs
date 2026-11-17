@@ -168,8 +168,25 @@ public class BrandsController : ControllerBase
         int? resolvedSellerId = dto.SellerId;
         if (!string.IsNullOrWhiteSpace(dto.SellerEmail))
         {
-            var matchedUser = await _db.Users.FirstOrDefaultAsync(u => u.Email.ToLower() == dto.SellerEmail.Trim().ToLower());
-            if (matchedUser != null) resolvedSellerId = matchedUser.Id;
+            var input = dto.SellerEmail.Trim();
+            User? matchedUser = null;
+            if (int.TryParse(input, out int uid))
+            {
+                matchedUser = await _db.Users.FindAsync(uid);
+            }
+            if (matchedUser == null)
+            {
+                matchedUser = await _db.Users.FirstOrDefaultAsync(u => u.Email.ToLower() == input.ToLower());
+            }
+
+            if (matchedUser != null)
+            {
+                resolvedSellerId = matchedUser.Id;
+            }
+            else
+            {
+                return BadRequest(new { error = $"Користувача з Email або ID '{input}' не знайдено." });
+            }
         }
 
         var brand = new Brand
@@ -191,7 +208,15 @@ public class BrandsController : ControllerBase
         _db.Brands.Add(brand);
         await _db.SaveChangesAsync();
 
-        return Ok(new { success = true, brandId = brand.Id, id = brand.Id, slug = brand.Slug });
+        return Ok(new
+        {
+            success = true,
+            brandId = brand.Id,
+            id = brand.Id,
+            name = brand.Name,
+            slug = brand.Slug,
+            message = "Бренд успішно створено"
+        });
     }
 
     [HttpPut("{id}")]
@@ -221,15 +246,84 @@ public class BrandsController : ControllerBase
         if (dto.TelegramUrl != null) brand.TelegramUrl = dto.TelegramUrl.Trim();
         if (dto.IsVerified.HasValue) brand.IsVerified = dto.IsVerified.Value;
         if (dto.IsFeatured.HasValue) brand.IsFeatured = dto.IsFeatured.Value;
-        if (dto.SellerId.HasValue) brand.SellerId = dto.SellerId.Value;
-        if (!string.IsNullOrWhiteSpace(dto.SellerEmail))
+        if (dto.SellerId.HasValue) brand.SellerId = dto.SellerId.Value > 0 ? dto.SellerId.Value : null;
+
+        if (dto.SellerEmail != null)
         {
-            var matchedUser = await _db.Users.FirstOrDefaultAsync(u => u.Email.ToLower() == dto.SellerEmail.Trim().ToLower());
-            if (matchedUser != null) brand.SellerId = matchedUser.Id;
+            var input = dto.SellerEmail.Trim();
+            if (string.IsNullOrEmpty(input))
+            {
+                brand.SellerId = null;
+            }
+            else
+            {
+                User? matchedUser = null;
+                if (int.TryParse(input, out int uid))
+                {
+                    matchedUser = await _db.Users.FindAsync(uid);
+                }
+                if (matchedUser == null)
+                {
+                    matchedUser = await _db.Users.FirstOrDefaultAsync(u => u.Email.ToLower() == input.ToLower());
+                }
+
+                if (matchedUser != null)
+                {
+                    brand.SellerId = matchedUser.Id;
+                }
+                else
+                {
+                    return BadRequest(new { error = $"Користувача з Email або ID '{input}' не знайдено." });
+                }
+            }
         }
 
         await _db.SaveChangesAsync();
-        return Ok(new { success = true, brand });
+        return Ok(new
+        {
+            success = true,
+            brandId = brand.Id,
+            id = brand.Id,
+            name = brand.Name,
+            slug = brand.Slug,
+            message = "Бренд успішно оновлено"
+        });
+    }
+
+    [HttpPost("{id}/toggle-verify")]
+    [Authorize(Roles = UserRoles.Admin)]
+    public async Task<IActionResult> ToggleBrandVerify(int id)
+    {
+        var brand = await _db.Brands.FindAsync(id);
+        if (brand == null) return NotFound(new { error = "Бренд не знайдено" });
+
+        brand.IsVerified = !brand.IsVerified;
+        await _db.SaveChangesAsync();
+
+        return Ok(new
+        {
+            success = true,
+            isVerified = brand.IsVerified,
+            message = brand.IsVerified ? "Бренд верифіковано" : "Верифікацію бренду знято"
+        });
+    }
+
+    [HttpPost("{id}/toggle-featured")]
+    [Authorize(Roles = UserRoles.Admin)]
+    public async Task<IActionResult> ToggleBrandFeatured(int id)
+    {
+        var brand = await _db.Brands.FindAsync(id);
+        if (brand == null) return NotFound(new { error = "Бренд не знайдено" });
+
+        brand.IsFeatured = !brand.IsFeatured;
+        await _db.SaveChangesAsync();
+
+        return Ok(new
+        {
+            success = true,
+            isFeatured = brand.IsFeatured,
+            message = brand.IsFeatured ? "Бренд додано до блоку ТОП" : "Бренд знято з блоку ТОП"
+        });
     }
 
     [HttpDelete("{id}")]
