@@ -488,6 +488,9 @@ if (app.Environment.IsDevelopment())
 // Оптимізація швидкості: Активація Brotli/Gzip стиснення
 app.UseResponseCompression();
 
+// SEO & SSR OpenGraph: Динамічні мета-теги для соцмереж, sitemap.xml та robots.txt
+app.UseMiddleware<TradeStorm.Api.Services.SeoMiddleware>();
+
 app.UseDefaultFiles();
 app.UseStaticFiles(new StaticFileOptions
 {

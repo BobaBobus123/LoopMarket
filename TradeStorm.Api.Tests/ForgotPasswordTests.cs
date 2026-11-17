@@ -50,6 +50,9 @@ public class RecordingEmailService : IEmailService
         ChangedAlerts.Enqueue(new AlertEmailRecord(toEmail.ToLowerInvariant(), userName, requestIp));
         return Task.FromResult(true);
     }
+
+    public Task<bool> SendEmailAsync(string toEmail, string subject, string htmlBody)
+        => Task.FromResult(true);
 }
 
 public class ForgotPasswordWebApplicationFactory : CustomWebApplicationFactory

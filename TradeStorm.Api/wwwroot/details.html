@@ -11,6 +11,21 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Деталі товару | Loop Market</title>
+    <meta name="description" content="Оголошення на платформі LoopMarket. Безпечна оплата, перевірений продавець, швидка доставка Новою Поштою.">
+
+    <!-- OpenGraph (Telegram, Viber, Facebook, Instagram) -->
+    <meta property="og:type" content="product">
+    <meta property="og:site_name" content="LoopMarket">
+    <meta property="og:title" content="Оголошення на LoopMarket">
+    <meta property="og:description" content="Безпечні покупки та швидка доставка Новою Поштою на LoopMarket.">
+    <meta property="og:image" content="/images/loop-ad-banner.svg">
+
+    <!-- Twitter Cards -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:site" content="@LoopMarket">
+    <meta name="twitter:title" content="Деталі товару | LoopMarket">
+    <meta name="twitter:description" content="Оголошення на маркетплейсі LoopMarket.">
+    <meta name="twitter:image" content="/images/loop-ad-banner.svg">
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 
@@ -684,6 +699,236 @@
                 border-color: var(--primary-light);
                 transform: scale(1.05);
             }
+
+        
+        .btn-share-large {
+            background: var(--bg-color);
+            border: 1px solid var(--border-color);
+            height: 48px;
+            padding: 0 16px;
+            border-radius: 24px;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            flex-shrink: 0;
+            color: var(--text-main);
+            font-weight: 700;
+            font-size: 0.9rem;
+        }
+
+        .btn-share-large:hover {
+            border-color: #2563eb;
+            color: #2563eb;
+            transform: scale(1.03);
+            background: rgba(37, 99, 235, 0.08);
+        }
+
+        @media (max-width: 580px) {
+            .btn-share-large {
+                width: 48px;
+                padding: 0;
+                justify-content: center;
+                border-radius: 50%;
+            }
+            .btn-share-large .share-text {
+                display: none;
+            }
+        }
+
+        /* SHARE MODAL & TOAST */
+        .share-modal-overlay {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(15, 23, 42, 0.7);
+            backdrop-filter: blur(6px);
+            z-index: 10000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            opacity: 0;
+            transition: opacity 0.25s ease;
+        }
+        .share-modal-overlay.active {
+            display: flex;
+            opacity: 1;
+        }
+        .share-modal-card {
+            background: var(--surface);
+            border: 1.5px solid var(--border-color);
+            border-radius: 20px;
+            width: 100%;
+            max-width: 460px;
+            padding: 24px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.25);
+            transform: translateY(20px) scale(0.96);
+            transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+            box-sizing: border-box;
+        }
+        .share-modal-overlay.active .share-modal-card {
+            transform: translateY(0) scale(1);
+        }
+        .share-modal-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 18px;
+        }
+        .share-modal-title {
+            font-size: 1.15rem;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--text-main);
+        }
+        .share-modal-close {
+            background: transparent;
+            border: none;
+            font-size: 1.8rem;
+            line-height: 1;
+            color: var(--text-muted);
+            cursor: pointer;
+            padding: 0;
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.2s, color 0.2s;
+        }
+        .share-modal-close:hover {
+            background: var(--bg-color);
+            color: var(--text-main);
+        }
+        .share-preview-box {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px;
+            background: var(--bg-color);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            margin-bottom: 18px;
+        }
+        .share-preview-thumb {
+            width: 52px;
+            height: 52px;
+            border-radius: 10px;
+            object-fit: cover;
+            border: 1px solid var(--border-color);
+            flex-shrink: 0;
+            background: var(--surface);
+        }
+        .share-preview-info {
+            min-width: 0;
+            flex: 1;
+        }
+        .share-preview-title {
+            font-size: 0.92rem;
+            font-weight: 700;
+            color: var(--text-main);
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        .share-preview-price {
+            font-size: 0.88rem;
+            font-weight: 800;
+            color: var(--primary-light);
+            margin-top: 3px;
+        }
+        .share-copy-row {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 20px;
+        }
+        .share-copy-input {
+            flex: 1;
+            background: var(--bg-color);
+            border: 1.5px solid var(--border-color);
+            border-radius: 10px;
+            padding: 10px 14px;
+            font-size: 0.88rem;
+            color: var(--text-main);
+            outline: none;
+        }
+        .share-copy-btn {
+            background: var(--primary-light);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            padding: 10px 16px;
+            font-weight: 700;
+            font-size: 0.88rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            cursor: pointer;
+            transition: all 0.2s;
+            white-space: nowrap;
+        }
+        .share-copy-btn:hover {
+            filter: brightness(1.1);
+            transform: translateY(-1px);
+        }
+        .share-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+        }
+        .share-channel-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            padding: 12px;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 0.9rem;
+            text-decoration: none;
+            border: 1px solid transparent;
+            cursor: pointer;
+            transition: all 0.2s;
+            color: white;
+        }
+        .share-channel-btn:hover {
+            transform: translateY(-2px);
+            filter: brightness(1.08);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+        .share-tg { background: #229ed9; }
+        .share-viber { background: #7360f2; }
+        .share-fb { background: #1877f2; }
+        .share-x { background: #0f1419; border-color: #334155; }
+
+        .share-toast {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%) translateY(30px);
+            background: #10b981;
+            color: white;
+            padding: 12px 24px;
+            border-radius: 30px;
+            font-weight: 700;
+            font-size: 0.95rem;
+            box-shadow: 0 10px 25px rgba(16, 185, 129, 0.4);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            z-index: 10001;
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .share-toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
 
         .price {
             font-size: 2.8rem;
@@ -2486,7 +2731,13 @@
 
                 <div class="title-row">
                     <h1 class="title" id="itemTitle">Назва</h1>
-                    <button id="detailFavBtn" class="btn-fav-large" onclick="toggleDetailFavorite()" title="Додати в обране"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg></button>
+                    <div style="display: flex; align-items: center; gap: 8px; flex-shrink: 0;">
+                        <button id="detailShareBtn" class="btn-share-large" onclick="openShareModal()" title="Поділитися оголошенням">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+                            <span class="share-text">Поділитися</span>
+                        </button>
+                        <button id="detailFavBtn" class="btn-fav-large" onclick="toggleDetailFavorite()" title="Додати в обране"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg></button>
+                    </div>
                 </div>
 
                 <div class="price-container" style="margin-bottom: 22px; padding: 18px; background: var(--surface); border: 2px solid var(--border-color); border-radius: 18px; box-shadow: 0 4px 16px rgba(0,0,0,0.06);">
@@ -3546,6 +3797,10 @@
                 currentListingId = item.id;
                 window.currentItem = item;
                 window.currentListingData = item;
+                if (item.title) {
+                    const formattedPrice = (item.price || 0).toLocaleString('uk-UA') + ' ₴';
+                    document.title = ${item.title} —  | LoopMarket;
+                }
 
                 // Заміна числового ID на безпечний хешований код в адресному рядку браузера
                 const secureCode = item.code || item.publicId;
@@ -6108,6 +6363,167 @@
         
         <div class="lightbox-hint">Коліщатко миші або подвійний клік — наближення. Перетягуйте фото для огляду деталей.</div>
     </div>
+
+
+    <!-- SHARE MODAL -->
+    <div id="shareModalOverlay" class="share-modal-overlay" onclick="closeShareModal(event)">
+        <div class="share-modal-card" onclick="event.stopPropagation()">
+            <div class="share-modal-header">
+                <div class="share-modal-title">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+                    <span>Поділитися оголошенням</span>
+                </div>
+                <button class="share-modal-close" onclick="closeShareModal()" aria-label="Закрити">&times;</button>
+            </div>
+
+            <div class="share-preview-box">
+                <img id="sharePreviewImg" src="/images/placeholder.svg" alt="Preview" class="share-preview-thumb">
+                <div class="share-preview-info">
+                    <div id="sharePreviewTitle" class="share-preview-title">Назва товару</div>
+                    <div id="sharePreviewPrice" class="share-preview-price">0 грн</div>
+                </div>
+            </div>
+
+            <div class="share-copy-row">
+                <input type="text" id="shareCopyInput" readonly class="share-copy-input">
+                <button id="shareCopyBtn" onclick="copyShareLink()" class="share-copy-btn">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+                    <span>Копіювати</span>
+                </button>
+            </div>
+
+            <div class="share-grid">
+                <button type="button" class="share-channel-btn share-tg" onclick="shareToTelegram()">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm4.64 6.8c-.15 1.58-.8 5.42-1.13 7.19-.14.75-.42 1-.68 1.03-.58.05-1.02-.38-1.58-.75-.88-.58-1.38-.94-2.23-1.5-.99-.65-.35-1.01.22-1.59.15-.15 2.71-2.48 2.76-2.69a.2.2 0 0 0-.05-.18c-.06-.05-.14-.03-.21-.02-.09.02-1.49.95-4.22 2.79-.4.27-.76.41-1.08.4-.36-.01-1.04-.2-1.55-.37-.63-.2-1.12-.31-1.08-.66.02-.18.27-.36.75-.55 2.92-1.27 4.86-2.11 5.83-2.51 2.78-1.16 3.35-1.36 3.73-1.36.08 0 .27.02.39.12.1.08.13.19.14.27-.01.06.01.24 0 .38z"/></svg>
+                    <span>Telegram</span>
+                </button>
+                <button type="button" class="share-channel-btn share-viber" onclick="shareToViber()">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12c0 2.12.67 4.09 1.81 5.7L2.5 21.5l4.02-1.28C8.07 21.35 9.97 22 12 22c5.52 0 10-4.48 10-10S17.52 2 12 2zm4.7 13.9c-.2.55-1.16 1.05-1.6 1.09-.41.04-.95.06-1.55-.14-1.39-.47-2.92-1.67-4.13-3.23-1.03-1.33-1.68-2.67-1.84-3.41-.12-.55.15-1.12.55-1.52.28-.28.62-.4.89-.4.18 0 .33.01.44.02.24.01.37.1.48.33.19.45.65 1.59.71 1.71.06.12.08.26.01.4-.08.15-.14.24-.26.39-.12.15-.24.27-.37.42-.14.15-.29.31-.12.6.21.36.93 1.54 2 2.49 1.38 1.23 2.55 1.61 2.91 1.79.28.14.45.12.62-.07.21-.24.9-1.05 1.14-1.41.18-.28.4-.23.63-.15.24.08 1.52.72 1.78.85.26.13.43.2.5.31.06.12.06.68-.14 1.23z"/></svg>
+                    <span>Viber</span>
+                </button>
+                <button type="button" class="share-channel-btn share-fb" onclick="shareToFacebook()">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M22 12c0-5.52-4.48-10-10-10S2 6.48 2 12c0 4.84 3.44 8.87 8 9.8V15H8v-3h2V9.5C10 7.57 11.57 6 13.5 6H16v3h-2c-.55 0-1 .45-1 1v2h3v3h-3v6.95c5.05-.5 9-4.76 9-9.95z"/></svg>
+                    <span>Facebook</span>
+                </button>
+                <button type="button" class="share-channel-btn share-x" onclick="shareToX()">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+                    <span>Twitter / X</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div id="shareToast" class="share-toast">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+        <span id="shareToastText">Посилання скопійовано в буфер!</span>
+    </div>
+
+    <script>
+    function getShareData() {
+        const title = document.getElementById('itemTitle')?.innerText?.trim() || 'Оголошення на LoopMarket';
+        const price = document.getElementById('itemPrice')?.innerText?.trim() || '';
+        const text = `${title} — ${price} на LoopMarket!`;
+        const url = window.location.href;
+        const thumb = document.getElementById('mainImage')?.src || document.querySelector('.thumb-active')?.src || '/images/placeholder.svg';
+        return { title, price, text, url, thumb };
+    }
+
+    async function openShareModal() {
+        const data = getShareData();
+        if (navigator.share) {
+            try {
+                await navigator.share({
+                    title: data.title,
+                    text: data.text,
+                    url: data.url
+                });
+                return;
+            } catch (err) {
+                if (err.name === 'AbortError') return;
+            }
+        }
+        showShareModalPopup(data);
+    }
+
+    function showShareModalPopup(data) {
+        data = data || getShareData();
+        const modal = document.getElementById('shareModalOverlay');
+        const copyInput = document.getElementById('shareCopyInput');
+        const previewImg = document.getElementById('sharePreviewImg');
+        const previewTitle = document.getElementById('sharePreviewTitle');
+        const previewPrice = document.getElementById('sharePreviewPrice');
+
+        if (copyInput) copyInput.value = data.url;
+        if (previewImg) previewImg.src = data.thumb;
+        if (previewTitle) previewTitle.textContent = data.title;
+        if (previewPrice) previewPrice.textContent = data.price;
+
+        if (modal) {
+            modal.style.display = 'flex';
+            setTimeout(() => modal.classList.add('active'), 10);
+        }
+    }
+
+    function closeShareModal(e) {
+        if (e && e.target && e.target !== e.currentTarget && !e.target.classList.contains('share-modal-close')) return;
+        const modal = document.getElementById('shareModalOverlay');
+        if (modal) {
+            modal.classList.remove('active');
+            setTimeout(() => { modal.style.display = 'none'; }, 250);
+        }
+    }
+
+    function copyShareLink() {
+        const data = getShareData();
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(data.url).then(() => {
+                showShareToast('✓ Посилання скопійовано в буфер обміну!');
+            }).catch(() => {
+                fallbackCopy(data.url);
+            });
+        } else {
+            fallbackCopy(data.url);
+        }
+    }
+
+    function fallbackCopy(text) {
+        const copyInput = document.getElementById('shareCopyInput');
+        if (copyInput) {
+            copyInput.select();
+            document.execCommand('copy');
+            showShareToast('✓ Посилання скопійовано!');
+        }
+    }
+
+    function shareToTelegram() {
+        const data = getShareData();
+        window.open(`https://t.me/share/url?url=${encodeURIComponent(data.url)}&text=${encodeURIComponent(data.text)}`, '_blank', 'noopener,noreferrer');
+    }
+
+    function shareToViber() {
+        const data = getShareData();
+        window.open(`viber://forward?text=${encodeURIComponent(data.text + '\n' + data.url)}`, '_blank');
+    }
+
+    function shareToFacebook() {
+        const data = getShareData();
+        window.open(`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(data.url)}`, '_blank', 'noopener,noreferrer,width=600,height=500');
+    }
+
+    function shareToX() {
+        const data = getShareData();
+        window.open(`https://twitter.com/intent/tweet?url=${encodeURIComponent(data.url)}&text=${encodeURIComponent(data.text)}`, '_blank', 'noopener,noreferrer,width=600,height=500');
+    }
+
+    function showShareToast(message) {
+        const toast = document.getElementById('shareToast');
+        const toastText = document.getElementById('shareToastText');
+        if (!toast) return;
+        if (toastText && message) toastText.textContent = message;
+        toast.classList.add('show');
+        setTimeout(() => toast.classList.remove('show'), 2800);
+    }
+    </script>
 
 </body>
 </html>

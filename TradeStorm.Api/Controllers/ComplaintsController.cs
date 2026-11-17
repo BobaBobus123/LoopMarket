@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
 using System.Security.Claims;
 using TradeStorm.Api.Data;
@@ -10,6 +11,7 @@ namespace TradeStorm.Api.Controllers;
 
 [ApiController]
 [Route("api/complaints")]
+[EnableRateLimiting("GlobalApiLimit")]
 public class ComplaintsController : ControllerBase
 {
     private readonly AppDbContext _context;
@@ -24,6 +26,7 @@ public class ComplaintsController : ControllerBase
     /// </summary>
     [HttpPost]
     [Authorize]
+    [EnableRateLimiting("CreateListingLimit")]
     public async Task<IActionResult> CreateComplaint([FromBody] CreateComplaintDto dto)
     {
         var userIdStr = User.FindFirstValue(ClaimTypes.NameIdentifier);

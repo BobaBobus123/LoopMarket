@@ -27,7 +27,12 @@ public class MessagesController : ControllerBase
         // Відправка повідомлення через REST API
     [HttpPost("send")]
     [Microsoft.AspNetCore.RateLimiting.EnableRateLimiting("MessagesLimit")]
-    public async Task<IActionResult> SendMessage([FromBody] SendMessageDto dto, [FromServices] IHubContext<ChatHub> hubContext)
+    public async Task<IActionResult> SendMessage(
+        [FromBody] SendMessageDto dto, 
+        [FromServices] IHubContext<ChatHub> hubContext,
+        [FromServices] TelegramBotService? telegramService = null,
+        [FromServices] IBackgroundTaskQueue? taskQueue = null,
+        [FromServices] IEmailService? emailService = null)
     {
         var userIdString = User.FindFirstValue(ClaimTypes.NameIdentifier);
         if (!int.TryParse(userIdString, out int senderId)) return Unauthorized();
@@ -109,8 +114,55 @@ public class MessagesController : ControllerBase
             {
                 await hubContext.Clients.User(dto.ReceiverId.ToString()).SendAsync("ReceiveMessage", senderId, msg.Text, msg.SentAt);
             }
+
+
+
+            var senderName = $"{sender?.FirstName} {sender?.LastName}".Trim();
+            if (string.IsNullOrWhiteSpace(senderName)) senderName = sender?.Email ?? "Користувач";
+
+            // 1. Сповіщення в Telegram (якщо підключено)
+            if (receiver != null && receiver.TelegramChatId != 0 && receiver.ReceiveTelegramNotifications && telegramService != null)
+            {
+                var targetChatId = receiver.TelegramChatId;
+                var notificationText = $"💬 Нове повідомлення від {senderName}:\n\"{dto.Text.Trim()}\"\n\nПерейдіть на Loop Market, щоб відповісти!";
+                if (taskQueue != null)
+                {
+                    await taskQueue.QueueBackgroundWorkItemAsync(async _ =>
+                        await telegramService.SendNotificationAsync(targetChatId, notificationText));
+                }
+                else
+                {
+                    _ = telegramService.SendNotificationAsync(targetChatId, notificationText);
+                }
+            }
+
+            // 2. Email-сповіщення (якщо користувач офлайн і має email)
+            if (conns.Count == 0 && receiver != null && !string.IsNullOrWhiteSpace(receiver.Email) && emailService != null && taskQueue != null)
+            {
+                var shortText = dto.Text.Trim();
+                if (shortText.Length > 80) shortText = shortText.Substring(0, 77) + "...";
+                var receiverEmail = receiver.Email;
+                await taskQueue.QueueBackgroundWorkItemAsync(async _ =>
+                {
+                    var html = $@"
+<div style=""font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; border: 1px solid #e2e8f0; border-radius: 12px; background: #ffffff;"">
+    <h3 style=""color: #0f172a; margin-top: 0;"">💬 Нове повідомлення на LoopMarket</h3>
+    <p style=""color: #334155;"">Користувач <strong>{System.Net.WebUtility.HtmlEncode(senderName)}</strong> написав вам:</p>
+    <div style=""background: #f1f5f9; border-left: 4px solid #10b981; padding: 12px 16px; margin: 16px 0; border-radius: 4px; font-style: italic; color: #1e293b;"">
+        «{System.Net.WebUtility.HtmlEncode(shortText)}»
+    </div>
+    <div style=""text-align: center; margin-top: 24px;"">
+        <a href=""https://loopmarket-x0uo.onrender.com/messages.html"" style=""background: #10b981; color: white; padding: 10px 20px; border-radius: 8px; text-decoration: none; font-weight: bold; display: inline-block;"">Відповісти в чаті</a>
+    </div>
+</div>";
+                    await emailService.SendEmailAsync(receiverEmail, $"💬 Нове повідомлення від {senderName} на LoopMarket", html);
+                });
+            }
         }
-        catch { }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Помилка відправки сповіщення про повідомлення: {ex.Message}");
+        }
 
         return Ok(new
         {

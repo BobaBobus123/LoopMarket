@@ -4,6 +4,7 @@ using System.Security.Claims;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
 using TradeStorm.Api.Data;
 using TradeStorm.Api.DTOs;
@@ -14,6 +15,7 @@ namespace TradeStorm.Api.Controllers;
 [ApiController]
 [Route("api/[controller]")]
 [Authorize]
+[EnableRateLimiting("GlobalApiLimit")]
 public class OrdersController : ControllerBase
 {
     private readonly IOrderService _orderService;
@@ -31,6 +33,7 @@ public class OrdersController : ControllerBase
     }
 
     [HttpPost("create-service")]
+    [EnableRateLimiting("CreateListingLimit")]
     public async Task<ActionResult<OrderDto>> CreateServiceOrder([FromBody] CreateOrderDto dto)
     {
         if (string.IsNullOrEmpty(dto.DeliveryCity))
@@ -48,6 +51,7 @@ public class OrdersController : ControllerBase
     }
 
     [HttpPost]
+    [EnableRateLimiting("CreateListingLimit")]
     public async Task<ActionResult<OrderDto>> CreateOrder([FromBody] CreateOrderDto dto)
     {
         try

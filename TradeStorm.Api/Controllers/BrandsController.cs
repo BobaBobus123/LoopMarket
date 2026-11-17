@@ -4,6 +4,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
 using TradeStorm.Api.Data;
 using TradeStorm.Api.Models;
@@ -12,6 +13,7 @@ namespace TradeStorm.Api.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
+[EnableRateLimiting("GlobalApiLimit")]
 public class BrandsController : ControllerBase
 {
     private readonly AppDbContext _db;
@@ -142,6 +144,7 @@ public class BrandsController : ControllerBase
 
     [HttpPost]
     [Authorize(Roles = UserRoles.Admin)]
+    [EnableRateLimiting("CreateListingLimit")]
     public async Task<IActionResult> CreateBrand([FromBody] BrandCreateDto dto)
     {
         if (string.IsNullOrWhiteSpace(dto.Name))
