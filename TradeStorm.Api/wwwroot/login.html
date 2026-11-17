@@ -1239,16 +1239,6 @@
 
                             </button>
 
-                            <div style="text-align: center; margin-top: 2px;">
-
-                                <a href="javascript:void(0)" onclick="openGoogleSandboxModal()" style="font-size: 0.78rem; color: #64748b; text-decoration: none; border-bottom: 1px dashed #94a3b8; transition: color 0.2s;">
-
-                                    <svg class="loop-svg-icon" width="14" height="14" viewBox="0 0 24 24" fill="#f59e0b" fill-opacity="0.22" stroke="#f59e0b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="margin-right:4px;"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>Google пише «Доступ заблоковано»? Тестовий Google вхід (Sandbox)
-
-                                </a>
-
-                            </div>
-
                         </div>
 
                     </form>
@@ -2492,11 +2482,11 @@
 
                         errorDiv.style.color = "#ef4444";
 
-                        errorDiv.innerHTML = "Google OAuth не активовано на хостингу (потрібно додати змінні в Render Environment).<br>Скористайтеся посиланням <b>«Тестовий Google вхід (Sandbox)»</b> нижче.";
+                        errorDiv.textContent = "Google авторизація наразі недоступна. Будь ласка, увійдіть через Email або Telegram.";
 
                     } else {
 
-                        alert("Google OAuth не налаштовано на хостингу. Скористайтеся «Тестовий Google вхід (Sandbox)» нижче.");
+                        alert("Google авторизація наразі недоступна. Будь ласка, скористайтеся входом через Email або Telegram.");
 
                     }
 
@@ -2737,201 +2727,7 @@
 
     <script src="/js/cookie-consent.js?v=1.1"></script>
 
-    <!-- МОДАЛЬНЕ ВІКНО GOOGLE SANDBOX ВХОДУ (ОБХІД БЛОКУВАНЬ GOOGLE CLOUD) -->
-
-    <div id="googleSandboxModal" style="display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.7); backdrop-filter: blur(8px); z-index: 99999; align-items: center; justify-content: center; padding: 20px;">
-
-        <div style="background: var(--surface, #ffffff); border: 1px solid var(--border-color, #e2e8f0); border-radius: 20px; max-width: 440px; width: 100%; padding: 28px; box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.35); position: relative;">
-
-            <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px;">
-
-                <div style="display: flex; align-items: center; gap: 10px;">
-
-                    <div style="width: 38px; height: 38px; border-radius: 10px; background: rgba(66, 133, 244, 0.1); display: flex; align-items: center; justify-content: center;">
-
-                        <svg width="22" height="22" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"/></svg>
-
-                    </div>
-
-                    <div>
-
-                        <h3 style="margin: 0; font-size: 1.1rem; font-weight: 800; color: var(--text-main, #0f172a);">Тестовий вхід Google (Sandbox)</h3>
-
-                        <p style="margin: 2px 0 0 0; font-size: 0.78rem; color: var(--text-muted, #64748b);">Миттєвий вхід без блокувань Google Cloud</p>
-
-                    </div>
-
-                </div>
-
-                <button type="button" onclick="closeGoogleSandboxModal()" style="background: none; border: none; font-size: 1.4rem; color: var(--text-muted, #64748b); cursor: pointer; line-height: 1; padding: 4px 8px;">&times;</button>
-
-            </div>
-
-            <div style="background: rgba(37, 99, 235, 0.06); border: 1px solid rgba(37, 99, 235, 0.2); border-radius: 12px; padding: 12px 14px; margin-bottom: 18px; font-size: 0.82rem; line-height: 1.4; color: var(--text-main, #1e293b);">
-
-                <svg class="loop-svg-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="margin-right:4px;"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5" fill="#2563eb" fill-opacity="0.15"/><path d="M9 18h6M10 22h4"/></svg><strong>Чому Google блокує звичайний вхід?</strong><br>
-
-                Google блокує додатки в стані <em>Testing</em>, якщо пошту не додано в <u>Test users</u> консолі, або якщо порт відрізняється від зареєстрованого <code>http://localhost:65083/login.html</code>.
-
-            </div>
-
-            <form id="googleSandboxForm" onsubmit="submitGoogleSandbox(event)">
-
-                <div style="margin-bottom: 14px;">
-
-                    <label style="display: block; font-size: 0.85rem; font-weight: 700; margin-bottom: 6px; color: var(--text-main, #0f172a);">Ім'я та Прізвище</label>
-
-                    <input type="text" id="sandboxName" class="modern-input" required placeholder="Нікіта Жіденко" value="Нікіта Жіденко" style="width: 100%;">
-
-                </div>
-
-                <div style="margin-bottom: 18px;">
-
-                    <label style="display: block; font-size: 0.85rem; font-weight: 700; margin-bottom: 6px; color: var(--text-main, #0f172a);">Google Email адреса</label>
-
-                    <input type="email" id="sandboxEmail" class="modern-input" required placeholder="nikitazhidenko@gmail.com" value="nikitazhidenko@gmail.com" style="width: 100%;">
-
-                </div>
-
-                <div id="sandboxErrorMsg" style="color: #ef4444; font-size: 0.84rem; margin-bottom: 12px; display: none;"></div>
-
-                <button type="submit" id="btnSandboxSubmit" class="btn-submit" style="width: 100%; background: linear-gradient(135deg, #2563eb, #1d4ed8); color: white; padding: 12px; border: none; border-radius: 12px; font-weight: 700; font-size: 0.95rem; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px;">
-
-                    <span style="display:inline-flex;align-items:center;gap:7px;"><svg class="loop-svg-icon" width="16" height="16" viewBox="0 0 24 24" fill="#fde047" fill-opacity="0.25" stroke="#fde047" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>Увійти як Google користувач</span>
-
-                </button>
-
-            </form>
-
-        </div>
-
-    </div>
-
-    <script>
-
-        function openGoogleSandboxModal() {
-
-            const m = document.getElementById('googleSandboxModal');
-
-            if (m) m.style.display = 'flex';
-
-        }
-
-        function closeGoogleSandboxModal() {
-
-            const m = document.getElementById('googleSandboxModal');
-
-            if (m) m.style.display = 'none';
-
-        }
-
-        async function submitGoogleSandbox(e) {
-
-            e.preventDefault();
-
-            const btn = document.getElementById('btnSandboxSubmit');
-
-            const err = document.getElementById('sandboxErrorMsg');
-
-            if (err) err.style.display = 'none';
-
-            if (btn) btn.disabled = true;
-
-            const nameParts = (document.getElementById('sandboxName')?.value || 'Користувач').trim().split(' ');
-
-            const firstName = nameParts[0] || 'Користувач';
-
-            const lastName = nameParts.slice(1).join(' ') || '';
-
-            const email = (document.getElementById('sandboxEmail')?.value || '').trim().toLowerCase();
-
-            try {
-
-                const res = await fetch('/api/auth/external/sandbox', {
-
-                    method: 'POST',
-
-                    headers: { 'Content-Type': 'application/json' },
-
-                    body: JSON.stringify({ email: email, firstName: firstName, lastName: lastName })
-
-                });
-
-                const data = await res.json();
-
-                if (res.ok) {
-
-                    if (data.isPhoneVerified === false) {
-
-                        closeGoogleSandboxModal();
-
-                        showVerificationScreen(
-
-                            data.userId,
-
-                            "Безпека акаунта: підтвердіть номер",
-
-                            "Вхід успішний! Підтвердіть номер телефону або email для доступу."
-
-                        );
-
-                    } else if (data.token) {
-
-                        localStorage.setItem('loopToken', data.token);
-
-                        localStorage.setItem('token', data.token);
-
-                        if (data.refreshToken) localStorage.setItem('loopRefreshToken', data.refreshToken);
-
-                        const userRole = data.user?.role || 'Buyer';
-
-                        localStorage.setItem('loopUserRole', userRole);
-
-                        if (userRole === 'Admin') {
-
-                            document.cookie = "loop_admin_session=" + encodeURIComponent(data.token) + "; path=/; max-age=86400; SameSite=Lax";
-
-                            window.location.href = '/admin.html';
-
-                        } else {
-
-                            window.location.href = '/index.html';
-
-                        }
-
-                    }
-
-                } else {
-
-                    if (err) {
-
-                        err.innerText = data.error || 'Помилка тестового входу';
-
-                        err.style.display = 'block';
-
-                    }
-
-                }
-
-            } catch (ex) {
-
-                if (err) {
-
-                    err.innerText = "Помилка з'єднання з сервером";
-
-                    err.style.display = 'block';
-
-                }
-
-            } finally {
-
-                if (btn) btn.disabled = false;
-
-            }
-
-        }
-
-        // =====================================================================
+    // =====================================================================
         // БЕЗПЕЧНЕ ВІДНОВЛЕННЯ ПАРОЛЯ (FORGOT PASSWORD MULTI-FACTOR FLOW)
         // =====================================================================
         const fpState = {
