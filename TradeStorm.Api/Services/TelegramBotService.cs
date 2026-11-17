@@ -1,4 +1,4 @@
-﻿using Telegram.Bot;
+using Telegram.Bot;
 using Telegram.Bot.Polling;
 using Telegram.Bot.Types;
 using Telegram.Bot.Types.Enums;
@@ -171,6 +171,24 @@ public class TelegramBotService : BackgroundService
         {
             Console.WriteLine("[Telegram Info] Telegram токен не налаштовано або не вказано. Сервіс бота не запущено.");
             return;
+        }
+
+        try
+        {
+            var commands = new[]
+            {
+                new BotCommand { Command = "menu", Description = "🛍️ Головне меню та кабінет" },
+                new BotCommand { Command = "orders", Description = "📦 Мої замовлення та доставка" },
+                new BotCommand { Command = "track", Description = "🔍 Відстежити замовлення за ID" },
+                new BotCommand { Command = "support", Description = "💬 Служба підтримки 24/7" },
+                new BotCommand { Command = "safety", Description = "🛡️ Безпека та правила угод" },
+                new BotCommand { Command = "admin", Description = "👑 Панель адміністратора" }
+            };
+            await _botClient.SetMyCommands(commands, cancellationToken: stoppingToken);
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"[Telegram Warning] SetMyCommands: {ex.Message}");
         }
 
         if (IsWebhookMode)
@@ -729,6 +747,47 @@ public class TelegramBotService : BackgroundService
                     cancellationToken: cancellationToken);
                 break;
 
+            case "open_admin_panel":
+                using (var admScope = _scopeFactory.CreateScope())
+                {
+                    var admDb = admScope.ServiceProvider.GetRequiredService<AppDbContext>();
+                    var admUser = await admDb.Users.AsNoTracking().FirstOrDefaultAsync(x => x.TelegramChatId == chatId, cancellationToken);
+                    var isAdm = IsAdminChatMatch(chatId, null, null, admUser);
+                    if (isAdm)
+                    {
+                        var appUrl = !string.IsNullOrWhiteSpace(_siteBaseUrl) ? _siteBaseUrl : "https://loopmarket-x0uo.onrender.com";
+                        await botClient.SendMessage(
+                            chatId: chatId,
+                            text: "👑 <b>LOOPMARKET • ПАНЕЛЬ АДМІНІСТРАТОРА</b>\n" +
+                                  "━━━━━━━━━━━━━━━━━━━━━\n" +
+                                  "Вам надано повний доступ до адміністрування платформи.\n" +
+                                  "Оберіть дію на клавіатурі нижче або запустіть адмінку прямо в Telegram:",
+                            parseMode: ParseMode.Html,
+                            replyMarkup: new InlineKeyboardMarkup(new[]
+                            {
+                                new[] { InlineKeyboardButton.WithWebApp("📱 Відкрити адмінку в Telegram", new WebAppInfo { Url = $"{appUrl}/admin.html" }) },
+                                new[] { InlineKeyboardButton.WithUrl("🌐 Веб-версія на сайті", $"{appUrl}/admin.html") }
+                            }),
+                            cancellationToken: cancellationToken);
+
+                        await botClient.SendMessage(
+                            chatId: chatId,
+                            text: "👇 <i>Команди керування доступні на клавіатурі:</i>",
+                            parseMode: ParseMode.Html,
+                            replyMarkup: GetAdminKeyboard(),
+                            cancellationToken: cancellationToken);
+                    }
+                    else
+                    {
+                        await botClient.SendMessage(
+                            chatId: chatId,
+                            text: "⛔️ <b>Доступ обмежено.</b> Цей розділ призначений лише для адміністраторів платформи LoopMarket.",
+                            parseMode: ParseMode.Html,
+                            cancellationToken: cancellationToken);
+                    }
+                }
+                break;
+
             case "faq_setup":
                 await SendStandaloneSetupGuideAsync(botClient, chatId, cancellationToken);
                 break;
@@ -897,7 +956,7 @@ public class TelegramBotService : BackgroundService
             var authUser = await authDb.Users.FirstOrDefaultAsync(u => u.TelegramChatId == chatId, cancellationToken);
             bool isAdminChat = IsAdminChatMatch(chatId, message.Chat.Username, message.From?.Username, authUser);
 
-            if (isAdminChat && (lowerText == "/admin" || rawText.Equals("🛡️ Адмін-панель", StringComparison.OrdinalIgnoreCase)))
+            if (isAdminChat && (lowerText == "/admin" || rawText.Equals("🛡️ Адмін-панель", StringComparison.OrdinalIgnoreCase) || lowerText.Contains("панель адміністратора") || lowerText.Contains("адмін-панель")))
             {
                 AdminUserModeChats.TryRemove(chatId, out _);
             }
@@ -1250,26 +1309,30 @@ public class TelegramBotService : BackgroundService
                     deliveryDetails = $"📍 <b>Місто:</b> {System.Net.WebUtility.HtmlEncode(foundOrder.DeliveryCity)} <i>(відділення приховано з міркувань безпеки)</i>\n";
                 }
 
-                var replyText = $"📦 <b>Інформація про замовлення {dispCode}:</b>\n" +
-                                $"━━━━━━━━━━━━━━━━━━\n" +
-                                $"🏷 <b>{(isService ? "Послуга" : "Товар")}:</b> {System.Net.WebUtility.HtmlEncode(foundOrder.Listing?.Title ?? "Оголошення")}\n" +
-                                $"💰 <b>Сума:</b> {foundOrder.TotalPrice:N0} ₴\n" +
-                                $"⚡ <b>Статус:</b> <b>{statusUk}</b>\n" +
-                                deliveryDetails +
-                                $"💳 <b>Оплата:</b> {System.Net.WebUtility.HtmlEncode(foundOrder.PaymentMethod)}\n" +
-                                (!string.IsNullOrWhiteSpace(foundOrder.TrackingNumber) ? $"🚚 <b>ТТН Нової Пошти:</b> <code>{foundOrder.TrackingNumber}</code>\n" : "") +
-                                $"━━━━━━━━━━━━━━━━━━\n" +
-                                $"{statusTip}" +
-                                (!isAuthorized ? "\n\n🔒 <i>Для перегляду повних персональних даних увійдіть у прив'язаний акаунт на сайті.</i>" : "");
+                var appUrl = !string.IsNullOrWhiteSpace(_siteBaseUrl) ? _siteBaseUrl : "https://loopmarket-x0uo.onrender.com";
+                var replyText = 
+                    $"┌ 📦 <b>КАРТКА ЗАМОВЛЕННЯ <code>{dispCode}</code></b>\n" +
+                    $"├ 🏷 <b>{(isService ? "Послуга" : "Товар")}:</b> {System.Net.WebUtility.HtmlEncode(foundOrder.Listing?.Title ?? "Оголошення")}\n" +
+                    $"├ 💰 <b>Сума:</b> <code>{foundOrder.TotalPrice:N0} ₴</code>\n" +
+                    $"├ 💳 <b>Оплата:</b> {System.Net.WebUtility.HtmlEncode(foundOrder.PaymentMethod)}\n" +
+                    deliveryDetails +
+                    (!string.IsNullOrWhiteSpace(foundOrder.TrackingNumber) ? $"├ 🚚 <b>ТТН Нової Пошти:</b> <code>{foundOrder.TrackingNumber}</code> <i>(клік для копіювання)</i>\n" : "") +
+                    $"└ ⚡️ <b>Статус:</b> <b>{statusUk}</b>\n\n" +
+                    $"💡 {statusTip}" +
+                    (!isAuthorized ? "\n\n🔒 <i>Для перегляду повних персональних даних увійдіть у прив'язаний акаунт на сайті.</i>" : "");
+
+                var trackBtns = new List<InlineKeyboardButton[]>();
+                if (!string.IsNullOrWhiteSpace(foundOrder.TrackingNumber))
+                {
+                    trackBtns.Add(new[] { InlineKeyboardButton.WithUrl("🚚 Відстежити на Новій Пошті", $"https://novaposhta.ua/tracking/?cargo_number={foundOrder.TrackingNumber}") });
+                }
+                trackBtns.Add(new[] { InlineKeyboardButton.WithWebApp("📱 Відкрити в LoopMarket", new WebAppInfo { Url = $"{appUrl}/profile.html#orders" }) });
 
                 await botClient.SendMessage(
                     chatId: chatId,
                     text: replyText,
                     parseMode: ParseMode.Html,
-                    replyMarkup: new InlineKeyboardMarkup(new[]
-                    {
-                        new[] { InlineKeyboardButton.WithUrl("🌐 Відкрити замовлення в кабінеті", "https://loopmarket-x0uo.onrender.com/profile.html#orders") }
-                    }),
+                    replyMarkup: new InlineKeyboardMarkup(trackBtns),
                     cancellationToken: cancellationToken);
                 return;
             }
@@ -1312,43 +1375,48 @@ public class TelegramBotService : BackgroundService
                 .Take(5)
                 .ToListAsync(cancellationToken);
 
+            var appUrl = !string.IsNullOrWhiteSpace(_siteBaseUrl) ? _siteBaseUrl : "https://loopmarket-x0uo.onrender.com";
+
             if (orders.Count == 0)
             {
                 await botClient.SendMessage(
                     chatId: chatId,
                     text: $"📦 <b>{user.FirstName}, у вас поки немає замовлень.</b>\n\n" +
-                          $"Перейдіть у каталог на сайті, щоб знайти цікаві товари або запропонувати свої послуги!",
+                          $"Перейдіть у каталог на сайті, щоб знайти потрібні товари або замовляйте послуги майстрів!",
                     parseMode: ParseMode.Html,
                     replyMarkup: new InlineKeyboardMarkup(new[]
                     {
-                        new[] { InlineKeyboardButton.WithUrl("🌐 Перейти в каталог", "https://loopmarket-x0uo.onrender.com/index.html") }
+                        new[] { InlineKeyboardButton.WithWebApp("🛍️ Відкрити каталог", new WebAppInfo { Url = $"{appUrl}/index.html" }) }
                     }),
                     cancellationToken: cancellationToken);
                 return;
             }
 
-            var msg = $"📦 <b>Останні замовлення користувача {user.FirstName}:</b>\n━━━━━━━━━━━━━━━━━━\n\n";
+            var msg = $"📦 <b>ВАШІ ОСТАННІ ЗАМОВЛЕННЯ</b>\n" +
+                      $"👤 Клієнт: <b>{System.Net.WebUtility.HtmlEncode(user.FirstName)}</b>\n" +
+                      $"━━━━━━━━━━━━━━━━━━━━━\n\n";
+
             foreach (var o in orders)
             {
                 var isBuyer = o.BuyerId == user.Id;
-                var roleBadge = isBuyer ? "🛒 Покупка" : "🏷 Продаж";
-                var statusText = o.Status switch
+                var roleBadge = isBuyer ? "🛍️ Покупка" : "💼 Продаж";
+                var (statusEmoji, statusText) = o.Status switch
                 {
-                    OrderStatus.Pending => "Очікує підтвердження",
-                    OrderStatus.Confirmed => "Підтверджено",
-                    OrderStatus.Shipped => "Відправлено",
-                    OrderStatus.Completed => "Завершено",
-                    OrderStatus.Cancelled => "Скасовано",
-                    _ => o.Status
+                    OrderStatus.Pending => ("🟡", "Очікує підтвердження"),
+                    OrderStatus.Confirmed => ("🔵", "Підтверджено (комплектується)"),
+                    OrderStatus.Shipped => ("🟣", "Відправлено Новою Поштою"),
+                    OrderStatus.Completed => ("🟢", "Успішно завершено"),
+                    OrderStatus.Cancelled => ("🔴", "Скасовано"),
+                    _ => ("⚪", o.Status)
                 };
 
-                msg += $"• <b>{o.GetDisplayCode()}</b> ({roleBadge})\n" +
-                       $"  Назва: <b>{System.Net.WebUtility.HtmlEncode(o.Listing?.Title ?? "Оголошення")}</b>\n" +
-                       $"  Сума: <b>{o.TotalPrice:N0} ₴</b> | Статус: <b>{statusText}</b>\n" +
-                       (!string.IsNullOrWhiteSpace(o.TrackingNumber) ? $"  ТТН: <code>{o.TrackingNumber}</code>\n" : "") +
-                       "\n";
+                msg += $"┌ <b>Замовлення <code>{o.GetDisplayCode()}</code></b> ({roleBadge})\n" +
+                       $"├ 🏷 <b>Товар:</b> {System.Net.WebUtility.HtmlEncode(o.Listing?.Title ?? "Оголошення")}\n" +
+                       $"├ 💰 <b>Сума:</b> <code>{o.TotalPrice:N0} ₴</code>\n" +
+                       (!string.IsNullOrWhiteSpace(o.TrackingNumber) ? $"├ 🚚 <b>ТТН:</b> <code>{o.TrackingNumber}</code> <i>(клік для копіювання)</i>\n" : "") +
+                       $"└ ⚡️ <b>Статус:</b> {statusEmoji} <b>{statusText}</b>\n\n";
             }
-            msg += $"━━━━━━━━━━━━━━━━━━\n<i>Для перегляду всіх деталей перейдіть до особистого кабінету.</i>";
+            msg += $"━━━━━━━━━━━━━━━━━━━━━\n<i>💡 Натисніть на номер або ТТН, щоб миттєво скопіювати.</i>";
 
             await botClient.SendMessage(
                 chatId: chatId,
@@ -1356,12 +1424,12 @@ public class TelegramBotService : BackgroundService
                 parseMode: ParseMode.Html,
                 replyMarkup: new InlineKeyboardMarkup(new[]
                 {
-                    new[] { InlineKeyboardButton.WithUrl("📋 Відкрити мої замовлення", "https://loopmarket-x0uo.onrender.com/profile.html#orders") }
+                    new[] { InlineKeyboardButton.WithWebApp("📱 Відкрити всі замовлення в додатку", new WebAppInfo { Url = $"{appUrl}/profile.html#orders" }) },
+                    new[] { InlineKeyboardButton.WithCallbackData("🔍 Відстежити замовлення за ID", "btn_check_order") }
                 }),
                 cancellationToken: cancellationToken);
             return;
         }
-
         // 6. 🛡️ КНОПКА "БЕЗПЕКА ПЛАТФОРМИ"
         if (lowerText.Contains("безпека") || lowerText == "/safety")
         {
@@ -1507,48 +1575,94 @@ public class TelegramBotService : BackgroundService
         using var scope = _scopeFactory.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
         var user = await db.Users.AsNoTracking().FirstOrDefaultAsync(u => u.TelegramChatId == chatId, cancellationToken);
+        var appUrl = !string.IsNullOrWhiteSpace(_siteBaseUrl) ? _siteBaseUrl : "https://loopmarket-x0uo.onrender.com";
 
         if (user != null && user.IsPhoneVerified)
         {
+            var isAdmin = user.Role == UserRoles.Admin;
+            var roleBadge = isAdmin ? "👑 Адміністратор" : (user.Role == UserRoles.Seller ? "💼 Продавець" : "🛍️ Покупець");
+
+            var welcomeText = 
+                $"🛍️ <b>LOOPMARKET • ОФІЦІЙНИЙ БОТ</b>\n" +
+                $"━━━━━━━━━━━━━━━━━━━━━\n" +
+                $"👤 <b>Користувач:</b> {System.Net.WebUtility.HtmlEncode(user.FirstName)} {System.Net.WebUtility.HtmlEncode(user.LastName)}\n" +
+                $"🎖 <b>Статус:</b> {roleBadge} (🟢 Акаунт прив'язано)\n" +
+                $"📱 <b>Телефон:</b> <code>{System.Net.WebUtility.HtmlEncode(user.PhoneNumber ?? "підтверджено")}</code>\n" +
+                $"🔔 <b>Сповіщення:</b> {(user.ReceiveTelegramNotifications ? "Увімкнено 🟢" : "Вимкнено 🔴")}\n" +
+                $"━━━━━━━━━━━━━━━━━━━━━\n" +
+                $"✨ <i>Керуйте замовленнями або відкрийте маркетплейс прямо в Telegram:</i>";
+
+            var inlineRows = new List<InlineKeyboardButton[]>
+            {
+                new[] { InlineKeyboardButton.WithWebApp("📱 Відкрити LoopMarket в Telegram", new WebAppInfo { Url = appUrl }) },
+                new[] 
+                { 
+                    InlineKeyboardButton.WithWebApp("🛒 Товари", new WebAppInfo { Url = $"{appUrl}/index.html" }),
+                    InlineKeyboardButton.WithWebApp("🛠 Послуги", new WebAppInfo { Url = $"{appUrl}/index.html?type=service" })
+                },
+                new[] 
+                { 
+                    InlineKeyboardButton.WithCallbackData("📦 Мої замовлення", "faq_orders"),
+                    InlineKeyboardButton.WithCallbackData("🔍 Відстежити замовлення", "btn_check_order")
+                },
+                new[] 
+                { 
+                    InlineKeyboardButton.WithCallbackData("🛡️ Безпека угод", "faq_safety"),
+                    InlineKeyboardButton.WithCallbackData("💬 Підтримка 24/7", "btn_start_support")
+                }
+            };
+
+            if (isAdmin)
+            {
+                inlineRows.Add(new[] { InlineKeyboardButton.WithCallbackData("👑 Відкрити Адмін-панель", "open_admin_panel") });
+            }
+
             await botClient.SendMessage(
                 chatId: chatId,
-                text: $"👋 <b>Вітаємо на Loop Market, {System.Net.WebUtility.HtmlEncode(user.FirstName)}!</b>\n\n" +
-                      "✅ <b>Ваш Telegram-бот вже успішно налаштовано та прив'язано до акаунта.</b>\n" +
-                      $"📱 Номер: <code>{System.Net.WebUtility.HtmlEncode(user.PhoneNumber ?? "підтверджено")}</code>\n" +
-                      $"🔔 Сповіщення: <b>{(user.ReceiveTelegramNotifications ? "Увімкнено ✅" : "Вимкнено ❌")}</b>\n\n" +
-                      "<b>Що вміє бот:</b>\n" +
-                      "• 📦 Надсилати миттєві сповіщення про замовлення, ТТН і повідомлення в чаті\n" +
-                      "• 🔍 Перевіряти статус посилки за номером (напр. <code>LP-749281</code>)\n" +
-                      "• 🔐 Входити на сайт в 1 клік кнопкою «Увійти через Telegram»\n" +
-                      "• 🆘 Швидко зв'язуватися з підтримкою <b>@LoopMarketSupport</b>\n\n" +
-                      "<i>Оберіть потрібну дію на клавіатурі нижче:</i>",
+                text: welcomeText,
                 parseMode: ParseMode.Html,
-                replyMarkup: GetUserKeyboard(true, user.ReceiveTelegramNotifications),
+                replyMarkup: new InlineKeyboardMarkup(inlineRows),
+                cancellationToken: cancellationToken);
+
+            await botClient.SendMessage(
+                chatId: chatId,
+                text: "👇 <i>Швидкі дії також доступні на клавіатурі нижче:</i>",
+                parseMode: ParseMode.Html,
+                replyMarkup: GetUserKeyboard(true, user.ReceiveTelegramNotifications, isAdmin),
                 cancellationToken: cancellationToken);
             return;
         }
 
         var guideText =
-            "👋 <b>Вітаємо в офіційному боті Loop Market!</b>\n\n" +
-            "Якщо ви зайшли в бот напряму (не через кнопку на сайті), налаштуйте його за <b>3 прості кроки</b>:\n\n" +
-            "1️⃣ <b>Зареєструйтеся на сайті</b> (якщо ще не маєте акаунта):\n" +
-            $"   👉 <a href=\"{_siteBaseUrl}/login.html\">{_siteBaseUrl}/login.html</a>\n" +
-            "   Підтвердьте пошту кодом або скористайтеся кнопкою «Підтвердити через Telegram» під час реєстрації.\n\n" +
-            "2️⃣ <b>Прив'яжіть існуючий акаунт у 1 клік:</b>\n" +
-            "   Натисніть синю кнопку <b>«📱 Надіслати мій номер (Прив'язати акаунт)»</b> внизу екрана.\n" +
-            "   ⚠️ <i>Номер телефону в Telegram має збігатися з тим, який ви вказали при реєстрації.</i>\n\n" +
-            "3️⃣ <b>Або увійдіть без реєстрації вручну:</b>\n" +
-            $"   На сторінці <a href=\"{_siteBaseUrl}/login.html\">входу</a> натисніть <b>«Увійти через Telegram»</b> — бот автоматично створить і прив'яже профіль.\n\n" +
-            "🔔 Після прив'язки ви будете отримувати сповіщення про замовлення, ТТН Нової Пошти та нові повідомлення у чаті!";
+            "🛍️ <b>LOOPMARKET • ЛАСКАВО ПРОСИМО!</b>\n" +
+            "━━━━━━━━━━━━━━━━━━━━━\n" +
+            "Я офіційний бот українського маркетплейсу <b>Loop Market</b>.\n\n" +
+            "Щоб підключити акаунт і отримувати сповіщення про замовлення, доставку та чати — виконайте <b>1 просту дію</b>:\n\n" +
+            "👉 Натисніть кнопку <b>«📱 Надіслати мій номер»</b> внизу екрана.\n" +
+            "━━━━━━━━━━━━━━━━━━━━━\n" +
+            "✨ <i>Або відкрийте платформу безпосередньо в Telegram:</i>";
+
+        var unverifiedInline = new InlineKeyboardMarkup(new[]
+        {
+            new[] { InlineKeyboardButton.WithWebApp("📱 Відкрити маркетплейс", new WebAppInfo { Url = appUrl }) },
+            new[] { InlineKeyboardButton.WithCallbackData("📖 Детальна інструкція", "faq_setup") },
+            new[] { InlineKeyboardButton.WithCallbackData("💬 Підтримка", "btn_start_support") }
+        });
 
         await botClient.SendMessage(
             chatId: chatId,
             text: guideText,
             parseMode: ParseMode.Html,
+            replyMarkup: unverifiedInline,
+            cancellationToken: cancellationToken);
+
+        await botClient.SendMessage(
+            chatId: chatId,
+            text: "👇 <i>Натисніть кнопку нижче для прив'язки:</i>",
+            parseMode: ParseMode.Html,
             replyMarkup: GetUserKeyboard(false),
             cancellationToken: cancellationToken);
     }
-
     private static string? ExtractOrderCodeCandidate(string text)
     {
         var raw = text.Trim();
@@ -1713,17 +1827,24 @@ public class TelegramBotService : BackgroundService
         };
     }
 
-    private static ReplyKeyboardMarkup GetUserKeyboard(bool isVerified, bool notificationsEnabled = true)
+    private ReplyKeyboardMarkup GetUserKeyboard(bool isVerified, bool notificationsEnabled = true, bool isAdmin = false)
     {
+        var appUrl = !string.IsNullOrWhiteSpace(_siteBaseUrl) ? _siteBaseUrl : "https://loopmarket-x0uo.onrender.com";
         if (isVerified)
         {
             var notifLabel = notificationsEnabled ? "🔔 Сповіщення: Увімкнено ✅" : "🔕 Сповіщення: Вимкнено ❌";
-            return new ReplyKeyboardMarkup(new[]
+            var rows = new List<KeyboardButton[]>
             {
+                new[] { KeyboardButton.WithWebApp("📱 Відкрити маркетплейс", new WebAppInfo { Url = appUrl }) },
                 new[] { new KeyboardButton("📦 Мої замовлення"), new KeyboardButton("🔍 Перевірити замовлення") },
                 new[] { new KeyboardButton("🆘 Написати в підтримку"), new KeyboardButton("🛡️ Безпека платформи") },
                 new[] { new KeyboardButton(notifLabel), new KeyboardButton("🌐 Відкрити сайт") }
-            })
+            };
+            if (isAdmin)
+            {
+                rows.Add(new[] { new KeyboardButton("👑 Панель адміністратора") });
+            }
+            return new ReplyKeyboardMarkup(rows)
             {
                 ResizeKeyboard = true
             };
@@ -1733,6 +1854,7 @@ public class TelegramBotService : BackgroundService
             return new ReplyKeyboardMarkup(new[]
             {
                 new[] { KeyboardButton.WithRequestContact("📱 Надіслати мій номер (Прив'язати акаунт)") },
+                new[] { KeyboardButton.WithWebApp("📱 Відкрити маркетплейс", new WebAppInfo { Url = appUrl }) },
                 new[] { new KeyboardButton("🆘 Написати в підтримку"), new KeyboardButton("🛡️ Безпека платформи") },
                 new[] { new KeyboardButton("🔍 Перевірити замовлення"), new KeyboardButton("🌐 Відкрити сайт") }
             })
@@ -2040,25 +2162,27 @@ public class TelegramBotService : BackgroundService
             var pendingComplaints = await db.Complaints.CountAsync(c => c.Status == ComplaintStatus.Pending, cancellationToken);
             var resolvedComplaints = await db.Complaints.CountAsync(c => c.Status == ComplaintStatus.Resolved, cancellationToken);
 
-            var statsMsg = "📊 <b>ЗВОДКА ТА СТАТИСТИКА LOOP MARKET:</b>\n" +
-                           "━━━━━━━━━━━━━━━━━━\n" +
-                           "👥 <b>Користувачі:</b>\n" +
-                           $"• Зареєстровано: <b>{totalUsers}</b>\n" +
-                           $"• Верифіковані: <b>{verifiedUsers}</b>\n" +
-                           $"• Заблоковано: <b>{bannedUsers}</b>\n\n" +
-                           "📦 <b>Оголошення:</b>\n" +
-                           $"• Всього на сайті: <b>{totalListings}</b> (Товари: {productsCount}, Послуги: {servicesCount})\n" +
-                           $"• Закріплені ТОП: <b>{featuredListings}</b>\n\n" +
-                           "🚚 <b>Угоди та Замовлення:</b>\n" +
-                           $"• Всього замовлень: <b>{totalOrders}</b>\n" +
-                           $"• Очікують підтвердження: <b>{pendingOrders}</b>\n" +
-                           $"• Відправлено (в дорозі): <b>{shippedOrders}</b>\n" +
-                           $"• Успішно завершено: <b>{completedOrders}</b>\n" +
-                           $"• Оборот завершених угод: <b>{totalVolume:N0} ₴</b>\n\n" +
-                           "🚨 <b>Безпека та Тікети:</b>\n" +
-                           $"• Очікують розгляду: <b>{pendingComplaints}</b>\n" +
-                           $"• Вирішено модерацією: <b>{resolvedComplaints}</b>\n" +
-                           "━━━━━━━━━━━━━━━━━━";
+            var appUrl = !string.IsNullOrWhiteSpace(_siteBaseUrl) ? _siteBaseUrl : "https://loopmarket-x0uo.onrender.com";
+            var statsMsg = "⚡️ <b>LOOPMARKET EXECUTIVE DASHBOARD</b>\n" +
+                           $"🕒 <i>Оновлено: {DateTime.UtcNow:dd.MM.yyyy HH:mm:ss} UTC</i>\n" +
+                           "━━━━━━━━━━━━━━━━━━━━━\n" +
+                           "💰 <b>ФІНАНСИ ТА ТОРГІВЛЯ</b>\n" +
+                           $"├ Оборот завершених угод: <code>{totalVolume:N0} ₴</code>\n" +
+                           $"├ Успішних угод: <b>{completedOrders}</b>\n" +
+                           $"├ В дорозі до клієнтів: <b>{shippedOrders}</b>\n" +
+                           $"└ Очікують відправки: <b>{pendingOrders}</b> (Всього: <b>{totalOrders}</b>)\n\n" +
+                           "👥 <b>СПІЛЬНОТА ТА КЛІЄНТИ</b>\n" +
+                           $"├ Зареєстровано користувачів: <b>{totalUsers}</b>\n" +
+                           $"├ Верифіковані профілі: <b>{verifiedUsers}</b>\n" +
+                           $"└ Заблоковані порушники: <b>{bannedUsers}</b>\n\n" +
+                           "📦 <b>КАТАЛОГ ОГОЛОШЕНЬ</b>\n" +
+                           $"├ Всього активних: <b>{totalListings}</b>\n" +
+                           $"├ Товари: <b>{productsCount}</b> • Послуги: <b>{servicesCount}</b>\n" +
+                           $"└ ТОП / Featured: <b>{featuredListings}</b>\n\n" +
+                           "🛡️ <b>БЕЗПЕКА ТА МОДЕРАЦІЯ</b>\n" +
+                           $"├ Нові відкриті скарги: <b>{(pendingComplaints > 0 ? $"🚨 {pendingComplaints}" : "0 ✅")}</b>\n" +
+                           $"└ Успішно врегульовано: <b>{resolvedComplaints}</b>\n" +
+                           "━━━━━━━━━━━━━━━━━━━━━";
 
             await botClient.SendMessage(
                 chatId: chatId,
@@ -2066,8 +2190,8 @@ public class TelegramBotService : BackgroundService
                 parseMode: ParseMode.Html,
                 replyMarkup: new InlineKeyboardMarkup(new[]
                 {
-                    new[] { InlineKeyboardButton.WithCallbackData("🚨 Переглянути активні тікети", "adm_tickets") },
-                    new[] { InlineKeyboardButton.WithUrl("🌐 Повна веб-панель", "https://loopmarket-x0uo.onrender.com/admin.html") }
+                    new[] { InlineKeyboardButton.WithWebApp("📱 Відкрити адмінку в Telegram", new WebAppInfo { Url = $"{appUrl}/admin.html" }) },
+                    new[] { InlineKeyboardButton.WithCallbackData("🚨 Активні тікети", "adm_tickets"), InlineKeyboardButton.WithUrl("🌐 Повна веб-панель", $"{appUrl}/admin.html") }
                 }),
                 cancellationToken: cancellationToken);
             return;
@@ -2265,7 +2389,7 @@ public class TelegramBotService : BackgroundService
                       "Тепер ви можете користуватися ботом та перевіряти прив'язку як клієнт.\n" +
                       "Щоб знову відкрити адмін-панель, надішліть команду <code>/admin</code>.",
                 parseMode: ParseMode.Html,
-                replyMarkup: GetUserKeyboard(isV, adminUser?.ReceiveTelegramNotifications ?? true),
+                replyMarkup: GetUserKeyboard(isV, adminUser?.ReceiveTelegramNotifications ?? true, true),
                 cancellationToken: cancellationToken);
             return;
         }
@@ -2290,15 +2414,19 @@ public class TelegramBotService : BackgroundService
         // 8. 🌐 Відкрити веб-адмінку
         if (lowerText.Contains("адмін") || lowerText.Contains("панель") || lowerText == "/admin")
         {
+            var appUrl = !string.IsNullOrWhiteSpace(_siteBaseUrl) ? _siteBaseUrl : "https://loopmarket-x0uo.onrender.com";
             await botClient.SendMessage(
                 chatId: chatId,
-                text: "🌐 <b>Офіційна панель оператора безпеки Loop Market:</b>\n\n" +
-                      "https://loopmarket-x0uo.onrender.com/admin.html\n\n" +
-                      "<i>Панель оптимізована для мобільних телефонів та комп'ютерів.</i>",
+                text: "👑 <b>LOOPMARKET • ПАНЕЛЬ КЕРУВАННЯ</b>\n" +
+                      "━━━━━━━━━━━━━━━━━━━━━\n" +
+                      "Ви можете відкрити панель адміністратора прямо в Telegram як Mini App або перейти у звичайному браузері:\n\n" +
+                      $"🔗 <code>{appUrl}/admin.html</code>\n\n" +
+                      "<i>Панель оптимізована для швидкого контролю замовлень, верифікації та вирішення скарг.</i>",
                 parseMode: ParseMode.Html,
                 replyMarkup: new InlineKeyboardMarkup(new[]
                 {
-                    new[] { InlineKeyboardButton.WithUrl("🚀 Відкрити панель на сайті", "https://loopmarket-x0uo.onrender.com/admin.html") }
+                    new[] { InlineKeyboardButton.WithWebApp("📱 Відкрити адмінку в Telegram", new WebAppInfo { Url = $"{appUrl}/admin.html" }) },
+                    new[] { InlineKeyboardButton.WithUrl("🌐 Відкрити у браузері", $"{appUrl}/admin.html") }
                 }),
                 cancellationToken: cancellationToken);
             return;
@@ -2347,20 +2475,32 @@ public class TelegramBotService : BackgroundService
 
         // 10. Дефолтне адмін-меню
         {
+            var appUrl = !string.IsNullOrWhiteSpace(_siteBaseUrl) ? _siteBaseUrl : "https://loopmarket-x0uo.onrender.com";
             await botClient.SendMessage(
                 chatId: chatId,
-                text: "🛡️ <b>ЦЕНТР КЕРУВАННЯ АДМІНІСТРАТОРА LOOP MARKET</b>\n" +
-                      "━━━━━━━━━━━━━━━━━━\n" +
-                      "Вітаємо, <b>@LoopMarketSupport</b>!\n" +
-                      "Ви увійшли в режим оперативного керування та безпеки платформи.\n\n" +
-                      "⚡ <b>Доступні швидкі функції:</b>\n" +
-                      "• 📊 <b>Статистика:</b> огляд користувачів, замовлень та обороту\n" +
-                      "• 🚨 <b>Тікети та скарги:</b> моніторинг звернень та вирішення\n" +
-                      "• 🚚 <b>Замовлення:</b> останні угоди по всій платформі\n" +
-                      "• 👥 <b>Користувачі:</b> нові реєстрації та модерація\n" +
-                      "• 📢 <b>Розсилка:</b> надсилання масових сповіщень\n" +
-                      "• 🌐 <b>Веб-панель:</b> повна панель оператора безпеки\n\n" +
-                      "<i>Оберіть потрібну дію на панелі нижче:</i>",
+                text: "👑 <b>LOOPMARKET • EXECUTIVE CONTROL COCKPIT</b>\n" +
+                      "━━━━━━━━━━━━━━━━━━━━━\n" +
+                      $"Вітаємо, <b>{(adminUser != null ? System.Net.WebUtility.HtmlEncode(adminUser.FirstName) : "Адміністратор")}</b>!\n" +
+                      "Ви увійшли в режим оперативного контролю та модерації платформи.\n\n" +
+                      "⚡️ <b>Швидкі можливості:</b>\n" +
+                      "• 📊 <b>Статистика:</b> фінанси, активні користувачі, оборот\n" +
+                      "• 🚨 <b>Тікети та скарги:</b> моніторинг звернень та миттєва відповідь\n" +
+                      "• 🚚 <b>Замовлення:</b> аудит угод та трекінг Нової Пошти\n" +
+                      "• 👥 <b>Користувачі:</b> перевірка профілів та блокування\n" +
+                      "• 📢 <b>Розсилка:</b> Telegram та In-App сповіщення спільноті\n" +
+                      "• 🌐 <b>Адмін-панель:</b> відкриття Mini App прямо в Telegram\n" +
+                      "━━━━━━━━━━━━━━━━━━━━━",
+                parseMode: ParseMode.Html,
+                replyMarkup: new InlineKeyboardMarkup(new[]
+                {
+                    new[] { InlineKeyboardButton.WithWebApp("📱 Відкрити адмінку в Telegram", new WebAppInfo { Url = $"{appUrl}/admin.html" }) },
+                    new[] { InlineKeyboardButton.WithUrl("🌐 Відкрити у браузері", $"{appUrl}/admin.html") }
+                }),
+                cancellationToken: cancellationToken);
+
+            await botClient.SendMessage(
+                chatId: chatId,
+                text: "👇 <i>Швидкі дії на клавіатурі:</i>",
                 parseMode: ParseMode.Html,
                 replyMarkup: GetAdminKeyboard(),
                 cancellationToken: cancellationToken);
@@ -2540,10 +2680,12 @@ public class TelegramBotService : BackgroundService
             cancellationToken: ct);
     }
 
-    private static ReplyKeyboardMarkup GetAdminKeyboard()
+    private ReplyKeyboardMarkup GetAdminKeyboard()
     {
+        var appUrl = !string.IsNullOrWhiteSpace(_siteBaseUrl) ? _siteBaseUrl : "https://loopmarket-x0uo.onrender.com";
         return new ReplyKeyboardMarkup(new[]
         {
+            new[] { KeyboardButton.WithWebApp("📱 Відкрити адмінку в Telegram", new WebAppInfo { Url = $"{appUrl}/admin.html" }) },
             new[] { new KeyboardButton("📊 Статистика платформи"), new KeyboardButton("🚨 Активні звернення та тікети") },
             new[] { new KeyboardButton("🚚 Останні замовлення"), new KeyboardButton("👥 Останні користувачі") },
             new[] { new KeyboardButton("📢 Надіслати розсилку"), new KeyboardButton("🌐 Відкрити веб-адмінку") },

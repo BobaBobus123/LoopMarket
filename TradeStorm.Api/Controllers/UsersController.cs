@@ -888,7 +888,14 @@ public class UsersController : ControllerBase
         {
             _ = _telegramService.SendNotificationAsync(
                 user.TelegramChatId,
-                $"🔐 <b>Пароль вашого акаунта Loop Market успішно змінено!</b>\n🌐 IP: <code>{System.Net.WebUtility.HtmlEncode(ip)}</code>\nУсі старі сеанси входу завершено. Якщо це зробили не ви — негайно зверніться до @LoopMarketSupport.");
+                $"🛡️ <b>LOOPMARKET SECURITY • ЗМІНА ПАРОЛЯ</b>\n" +
+                $"━━━━━━━━━━━━━━━━━━━━━\n" +
+                $"👤 <b>Акаунт:</b> <code>{user.Email}</code>\n" +
+                $"📍 <b>IP-адреса:</b> <code>{System.Net.WebUtility.HtmlEncode(ip)}</code> • ⏱ <code>{DateTime.UtcNow:HH:mm:ss} UTC</code>\n\n" +
+                $"✅ <b>Пароль вашого акаунту успішно змінено!</b>\n" +
+                $"Усі попередні активні сеанси автоматично завершено.\n" +
+                $"━━━━━━━━━━━━━━━━━━━━━\n" +
+                $"⚠️ <i>Якщо це зробили не ви — негайно зверніться до підтримки: @LoopMarketSupport</i>");
         }
 
         return Ok(new
