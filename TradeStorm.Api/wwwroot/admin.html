@@ -1408,7 +1408,7 @@
             </div>
         </section>
         <!-- TAB 9: BRANDS & STOREFRONTS -->
-        <section id="panel-brands" class="tab-panel">
+        <section id="panel-brands" class="tab-panel" style="display: none !important;">
             <div class="panel-toolbar" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px; margin-bottom: 20px;">
                 <div style="font-weight: 800; font-size: 1.15rem; display: flex; align-items: center; gap: 8px;">
                     <svg class="loop-svg-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2.2"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
@@ -2617,7 +2617,7 @@
                         </td>
                         <td style="text-align: right; white-space: nowrap;">
                             <button class="btn-action ${u.isPremium ? 'warning' : 'neutral'}" onclick="openAdminProModal(${u.id}, '${escapeHtml(u.firstName)} ${escapeHtml(u.lastName)}', '${escapeHtml(u.email)}', ${!!u.isPremium}, '${escapeHtml(u.premiumPlan || 'pro_monthly')}', '${u.premiumUntil || ''}')" title="Керування підпискою PRO (надати або зняти)" style="padding: 4px 8px; font-weight: 800; font-size: 0.75rem; border-radius: 8px; color: ${u.isPremium ? '#d97706' : 'var(--text-main)'};">
-                                ${u.isPremium ? ((u.premiumPlan === 'brand_annual' || u.premiumPlan === 'brand') ? LoopIcons.svg('gem', { size: 13 }) + ' Бренд' : (u.premiumPlan === 'vip_lifetime' ? LoopIcons.svg('sparkles', { size: 13 }) + ' VIP' : LoopIcons.svg('crown', { size: 13 }) + ' PRO')) : LoopIcons.svg('crown', { size: 13 }) + ' PRO'}
+                                ${u.isPremium ? ((u.premiumPlan === 'brand_annual' || u.premiumPlan === 'brand') ? LoopIcons.svg('gem', { size: 13 }) + ' VIP' : (u.premiumPlan === 'vip_lifetime' ? LoopIcons.svg('sparkles', { size: 13 }) + ' VIP' : LoopIcons.svg('crown', { size: 13 }) + ' PRO')) : LoopIcons.svg('crown', { size: 13 }) + ' PRO'}
                             </button>
                             <button class="btn-action primary" onclick="openUserListingsModal(${u.id}, '${escapeHtml(u.firstName)} ${escapeHtml(u.lastName)}', '${escapeHtml(u.email)}')" title="Переглянути оголошення користувача">
                                 ${LoopIcons.svg('package', { size: 14 })}
@@ -4564,8 +4564,7 @@ async function loadAnnouncementsList() {
                 const res = await adminFetch(`/api/users/admin/${userId}/pro`, {
                     method: 'POST',
                     headers: {
-                        'Content-Type': 'application/json',
-                        'Authorization': `Bearer ${token}`
+                        'Content-Type': 'application/json'
                     },
                     body: JSON.stringify({
                         isPremium: isGrant,
@@ -4609,9 +4608,9 @@ async function loadAnnouncementsList() {
             <div style="margin-bottom: 16px;">
                 <label style="display: block; font-size: 0.82rem; font-weight: 700; color: var(--text-muted); margin-bottom: 6px;">Тарифний план:</label>
                 <select id="adminProPlanSelect" style="width: 100%; box-sizing: border-box; background: var(--bg-color); border: 1.5px solid var(--border-color); border-radius: 10px; padding: 10px 12px; color: var(--text-main); font-size: 0.92rem; outline: none;">
-                    <option value="pro_monthly">LoopMarket PRO (Місячний)</option>
-                    <option value="brand_annual">Бренд & Бізнес (Річний)</option>
-                    <option value="vip_lifetime">VIP Партнер / Безліміт</option>
+                    <option value="pro_monthly">LoopMarket PRO (Місячний — 199 ₴)</option>
+                    <option value="brand_annual">VIP Партнер (Річний — 1490 ₴)</option>
+                    <option value="vip_lifetime">VIP Партнер (Безліміт / Lifetime)</option>
                 </select>
             </div>
 

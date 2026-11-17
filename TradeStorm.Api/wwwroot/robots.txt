@@ -1,10 +1,10 @@
 User-agent: *
 Allow: /
 Allow: /details.html
-Allow: /brands.html
 Allow: /services.html
 Allow: /safety.html
 Allow: /about.html
+Disallow: /brands.html
 Disallow: /admin.html
 Disallow: /admin
 Disallow: /api/admin/

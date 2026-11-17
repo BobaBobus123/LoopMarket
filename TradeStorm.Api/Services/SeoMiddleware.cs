@@ -340,7 +340,6 @@ public class SeoMiddleware
 
             // 1. Головні сторінки сервісу
             AddUrl("/", "1.0", "daily", now);
-            AddUrl("/brands.html", "0.95", "daily", now);
             AddUrl("/services.html", "0.85", "daily", now);
             AddUrl("/safety.html", "0.6", "weekly", now);
             AddUrl("/about.html", "0.5", "monthly", now);
@@ -432,10 +431,11 @@ public class SeoMiddleware
         var robotsContent = $@"User-agent: *
 Allow: /
 Allow: /details.html
-Allow: /brands.html
 Allow: /services.html
 Allow: /safety.html
 Allow: /about.html
+Disallow: /brands.html
+
 Disallow: /admin.html
 Disallow: /admin
 Disallow: /api/admin/
