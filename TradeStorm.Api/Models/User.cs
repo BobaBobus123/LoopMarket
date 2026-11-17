@@ -25,7 +25,7 @@ public class User
     public string? AvatarUrl { get; set; }
     public string? Bio { get; set; }
     public long TelegramChatId { get; set; }
-    public bool ReceiveTelegramNotifications { get; set; } = true;
+    public bool ReceiveTelegramNotifications { get; set; } = false;
 
     // Refresh Token для безпечного оновлення сесії (Етап 5)
     public string? RefreshToken { get; set; }

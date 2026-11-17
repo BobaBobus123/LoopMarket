@@ -981,27 +981,16 @@ public class TelegramBotService : BackgroundService
 
             using var scope = _scopeFactory.CreateScope();
             var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-            var cleanTelegramPhone = new string(phone.Where(char.IsDigit).ToArray());
+            var normalizedPhone = PhoneNumberHelper.Normalize(phone) ?? string.Empty;
+            var last9 = PhoneNumberHelper.ExtractLast9Digits(phone);
 
             var user = await db.Users
-                .Where(u => u.PhoneNumber == cleanTelegramPhone || u.PhoneNumber == phone)
+                .Where(u => u.PhoneNumber != null && 
+                    (u.PhoneNumber == normalizedPhone || 
+                     u.PhoneNumber == phone || 
+                     (last9.Length == 9 && u.PhoneNumber.EndsWith(last9))))
                 .OrderByDescending(u => u.Id)
                 .FirstOrDefaultAsync(cancellationToken);
-
-            if (user == null && !string.IsNullOrEmpty(cleanTelegramPhone))
-            {
-                var withPlus = "+" + cleanTelegramPhone;
-                var last9 = cleanTelegramPhone.Length >= 9 ? cleanTelegramPhone[^9..] : cleanTelegramPhone;
-                var candidates = await db.Users
-                    .Where(u => u.PhoneNumber != null &&
-                                (u.PhoneNumber == cleanTelegramPhone ||
-                                 u.PhoneNumber == withPlus ||
-                                 (last9.Length >= 7 && u.PhoneNumber.EndsWith(last9))))
-                    .OrderByDescending(u => u.Id)
-                    .Take(20)
-                    .ToListAsync(cancellationToken);
-                user = candidates.FirstOrDefault(u => new string(u.PhoneNumber!.Where(char.IsDigit).ToArray()) == cleanTelegramPhone);
-            }
 
             if (user != null)
             {
@@ -1014,11 +1003,14 @@ public class TelegramBotService : BackgroundService
                 user.IsPhoneVerified = true;
                 user.TelegramChatId = chatId;
                 user.ReceiveTelegramNotifications = true;
+                user.PhoneNumber = normalizedPhone;
                 await db.SaveChangesAsync(cancellationToken);
 
                 await botClient.SendMessage(
                     chatId: chatId,
-                    text: $"✅ <b>Вітаємо, {user.FirstName}!</b>\n\nНомер успішно підтверджено, а ваш акаунт прив'язано до Loop Market! Сповіщення активовано.",
+                    text: $"🎉 <b>Вітаємо, {System.Net.WebUtility.HtmlEncode(user.FirstName)}!</b>\n\n" +
+                          $"✅ <b>Номер {user.PhoneNumber} успішно підтверджено!</b>\n" +
+                          $"🔔 <b>Сповіщення активовано:</b> тепер ви будете отримувати повідомлення про нові замовлення, доставку посилок та повідомлення в чаті.",
                     parseMode: ParseMode.Html,
                     replyMarkup: GetUserKeyboard(true, true),
                     cancellationToken: cancellationToken);
@@ -1028,7 +1020,7 @@ public class TelegramBotService : BackgroundService
                 await botClient.SendMessage(
                     chatId: chatId,
                     text: "❌ <b>Акаунт з таким номером не знайдено на Loop Market!</b>\n\n" +
-                          $"Переконайтеся, що ви зареєструвалися на сайті під цим же номером: <code>+{cleanTelegramPhone}</code>.",
+                          $"Переконайтеся, що ви зареєструвалися на сайті під цим же номером: <code>{normalizedPhone}</code>.",
                     parseMode: ParseMode.Html,
                     replyMarkup: GetUserKeyboard(false),
                     cancellationToken: cancellationToken);
@@ -1109,6 +1101,27 @@ public class TelegramBotService : BackgroundService
                 chatId: chatId,
                 text: "Головне меню відновлено:",
                 replyMarkup: GetUserKeyboard(isVerified, user?.ReceiveTelegramNotifications ?? true),
+                cancellationToken: cancellationToken);
+            return;
+        }
+
+        // 4.5 🔒 ЗАХИСТ ВІД ШАХРАЇВ: ВВЕДЕННЯ НОМЕРА ТЕКСТОМ ЗАБОРОНЕНО
+        // Щоб шахраї не могли підтвердити чужий номер, верифікація виконується виключно через перевірений контакт Telegram (Contact)
+        if (PhoneNumberHelper.LooksLikeUkrainianPhone(rawText, out var textNormalizedPhone) && !string.IsNullOrEmpty(textNormalizedPhone))
+        {
+            using var scope = _scopeFactory.CreateScope();
+            var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+            var currentUser = await db.Users.FirstOrDefaultAsync(u => u.TelegramChatId == chatId, cancellationToken);
+            bool isVerified = currentUser != null && currentUser.IsPhoneVerified;
+
+            await botClient.SendMessage(
+                chatId: chatId,
+                text: "🔒 <b>З міркувань безпеки введення номера текстом вимкнено!</b>\n\n" +
+                      "⚠️ <i>Щоб запобігти шахрайству та підробці чужих номерів, платформа приймає лише офіційне підтвердження через Telegram.</i>\n\n" +
+                      "Будь ласка, натисніть кнопку нижче для безпечної прив'язки номера в 1 клік:\n" +
+                      "👇 <b>«📱 Надіслати мій номер (Прив'язати акаунт)»</b>",
+                parseMode: ParseMode.Html,
+                replyMarkup: GetUserKeyboard(isVerified, currentUser?.ReceiveTelegramNotifications ?? true),
                 cancellationToken: cancellationToken);
             return;
         }

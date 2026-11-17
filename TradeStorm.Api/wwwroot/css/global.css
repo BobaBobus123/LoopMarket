@@ -22,22 +22,22 @@
     --brand-emerald-border: rgba(16, 185, 129, 0.3);
 
     /* Canvas & Surfaces (Soft Comfort Light Theme, no hospital glare) */
-    --bg-canvas: #f8fafc;               /* Slate 100 - comfortable, familiar background */
-    --bg-subtle: #e2e8f0;               /* Slate 200 */
+    --bg-canvas: #efe9de;               /* Distinct warm beige canvas */
+    --bg-subtle: #e2dac9;               /* Soft warm beige accent */
     --surface-card: #ffffff;
     --surface-elevated: #ffffff;
     --surface-glass: rgba(255, 255, 255, 0.94);
     --surface-backdrop: rgba(15, 23, 42, 0.45);
 
     /* Typography & Contrast */
-    --text-primary: #0f172a;            /* Crisp Slate 900 */
-    --text-secondary: #334155;          /* Slate 700 */
-    --text-muted: #64748b;              /* Slate 500 */
+    --text-primary: #181512;            /* Sharp charcoal black 14:1 contrast */
+    --text-secondary: #3d362c;          /* Deep warm slate */
+    --text-muted: #665e52;              /* Legible warm muted 5.5:1 contrast */
     --text-inverse: #ffffff;
 
     /* Borders & Distinct Edges */
-    --border-subtle: #e2e8f0;
-    --border-default: #e2e8f0;          /* Slate 300 - clear, high-contrast borders */
+    --border-subtle: #ded6c8;
+    --border-default: #c9bea9;          /* Solid, clearly visible warm border */
     --border-strong: #94a3b8;
     --border-focus: #10b981;
 
@@ -218,12 +218,12 @@ body {
     background-attachment: fixed !important;
 }
 
-/* Light Theme Component Harmony */
+/* Light Theme Component Harmony - Crisp Borders & High Visibility */
 [data-theme="light"] header,
 html:not([data-theme="dark"]) header {
-    background: rgba(255, 255, 255, 0.95) !important;
-    border-bottom: 1.5px solid #cbd5e1 !important;
-    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04) !important;
+    background: rgba(255, 255, 255, 0.96) !important;
+    border-bottom: 1.5px solid #c9bea9 !important;
+    box-shadow: 0 2px 10px rgba(24, 21, 18, 0.05) !important;
 }
 
 [data-theme="light"] .card,
@@ -231,10 +231,36 @@ html:not([data-theme="dark"]) header {
 [data-theme="light"] .listing-card,
 [data-theme="light"] .creation-card,
 [data-theme="light"] .auth-card,
-html:not([data-theme="dark"]) .card {
+[data-theme="light"] .sidebar,
+[data-theme="light"] .filters-card,
+[data-theme="light"] .info-panel,
+[data-theme="light"] .image-showcase,
+[data-theme="light"] .seller-card,
+[data-theme="light"] .specs-box,
+[data-theme="light"] .description-block,
+[data-theme="light"] .settings-box,
+html:not([data-theme="dark"]) .card,
+html:not([data-theme="dark"]) .product-card,
+html:not([data-theme="dark"]) .listing-card,
+html:not([data-theme="dark"]) .sidebar,
+html:not([data-theme="dark"]) .info-panel,
+html:not([data-theme="dark"]) .image-showcase,
+html:not([data-theme="dark"]) .seller-card,
+html:not([data-theme="dark"]) .specs-box,
+html:not([data-theme="dark"]) .settings-box {
     background: #ffffff !important;
-    border: 1.5px solid #cbd5e1 !important;
-    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06) !important;
+    border: 1.5px solid #c9bea9 !important;
+    box-shadow: 0 2px 8px -1px rgba(24, 21, 18, 0.08), 0 4px 14px -2px rgba(24, 21, 18, 0.06) !important;
+}
+
+[data-theme="light"] .card:hover,
+[data-theme="light"] .product-card:hover,
+[data-theme="light"] .listing-card:hover,
+html:not([data-theme="dark"]) .card:hover,
+html:not([data-theme="dark"]) .product-card:hover,
+html:not([data-theme="dark"]) .listing-card:hover {
+    border-color: #10b981 !important;
+    box-shadow: 0 10px 24px -4px rgba(24, 21, 18, 0.14), 0 0 0 1.5px #10b981 !important;
 }
 
 [data-theme="light"] .modern-input,
@@ -242,19 +268,44 @@ html:not([data-theme="dark"]) .card {
 [data-theme="light"] input[type="number"],
 [data-theme="light"] input[type="email"],
 [data-theme="light"] input[type="password"],
+[data-theme="light"] input[type="tel"],
 [data-theme="light"] textarea,
 [data-theme="light"] select,
-html:not([data-theme="dark"]) .modern-input {
+[data-theme="light"] .search-input,
+html:not([data-theme="dark"]) .modern-input,
+html:not([data-theme="dark"]) .search-input {
     background: #ffffff !important;
-    border: 1.5px solid #cbd5e1 !important;
-    color: #0f172a !important;
+    border: 1.5px solid #c9bea9 !important;
+    color: #181512 !important;
 }
 
 [data-theme="light"] .modern-input:focus,
-html:not([data-theme="dark"]) .modern-input:focus {
+[data-theme="light"] input[type="text"]:focus,
+[data-theme="light"] input[type="number"]:focus,
+[data-theme="light"] input[type="email"]:focus,
+[data-theme="light"] input[type="password"]:focus,
+[data-theme="light"] input[type="tel"]:focus,
+[data-theme="light"] textarea:focus,
+[data-theme="light"] select:focus,
+[data-theme="light"] .search-input:focus,
+html:not([data-theme="dark"]) .modern-input:focus,
+html:not([data-theme="dark"]) .search-input:focus {
     border-color: #10b981 !important;
     background: #ffffff !important;
-    box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.15) !important;
+    box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.22) !important;
+}
+
+[data-theme="light"] .modal-box,
+[data-theme="light"] .dialog-box,
+[data-theme="light"] .dropdown-menu,
+[data-theme="light"] .user-dropdown,
+html:not([data-theme="dark"]) .modal-box,
+html:not([data-theme="dark"]) .dialog-box,
+html:not([data-theme="dark"]) .dropdown-menu,
+html:not([data-theme="dark"]) .user-dropdown {
+    background: #ffffff !important;
+    border: 1.5px solid #c9bea9 !important;
+    box-shadow: 0 16px 36px -4px rgba(24, 21, 18, 0.18) !important;
 }
 
 [data-theme="light"] .price-tag,
@@ -266,9 +317,9 @@ html:not([data-theme="dark"]) .card-price {
 
 [data-theme="light"] .trust-banner,
 html:not([data-theme="dark"]) .trust-banner {
-    background: #e2e8f0 !important;
-    border-bottom: 1px solid #cbd5e1 !important;
-    color: #334155 !important;
+    background: #e2dac9 !important;
+    border-bottom: 1px solid #c9bea9 !important;
+    color: #3d362c !important;
 }
 
 /* ==========================================================================

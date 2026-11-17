@@ -137,6 +137,18 @@ public static class DatabaseSchemaInitializer
         TryExecute(db, @"CREATE INDEX IF NOT EXISTS IX_Notifications_UserId_IsRead_CreatedAt ON Notifications(UserId, IsRead, CreatedAt);");
         TryExecute(db, @"CREATE INDEX IF NOT EXISTS IX_Reviews_TargetUserId ON Reviews(TargetUserId);");
         TryExecute(db, @"CREATE INDEX IF NOT EXISTS IX_SiteAnnouncements_Active ON SiteAnnouncements(IsActive, TargetPage, Placement, CreatedAt);");
+
+        // Очищення тестового бренду MarinRicci та пов'язаних тестових даних
+        TryExecute(db, @"UPDATE Listings SET BrandId = NULL WHERE BrandId IN (SELECT Id FROM Brands WHERE Name LIKE '%MarinRicci%' OR InstagramUrl LIKE '%marinaricci%');");
+        TryExecute(db, @"DELETE FROM Brands WHERE Name LIKE '%MarinRicci%' OR InstagramUrl LIKE '%marinaricci%';");
+        TryExecute(db, @"UPDATE Listings SET VideoUrl = NULL WHERE VideoUrl LIKE '%marinaricci%';");
+        TryExecute(db, @"UPDATE Listings SET Description = REPLACE(REPLACE(Description, 'https://www.instagram.com/marinaricci.brand?rpxt=MTRwamhlemd1YjB1', ''), 'MarinRicci Brand', '') WHERE Description LIKE '%MarinRicci%' OR Description LIKE '%marinaricci%';");
+
+        // Нормалізація номерів телефонів та стану сповіщень Telegram
+        TryExecute(db, @"UPDATE Users SET PhoneNumber = '+38' || SUBSTR(PhoneNumber, 2) WHERE PhoneNumber LIKE '+0%';");
+        TryExecute(db, @"UPDATE Users SET PhoneNumber = '+38' || PhoneNumber WHERE PhoneNumber LIKE '0%' AND LENGTH(PhoneNumber) = 10;");
+        TryExecute(db, @"UPDATE Users SET ReceiveTelegramNotifications = 0 WHERE TelegramChatId = 0 AND ReceiveTelegramNotifications = 1;");
+        TryExecute(db, @"UPDATE Users SET IsPhoneVerified = 0 WHERE TelegramChatId = 0 AND Role != 'Admin';");
     }
 
     private static void EnsurePostgresSchema(AppDbContext db)
@@ -256,6 +268,18 @@ public static class DatabaseSchemaInitializer
         TryExecute(db, @"CREATE INDEX IF NOT EXISTS ""IX_Notifications_UserId_IsRead_CreatedAt"" ON ""Notifications""(""UserId"", ""IsRead"", ""CreatedAt"");");
         TryExecute(db, @"CREATE INDEX IF NOT EXISTS ""IX_Reviews_TargetUserId"" ON ""Reviews""(""TargetUserId"");");
         TryExecute(db, @"CREATE INDEX IF NOT EXISTS ""IX_SiteAnnouncements_Active"" ON ""SiteAnnouncements""(""IsActive"", ""TargetPage"", ""Placement"", ""CreatedAt"");");
+
+        // Очищення тестового бренду MarinRicci та пов'язаних тестових даних
+        TryExecute(db, @"UPDATE ""Listings"" SET ""BrandId"" = NULL WHERE ""BrandId"" IN (SELECT ""Id"" FROM ""Brands"" WHERE ""Name"" ILIKE '%MarinRicci%' OR ""InstagramUrl"" ILIKE '%marinaricci%');");
+        TryExecute(db, @"DELETE FROM ""Brands"" WHERE ""Name"" ILIKE '%MarinRicci%' OR ""InstagramUrl"" ILIKE '%marinaricci%';");
+        TryExecute(db, @"UPDATE ""Listings"" SET ""VideoUrl"" = NULL WHERE ""VideoUrl"" ILIKE '%marinaricci%';");
+        TryExecute(db, @"UPDATE ""Listings"" SET ""Description"" = REPLACE(REPLACE(""Description"", 'https://www.instagram.com/marinaricci.brand?rpxt=MTRwamhlemd1YjB1', ''), 'MarinRicci Brand', '') WHERE ""Description"" ILIKE '%MarinRicci%' OR ""Description"" ILIKE '%marinaricci%';");
+
+        // Нормалізація номерів телефонів та стану сповіщень Telegram
+        TryExecute(db, @"UPDATE ""Users"" SET ""PhoneNumber"" = '+38' || SUBSTRING(""PhoneNumber"", 2) WHERE ""PhoneNumber"" LIKE '+0%';");
+        TryExecute(db, @"UPDATE ""Users"" SET ""PhoneNumber"" = '+38' || ""PhoneNumber"" WHERE ""PhoneNumber"" LIKE '0%' AND LENGTH(""PhoneNumber"") = 10;");
+        TryExecute(db, @"UPDATE ""Users"" SET ""ReceiveTelegramNotifications"" = FALSE WHERE ""TelegramChatId"" = 0 AND ""ReceiveTelegramNotifications"" = TRUE;");
+        TryExecute(db, @"UPDATE ""Users"" SET ""IsPhoneVerified"" = FALSE WHERE ""TelegramChatId"" = 0 AND ""Role"" != 'Admin';");
     }
 
     private static void TryExecute(AppDbContext db, string sql)

@@ -40,11 +40,12 @@
             --primary: #0f172a;
             --primary-light: #10b981;
             --surface: #ffffff;
-            --bg-color: #f1f5f9;
-            --text-main: #0f172a;
-            --text-muted: #64748b;
-            --border-color: #cbd5e1;
-            --trust-bg: #e2e8f0;
+            --bg-color: #efe9de;
+            --text-main: #181512;
+            --text-muted: #665e52;
+            --border-color: #c9bea9;
+            --trust-bg: #e2dac9;
+            --card-shadow: 0 2px 8px -1px rgba(24, 21, 18, 0.08), 0 4px 16px -2px rgba(24, 21, 18, 0.06);
         }
 
         [data-theme="dark"] {
@@ -2788,7 +2789,7 @@
                             <div class="reviews-top-row" onclick="toggleSellerReviews()">
                                 <div class="reviews-score-info">
                                     <span id="sellerAvgStars" style="display:inline-flex;align-items:center;gap:2px;"></span>
-                                    <span id="sellerAvgRating" style="font-weight: 800; font-size: 1.08rem; color: var(--text-main);">0.0</span>
+                                    <span id="sellerAvgRating" style="font-weight: 800; font-size: 1.08rem; color: var(--text-main);">—</span>
                                     <span id="sellerTotalReviews" style="color: var(--text-muted); font-size: 0.85rem;">(0 відгуків)</span>
                                 </div>
                                 <div class="reviews-actions-right">
@@ -4673,9 +4674,10 @@
                         const res = await fetch(`/api/reviews/user/${sellerId}`);
                         const data = await res.json();
 
-                        document.getElementById('sellerAvgRating').innerText = data.averageRating;
-                        document.getElementById('sellerTotalReviews').innerText = formatReviewsCount(data.totalReviews);
-                        document.getElementById('sellerAvgStars').innerHTML = renderStars(data.averageRating);
+                        const hasRev = !!(data.totalReviews && data.totalReviews > 0);
+                        document.getElementById('sellerAvgRating').innerText = hasRev ? Number(data.averageRating || 0).toFixed(1) : '—';
+                        document.getElementById('sellerTotalReviews').innerText = hasRev ? formatReviewsCount(data.totalReviews) : '(0 відгуків)';
+                        document.getElementById('sellerAvgStars').innerHTML = hasRev ? renderStars(data.averageRating) : '<span style="font-size:0.75rem;color:var(--text-muted);font-weight:700;">Новий продавець</span>';
 
                         const list = document.getElementById('sellerReviewsList');
                         if (!data.reviews.length) {

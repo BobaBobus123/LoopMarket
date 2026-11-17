@@ -51,19 +51,19 @@
 
     <style>
         :root {
-            --primary: #0f172a;
+            --primary: #181512;
             --primary-light: #10b981;
             --primary-hover: #059669;
             --primary-soft: rgba(16, 185, 129, 0.1);
             --surface: #ffffff;
-            --surface-glass: rgba(255, 255, 255, 0.88);
-            --bg-color: #f6f8fa;
-            --text-main: #0f172a;
-            --text-muted: #64748b;
-            --border-color: #e2e8f0;
-            --card-shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.05);
-            --card-shadow-hover: 0 16px 32px -4px rgba(15, 23, 42, 0.12);
-            --trust-bg: #f1f5f9;
+            --surface-glass: rgba(255, 255, 255, 0.96);
+            --bg-color: #efe9de;
+            --text-main: #181512;
+            --text-muted: #665e52;
+            --border-color: #c9bea9;
+            --card-shadow: 0 2px 8px -1px rgba(24, 21, 18, 0.08), 0 4px 16px -2px rgba(24, 21, 18, 0.06);
+            --card-shadow-hover: 0 12px 28px -4px rgba(24, 21, 18, 0.14), 0 0 0 1.5px #10b981;
+            --trust-bg: #e2dac9;
         }
 
         [data-theme="dark"] {
@@ -1001,7 +1001,7 @@
             background: var(--surface);
             border-radius: 18px;
             padding: 26px;
-            border: 1px solid var(--border-color);
+            border: 1.5px solid var(--border-color);
             position: sticky;
             top: 86px;
             box-shadow: var(--card-shadow);
@@ -1310,7 +1310,7 @@
             overflow: hidden;
             display: flex;
             flex-direction: column;
-            border: 1px solid var(--border-color);
+            border: 1.5px solid var(--border-color);
             box-shadow: var(--card-shadow);
             transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
             position: relative;
@@ -1323,7 +1323,7 @@
         .card:hover {
             transform: translateY(-5px);
             box-shadow: var(--card-shadow-hover);
-            border-color: #cbd5e1;
+            border-color: rgba(16, 185, 129, 0.55);
         }
 
         .card-sold {
@@ -1337,6 +1337,7 @@
             height: 200px;
             flex: 0 0 200px;
             background-color: var(--bg-color);
+            border-bottom: 1px solid var(--border-color);
             cursor: pointer;
         }
 
@@ -3114,14 +3115,6 @@
     </style>
 </head>
 <body class="loop-home-page">
-    <!-- TOP BETA & LEGAL COMPLIANCE BAR -->
-    <div id="topBetaNotice" style="background: linear-gradient(90deg, #090d16 0%, #1e293b 100%); color: #cbd5e1; font-size: 0.78rem; padding: 7px 16px; border-bottom: 1px solid rgba(16, 185, 129, 0.25); text-align: center; display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; z-index: 1001; position: relative;">
-        <span style="background: rgba(16, 185, 129, 0.2); color: #10b981; font-weight: 800; padding: 2px 8px; border-radius: 6px; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.5px; border: 1px solid rgba(16, 185, 129, 0.35);">Відкрита бета</span>
-        <span>LoopMarket працює у режимі відкритого некомерційного тестування. Публікація оголошень та всі функції для покупців і продавців — <b>безкоштовні</b>.</span>
-        <a href="/terms.html" style="color: #38bdf8; text-decoration: underline; font-weight: 700; margin-left: 4px;">Умови платформи</a>
-        <span style="opacity: 0.5;">•</span>
-        <a href="/safety.html" style="color: #38bdf8; text-decoration: underline; font-weight: 700;">Центр безпеки</a>
-    </div>
     <header>
         <div class="header-content">
             <a href="/index.html" class="logo">
