@@ -26,7 +26,7 @@ public class ComplaintsController : ControllerBase
     /// </summary>
     [HttpPost]
     [Authorize]
-    [EnableRateLimiting("CreateListingLimit")]
+    [EnableRateLimiting("ComplaintsLimit")]
     public async Task<IActionResult> CreateComplaint([FromBody] CreateComplaintDto dto)
     {
         var userIdStr = User.FindFirstValue(ClaimTypes.NameIdentifier);
@@ -44,6 +44,35 @@ public class ComplaintsController : ControllerBase
         if (targetUser == null)
         {
             return NotFound(new { error = "Користувача, на якого подається скарга, не знайдено." });
+        }
+
+        // 🛡️ 1. Захист від флуду: не більше 3 скарг за 10 хвилин від одного користувача
+        var recentUserComplaintsCount = await _context.Complaints
+            .CountAsync(c => c.ReporterId == currentUserId && c.CreatedAt >= DateTime.UtcNow.AddMinutes(-10));
+        if (recentUserComplaintsCount >= 3)
+        {
+            return StatusCode(429, new { error = "Забагато звернень. Задля безпеки встановлено ліміт: не більше 3 скарг за 10 хвилин. Спробуйте пізніше." });
+        }
+
+        // 🛡️ 2. Захист від дублікатів: якщо скарга на це ж оголошення вже на розгляді
+        if (dto.ListingId.HasValue && dto.ListingId.Value > 0)
+        {
+            var existingListingComplaint = await _context.Complaints
+                .AnyAsync(c => c.ReporterId == currentUserId && c.ListingId == dto.ListingId.Value && c.Status == ComplaintStatus.Pending);
+            if (existingListingComplaint)
+            {
+                return BadRequest(new { error = "Ви вже подали скаргу на це оголошення. Вона наразі розглядається модератором." });
+            }
+        }
+        else
+        {
+            // 🛡️ 3. Захист від дублікатів: якщо скарга на цього ж користувача вже на розгляді
+            var existingUserComplaint = await _context.Complaints
+                .AnyAsync(c => c.ReporterId == currentUserId && c.TargetUserId == dto.TargetUserId && !c.ListingId.HasValue && c.Status == ComplaintStatus.Pending);
+            if (existingUserComplaint)
+            {
+                return BadRequest(new { error = "Ви вже подали скаргу на цього користувача. Вона очікує перевірки службою безпеки." });
+            }
         }
 
         var complaint = new Complaint

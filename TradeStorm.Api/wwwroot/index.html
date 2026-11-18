@@ -3,6 +3,13 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <!-- Favicon & App Icons -->
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <link rel="icon" type="image/x-icon" href="/favicon.ico">
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+    <link rel="manifest" href="/site.webmanifest">
     <title>Loop Market | Маркетплейс оголошень</title>
     <meta name="description" content="LoopMarket — сучасний український маркетплейс брендового одягу, взуття, техніки та послуг. Безпечні покупки, швидка доставка Новою Поштою та верифіковані продавці.">
     
@@ -2402,7 +2409,7 @@
         .logo-circle {
             width: 38px;
             height: 38px;
-            background: linear-gradient(135deg, #10b981 0%, #2563eb 100%);
+             border: 1px solid rgba(16, 185, 129, 0.45); 
             border-radius: 11px;
             display: flex;
             align-items: center;
@@ -3960,6 +3967,8 @@
                 }
             })
             .catch(() => {});
+        } else {
+            localStorage.removeItem('loopFavorites');
         }
 
         let allListings = [];
@@ -4058,12 +4067,28 @@
             }
         }
 
-        function getFavorites() { return JSON.parse(localStorage.getItem('loopFavorites') || '[]'); }
+        function getFavorites() {
+            const curToken = localStorage.getItem('loopToken') || localStorage.getItem('token') || (typeof token !== 'undefined' ? token : null);
+            if (!curToken) return [];
+            return JSON.parse(localStorage.getItem('loopFavorites') || '[]');
+        }
 
         window.toggleFavorite = async function (id, event) {
             if (event) {
                 event.stopPropagation();
                 event.preventDefault();
+            }
+            const curToken = localStorage.getItem('loopToken') || localStorage.getItem('token') || (typeof token !== 'undefined' ? token : null);
+            if (!curToken) {
+                if (typeof LoopToast !== 'undefined') {
+                    LoopToast.info('Будь ласка, увійдіть в акаунт, щоб зберігати товари в обране');
+                } else {
+                    alert('Будь ласка, увійдіть в акаунт, щоб зберігати товари в обране');
+                }
+                setTimeout(() => {
+                    window.location.href = '/login.html?returnUrl=' + encodeURIComponent(window.location.pathname + window.location.search);
+                }, 1000);
+                return;
             }
             const numId = Number(id);
             let favs = (JSON.parse(localStorage.getItem('loopFavorites') || '[]')).map(Number);
@@ -4085,15 +4110,12 @@
                 LoopToast.success(isFav ? "Видалено з обраного" : "Додано в обране");
             }
 
-            const curToken = localStorage.getItem('loopToken') || localStorage.getItem('token') || token;
-            if (curToken) {
-                try {
-                    await fetch('/api/favorites/' + numId, {
-                        method: 'POST',
-                        headers: { 'Authorization': 'Bearer ' + curToken }
-                    });
-                } catch(e) {}
-            }
+            try {
+                await fetch('/api/favorites/' + numId, {
+                    method: 'POST',
+                    headers: { 'Authorization': 'Bearer ' + curToken }
+                });
+            } catch(e) {}
         };
 
         window.allCategoriesTree = [];
@@ -4218,7 +4240,7 @@
 
                 function getCardMediaHtml(item) {
             const rawImg = item.imageUrl ? item.imageUrl.split(';')[0].trim() : '';
-            const hasRealImg = Boolean(rawImg && !rawImg.includes('placeholder') && !rawImg.includes('no-photo'));
+            const hasRealImg = Boolean(rawImg && !rawImg.includes('placeholder') && !rawImg.includes('no-photo') && !rawImg.endsWith('sample.png'));
             const videoUrl = (item.videoUrl && item.videoUrl.trim()) || '';
 
             if (hasRealImg) {
@@ -4281,7 +4303,7 @@
 
         function createCardHtml(item, delayIndex = 0) {
             const rawImg = item.imageUrl ? item.imageUrl.split(';')[0].trim() : '';
-            const hasRealImg = Boolean(rawImg && !rawImg.includes('placeholder') && !rawImg.includes('no-photo'));
+            const hasRealImg = Boolean(rawImg && !rawImg.includes('placeholder') && !rawImg.includes('no-photo') && !rawImg.endsWith('sample.png'));
             const hasVideo = Boolean(item.videoUrl && item.videoUrl.trim());
             const imgUrl = hasRealImg ? rawImg : (isItemService(item) ? '/images/placeholder-service.svg' : '/images/placeholder.svg');
             const locationText = item.location ? item.location.split(',')[0].trim() : 'Кременчук';
@@ -4749,13 +4771,16 @@
                 vipSection.style.display = isVipVisible ? 'block' : 'none';
             }
 
-            // УНИКНЕННЯ ДУБЛЮВАННЯ: якщо вгорі вже показано VIP-блок, в основній сітці нижче не дублюємо ті самі товари
-            let displayListings = filtered;
+            // Уникнення дублювання: якщо вгорі вже увімкнено окрему VIP-карусель, в основній сітці нижче не дублюємо ті самі товари
+            let displayListings = [...filtered];
             if (isVipVisible) {
                 displayListings = filtered.filter(item => !(item.isFeatured && !isItemService(item)));
             }
 
-            // Сортування: якщо є пошуковий запит — показувати найбільш точні збіги в назві НАЙПЕРШИМИ
+            // Сортування:
+            // 1. Пошуковий запит (найбільш точні збіги в назві НАЙПЕРШИМИ)
+            // 2. Якщо VIP-секція прихована (пошук / категорія) — показувати VIP товари першими в сітці
+            // 3. За вибраним критерієм (ціна / дата створення)
             displayListings.sort((a, b) => {
                 if (query) {
                     const scoreA = getSearchRelevance(a, query);
@@ -4767,6 +4792,7 @@
                     const featB = b.isFeatured ? 1 : 0;
                     if (featA !== featB) return featB - featA;
                 }
+
                 if (sortBy === 'price_asc') {
                     return a.price - b.price;
                 } else if (sortBy === 'price_desc') {

@@ -58,9 +58,151 @@
     </script>
     <style>
         body { opacity: 1 !important; }
+
+        /* ADMIN SUPPORT CHAT CONSOLE */
+        .support-console-grid {
+            display: grid;
+            grid-template-columns: 350px 1fr;
+            gap: 16px;
+            height: 720px;
+            background: var(--surface);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+        }
+        @media (max-width: 960px) {
+            .support-console-grid {
+                grid-template-columns: 1fr;
+                height: auto;
+            }
+        }
+        .support-users-sidebar {
+            border-right: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            background: var(--bg-surface, var(--surface));
+            height: 100%;
+        }
+        .support-users-filter {
+            padding: 12px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .support-users-list {
+            overflow-y: auto;
+            flex: 1;
+        }
+        .support-user-card {
+            padding: 12px 14px;
+            border-bottom: 1px solid var(--border-color);
+            cursor: pointer;
+            transition: background 0.15s ease;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .support-user-card:hover {
+            background: rgba(16, 185, 129, 0.06);
+        }
+        .support-user-card.active {
+            background: rgba(16, 185, 129, 0.12);
+            border-left: 3px solid #10b981;
+        }
+        .support-chat-pane {
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            background: var(--background);
+        }
+        .support-chat-header {
+            padding: 12px 18px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--surface);
+        }
+        .support-quick-toolbar {
+            padding: 8px 14px;
+            background: rgba(15, 23, 42, 0.02);
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+            white-space: nowrap;
+        }
+        .support-quick-btn {
+            font-size: 0.76rem;
+            padding: 5px 10px;
+            border-radius: 6px;
+            border: 1px solid var(--border-color);
+            background: var(--surface);
+            color: var(--text-main);
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.15s;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            flex-shrink: 0;
+        }
+        .support-quick-btn:hover {
+            border-color: #10b981;
+            color: #10b981;
+            background: rgba(16, 185, 129, 0.08);
+        }
+        .support-chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 18px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            background: var(--bg-main, transparent);
+        }
+        .support-bubble {
+            max-width: 78%;
+            padding: 10px 14px;
+            border-radius: 12px;
+            font-size: 0.88rem;
+            line-height: 1.45;
+            word-break: break-word;
+        }
+        .support-bubble.incoming {
+            align-self: flex-start;
+            background: var(--surface);
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            border-bottom-left-radius: 2px;
+        }
+        .support-bubble.outgoing {
+            align-self: flex-end;
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: white;
+            border-bottom-right-radius: 2px;
+        }
+        .support-input-bar {
+            padding: 12px 16px;
+            border-top: 1px solid var(--border-color);
+            background: var(--surface);
+            display: flex;
+            gap: 10px;
+            align-items: flex-end;
+        }
+
     </style>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- Favicon & App Icons -->
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <link rel="icon" type="image/x-icon" href="/favicon.ico">
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+    <link rel="manifest" href="/site.webmanifest">
     <title>Панель оператора безпеки — LoopMarket</title>
     <link rel="stylesheet" href="/css/global.css?v=5.8">
     <link rel="stylesheet" href="/css/loop-dialogs.css">
@@ -627,7 +769,7 @@
     <header class="admin-header">
         <div style="display: flex; align-items: center; gap: 14px;">
             <a href="/index.html" class="admin-brand">
-                <div class="logo-circle" style="width: 38px; height: 38px; font-size: 1.2rem; background: var(--admin-primary); color: white; display: flex; align-items: center; justify-content: center; border-radius: 10px; font-weight: 800;">L</div>
+                <div class="logo-circle">L</div>
                 <div>
                     <div style="font-weight: 800; font-size: 1.1rem; line-height: 1.2;">Loop<span style="color: #10b981;">Market</span></div>
                     <div style="font-size: 0.72rem; color: var(--text-muted); font-weight: 600;">Центр керування та безпеки</div>
@@ -729,8 +871,12 @@
         <!-- TABS BAR -->
         <div class="admin-tabs">
             <button class="admin-tab active" onclick="switchAdminTab('complaints')">
-                <svg class="loop-svg-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg> Скарги та Підтримка
+                <svg class="loop-svg-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg> Скарги та Модерація
                 <span class="tab-badge danger" id="complaintsTabBadge" style="display: none;">0</span>
+            </button>
+            <button class="admin-tab" onclick="switchAdminTab('support')">
+                <svg class="loop-svg-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#06b6d4" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg> Чат підтримки та Спори
+                <span class="tab-badge" id="supportTabBadge" style="display: none; background: #06b6d4;">0</span>
             </button>
             <button class="admin-tab" onclick="switchAdminTab('users')">
                 <svg class="loop-svg-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg> Користувачі та Модерація
@@ -778,6 +924,89 @@
 
             <div id="complaintsContainer" class="complaints-grid">
                 <div style="padding: 40px; text-align: center; color: var(--text-muted); grid-column: 1 / -1;">Завантаження скарг...</div>
+            </div>
+        </section>
+
+
+        <!-- TAB: SUPPORT & DISPUTES CONSOLE -->
+        <section id="panel-support" class="tab-panel">
+            <div class="panel-toolbar">
+                <div style="font-weight: 800; font-size: 1.15rem; display: flex; align-items: center; gap: 8px;">
+                    <svg class="loop-svg-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#06b6d4" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg> 
+                    Консоль підтримки та вирішення спорів
+                </div>
+                <div style="display: flex; gap: 10px; align-items: center;">
+                    <button class="btn-action primary" onclick="loadSupportConsole()"><svg class="loop-svg-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg> Оновити чати</button>
+                </div>
+            </div>
+
+            <div class="support-console-grid">
+                <!-- LEFT SIDEBAR: USERS -->
+                <div class="support-users-sidebar">
+                    <div class="support-users-filter">
+                        <div class="search-input-wrap" style="width: 100%;">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                            <input type="text" id="supportUserSearch" class="search-input" placeholder="Пошук клієнта..." oninput="filterSupportUsers()">
+                        </div>
+                        <div style="display: flex; gap: 6px; font-size: 0.78rem;">
+                            <button type="button" class="btn-action neutral" id="supportFilterAll" onclick="setSupportFilter('all')" style="flex: 1; padding: 4px; font-size: 0.75rem; justify-content: center; background: rgba(16,185,129,0.15); color: #10b981; font-weight: 700;">Всі</button>
+                            <button type="button" class="btn-action neutral" id="supportFilterUnread" onclick="setSupportFilter('unread')" style="flex: 1; padding: 4px; font-size: 0.75rem; justify-content: center;">Непрочитані</button>
+                            <button type="button" class="btn-action neutral" id="supportFilterDisputes" onclick="setSupportFilter('disputes')" style="flex: 1; padding: 4px; font-size: 0.75rem; justify-content: center;">Спори ⚖️</button>
+                        </div>
+                    </div>
+                    <div class="support-users-list" id="supportUsersContainer">
+                        <div style="padding: 30px 16px; text-align: center; color: var(--text-muted); font-size: 0.85rem;">Завантаження звернень...</div>
+                    </div>
+                </div>
+
+                <!-- RIGHT PANE: ACTIVE CHAT -->
+                <div class="support-chat-pane" id="supportChatPane">
+                    <div id="supportEmptyState" style="display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%; color: var(--text-muted); text-align: center; padding: 30px;">
+                        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="opacity: 0.4; margin-bottom: 12px;"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                        <div style="font-weight: 700; font-size: 1rem; color: var(--text-main); margin-bottom: 4px;">Оберіть звернення зі списку зліва</div>
+                        <div style="font-size: 0.82rem; max-width: 320px;">Тут відображатиметься повна історія повідомлень клієнта з підтримкою та інструменти арбітражу.</div>
+                    </div>
+
+                    <div id="supportActiveConversation" style="display: none; flex-direction: column; height: 100%;">
+                        <div class="support-chat-header">
+                            <div style="display: flex; align-items: center; gap: 12px;">
+                                <div id="supportActiveAvatar" style="width: 38px; height: 38px; border-radius: 50%; background: rgba(37,99,235,0.15); color: #2563eb; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 1rem;">U</div>
+                                <div>
+                                    <div style="font-weight: 700; font-size: 0.95rem; display: flex; align-items: center; gap: 8px;">
+                                        <span id="supportActiveName">Користувач</span>
+                                        <span id="supportActiveBadge" style="font-size: 0.7rem; padding: 1px 6px; border-radius: 4px; font-weight: 700;">Покупець</span>
+                                    </div>
+                                    <div style="font-size: 0.75rem; color: var(--text-muted);" id="supportActiveContacts">user@mail.com • +380...</div>
+                                </div>
+                            </div>
+                            <div style="display: flex; gap: 8px;">
+                                <a id="supportActiveProfileLink" href="#" target="_blank" class="btn-action neutral" style="font-size: 0.75rem; padding: 5px 10px;">Профіль</a>
+                            </div>
+                        </div>
+
+                        <!-- 1-CLICK RESOLUTION TOOLBAR -->
+                        <div class="support-quick-toolbar">
+                            <span style="font-size: 0.75rem; font-weight: 800; color: var(--text-muted); display: inline-flex; align-items: center; gap: 4px;">АРБІТРАЖ:</span>
+                            <button type="button" class="support-quick-btn" onclick="sendDisputeResolution('buyer')" title="Надіслати рішення на користь покупця">⚖️ Повернення коштів покупцю</button>
+                            <button type="button" class="support-quick-btn" onclick="sendDisputeResolution('seller')" title="Надіслати рішення на користь продавця">📦 Виплата продавцю</button>
+                            <button type="button" class="support-quick-btn" onclick="sendDisputeResolution('photos')" title="Запит доказів та ТТН">📸 Запит фото / ТТН</button>
+                            <button type="button" class="support-quick-btn" onclick="sendDisputeResolution('escrow')" title="Нагадати про безпечну угоду">🛡️ Угода під захистом</button>
+                            <button type="button" class="support-quick-btn" onclick="sendDisputeResolution('warning')" title="Попередити про правила">⚠️ Попередження</button>
+                        </div>
+
+                        <!-- MESSAGES STREAM -->
+                        <div class="support-chat-messages" id="supportMessagesContainer">
+                        </div>
+
+                        <!-- INPUT BAR -->
+                        <form class="support-input-bar" onsubmit="handleSupportSend(event)">
+                            <textarea id="supportReplyInput" class="form-input" placeholder="Напишіть відповідь від імені Служби підтримки LoopMarket (Ctrl+Enter для відправки)..." rows="2" style="resize: none; flex: 1; font-size: 0.88rem; min-height: 54px;" onkeydown="if(event.ctrlKey && event.key === 'Enter'){ handleSupportSend(event); }"></textarea>
+                            <button type="submit" class="btn-action primary" id="btnSendSupportReply" style="height: 54px; padding: 0 18px; font-weight: 700;">
+                                ${LoopIcons.svg('send', { size: 16 })} Надіслати
+                            </button>
+                        </form>
+                    </div>
+                </div>
             </div>
         </section>
 
@@ -2220,6 +2449,7 @@
             if (panel) panel.classList.add('active');
 
             if (tabKey === 'complaints') loadComplaints();
+            if (tabKey === 'support') loadSupportConsole();
             if (tabKey === 'users') loadUsers();
             if (tabKey === 'listings') loadListings();
             if (tabKey === 'orders') loadOrders();
@@ -2353,6 +2583,9 @@
                             </div>` : ''}
 
                         <div class="complaint-actions">
+                            <button class="btn-action primary" onclick="openSupportChatForUser(${c.reporterId})" title="Відкрити живий чат підтримки з автором">
+                                ${LoopIcons.svg('chat', { size: 14 })} Чат з клієнтом
+                            </button>
                             <button class="btn-action primary" onclick="openReplyModal(${c.id}, '${escapeHtml(c.reporterName || c.reporterEmail || 'Користувач')}', '${escapeHtml(c.reason)}')">
                                 ${LoopIcons.svg('chat', { size: 14 })} Відповісти в системі
                             </button>
@@ -5318,6 +5551,268 @@ async function loadAnnouncementsList() {
                 alert('Помилка: ' + err.message);
             }
         }
+</script>
+<script>
+
+        // ==========================================
+        // 🛡️ КОНСОЛЬ ПІДТРИМКИ ТА СПОРІВ LoopMarket
+        // ==========================================
+        let allSupportUsers = [];
+        let activeSupportUserId = null;
+        let supportCurrentFilter = 'all';
+
+        async function loadSupportConsole() {
+            try {
+                const res = await adminFetch('/api/messages/support/dialogs', {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                if (res.ok) {
+                    allSupportUsers = await res.json();
+                    
+                    // Update tab badge
+                    const unreadTotal = (allSupportUsers || []).reduce((acc, u) => acc + (u.unreadCount || 0), 0);
+                    const badge = document.getElementById('supportTabBadge');
+                    if (badge) {
+                        if (unreadTotal > 0) {
+                            badge.innerText = unreadTotal;
+                            badge.style.display = 'inline-block';
+                        } else {
+                            badge.style.display = 'none';
+                        }
+                    }
+
+                    renderSupportUsersList();
+
+                    // If a user was active, re-select to refresh messages
+                    if (activeSupportUserId) {
+                        selectSupportUser(activeSupportUserId, true);
+                    }
+                }
+            } catch (e) {
+                console.error("Error loading support console:", e);
+            }
+        }
+
+        function setSupportFilter(filter) {
+            supportCurrentFilter = filter;
+            ['all', 'unread', 'disputes'].forEach(f => {
+                const b = document.getElementById('supportFilter' + f.charAt(0).toUpperCase() + f.slice(1));
+                if (b) {
+                    if (f === filter) {
+                        b.style.background = 'rgba(16,185,129,0.15)';
+                        b.style.color = '#10b981';
+                        b.style.fontWeight = '700';
+                    } else {
+                        b.style.background = '';
+                        b.style.color = '';
+                        b.style.fontWeight = 'normal';
+                    }
+                }
+            });
+            renderSupportUsersList();
+        }
+
+        function filterSupportUsers() {
+            renderSupportUsersList();
+        }
+
+        function renderSupportUsersList() {
+            const container = document.getElementById('supportUsersContainer');
+            if (!container) return;
+
+            const q = (document.getElementById('supportUserSearch')?.value || '').toLowerCase().trim();
+            let filtered = allSupportUsers || [];
+
+            if (supportCurrentFilter === 'unread') {
+                filtered = filtered.filter(u => u.unreadCount > 0);
+            } else if (supportCurrentFilter === 'disputes') {
+                filtered = filtered.filter(u => u.hasOpenDispute || (u.lastMessage && u.lastMessage.toLowerCase().includes('спір')));
+            }
+
+            if (q) {
+                filtered = filtered.filter(u => {
+                    const n = `${u.firstName || ''} ${u.lastName || ''} ${u.email || ''} ${u.phoneNumber || ''}`.toLowerCase();
+                    return n.includes(q);
+                });
+            }
+
+            if (!filtered.length) {
+                container.innerHTML = `
+                    <div style="padding: 30px 16px; text-align: center; color: var(--text-muted); font-size: 0.85rem;">
+                        Звернень не знайдено
+                    </div>`;
+                return;
+            }
+
+            container.innerHTML = filtered.map(u => {
+                const isActive = u.id === activeSupportUserId;
+                const name = `${u.firstName || 'Користувач'} ${u.lastName || ''}`.trim();
+                const init = (u.firstName ? u.firstName[0] : 'U').toUpperCase();
+                const unreadBadge = u.unreadCount > 0 ? `<span style="background:#ef4444; color:white; font-size:0.7rem; font-weight:800; border-radius:10px; padding:1px 6px; margin-left:auto;">${u.unreadCount}</span>` : '';
+                const disputeBadge = u.hasOpenDispute ? `<span style="background:rgba(245,158,11,0.15); color:#f59e0b; border:1px solid rgba(245,158,11,0.3); font-size:0.65rem; font-weight:800; padding:1px 5px; border-radius:4px; margin-left:4px;">⚖️ СПІР</span>` : '';
+                const timeStr = u.lastMessageTime ? new Date(u.lastMessageTime).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '';
+
+                return `
+                    <div class="support-user-card ${isActive ? 'active' : ''}" onclick="selectSupportUser(${u.id})">
+                        <div style="width: 36px; height: 36px; border-radius: 50%; background: rgba(16,185,129,0.15); color: #10b981; display: flex; align-items: center; justify-content: center; font-weight: 800; flex-shrink: 0;">${init}</div>
+                        <div style="flex: 1; min-width: 0;">
+                            <div style="display: flex; align-items: center; gap: 4px; font-weight: 700; font-size: 0.88rem;">
+                                <span style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${escapeHtml(name)}</span>
+                                ${disputeBadge}
+                                ${unreadBadge}
+                            </div>
+                            <div style="font-size: 0.76rem; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px;">
+                                ${escapeHtml(u.lastMessage || 'Немає тексту')}
+                            </div>
+                        </div>
+                        <span style="font-size: 0.7rem; color: var(--text-muted); flex-shrink: 0;">${timeStr}</span>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        async function selectSupportUser(userId, keepScroll = false) {
+            activeSupportUserId = userId;
+            renderSupportUsersList();
+
+            document.getElementById('supportEmptyState').style.display = 'none';
+            const activeConv = document.getElementById('supportActiveConversation');
+            activeConv.style.display = 'flex';
+
+            const user = allSupportUsers.find(u => u.id === userId);
+            if (user) {
+                const name = `${user.firstName || 'Користувач'} ${user.lastName || ''}`.trim();
+                document.getElementById('supportActiveName').innerText = name;
+                document.getElementById('supportActiveAvatar').innerText = (user.firstName ? user.firstName[0] : 'U').toUpperCase();
+                document.getElementById('supportActiveContacts').innerText = `${user.email || ''} • ${formatAdminPhone(user.phoneNumber) || ''}`;
+                document.getElementById('supportActiveProfileLink').href = `/seller.html?id=${user.id}`;
+                
+                const roleBadge = document.getElementById('supportActiveBadge');
+                if (user.role === 'Admin') {
+                    roleBadge.innerText = 'Адміністратор';
+                    roleBadge.style.background = 'rgba(239,68,68,0.15)';
+                    roleBadge.style.color = '#ef4444';
+                } else if (user.role === 'Seller') {
+                    roleBadge.innerText = 'Продавець';
+                    roleBadge.style.background = 'rgba(16,185,129,0.15)';
+                    roleBadge.style.color = '#10b981';
+                } else {
+                    roleBadge.innerText = 'Покупець';
+                    roleBadge.style.background = 'rgba(37,99,235,0.15)';
+                    roleBadge.style.color = '#2563eb';
+                }
+            }
+
+            // Fetch chat history
+            try {
+                const res = await adminFetch(`/api/messages/support/history/${userId}`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                if (res.ok) {
+                    const data = await res.json();
+                    renderSupportMessages(data.messages || [], keepScroll);
+                }
+            } catch (e) {
+                console.error("Error fetching support history:", e);
+            }
+        }
+
+        function renderSupportMessages(messages, keepScroll = false) {
+            const container = document.getElementById('supportMessagesContainer');
+            if (!container) return;
+
+            if (!messages || !messages.length) {
+                container.innerHTML = `<div style="text-align: center; color: var(--text-muted); padding: 30px; font-size: 0.85rem;">Історія повідомлень порожня</div>`;
+                return;
+            }
+
+            container.innerHTML = messages.map(m => {
+                const isIncoming = m.senderId !== 30;
+                const time = new Date(m.sentAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+                return `
+                    <div class="support-bubble ${isIncoming ? 'incoming' : 'outgoing'}">
+                        <div style="font-size: 0.72rem; font-weight: 700; opacity: 0.8; margin-bottom: 2px;">
+                            ${isIncoming ? 'Клієнт' : '🛡️ Підтримка LoopMarket'} • ${time}
+                        </div>
+                        <div>${escapeHtml(m.text)}</div>
+                    </div>
+                `;
+            }).join('');
+
+            if (!keepScroll) {
+                container.scrollTop = container.scrollHeight;
+            }
+        }
+
+        async function handleSupportSend(e) {
+            if (e) e.preventDefault();
+            const input = document.getElementById('supportReplyInput');
+            if (!input) return;
+            const text = input.value.trim();
+            if (!text || !activeSupportUserId) return;
+
+            input.value = '';
+            await sendSupportMessageText(activeSupportUserId, text);
+        }
+
+        async function sendSupportMessageText(receiverId, text) {
+            const btn = document.getElementById('btnSendSupportReply');
+            if (btn) btn.disabled = true;
+
+            try {
+                const res = await adminFetch('/api/messages/support/reply', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify({
+                        receiverId: receiverId,
+                        text: text
+                    })
+                });
+
+                if (res.ok) {
+                    await selectSupportUser(receiverId, false);
+                    loadSupportConsole();
+                } else {
+                    alert("Помилка відправки повідомлення");
+                }
+            } catch (e) {
+                console.error("Error sending support reply:", e);
+            } finally {
+                if (btn) btn.disabled = false;
+            }
+        }
+
+        function sendDisputeResolution(type) {
+            if (!activeSupportUserId) return;
+
+            const templates = {
+                buyer: "🛡️ [РІШЕННЯ АРБІТРАЖУ LoopMarket]: За результатами розгляду матеріалів справи та доказів спір вирішено на користь ПОКУПЦЯ. Платіж скасовано, кошти повернено покупцю в повному обсязі.",
+                seller: "🛡️ [РІШЕННЯ АРБІТРАЖУ LoopMarket]: Товар успішно отримано покупцем та перевірено. Спір закрито на користь ПРОДАВЦЯ. Кошти розблоковано та перераховано продавцю.",
+                photos: "⚠️ [ЗАПИТ ДОКАЗІВ]: Для об'єктивного вирішення спору просимо протягом 24 годин надати сюди в чат чіткі фото товару, упаковки та фото накладної (ТТН) перевізника.",
+                escrow: "🛡️ [СЛУЖБА БЕЗПЕКИ]: Ваша угода перебуває під захистом «Loop Захист». Кошти безпечно зарезервовані. Не проводьте жодних оплат за межами платформи.",
+                warning: "⚠️ [ПОПЕРЕДЖЕННЯ МОДЕРАЦІЇ]: Виявлено порушення правил безпеки платформи (спроба переведення у сторонні канали / фішинг). Повторне порушення призведе до блокування акаунту."
+            };
+
+            const text = templates[type];
+            if (text) {
+                const input = document.getElementById('supportReplyInput');
+                if (input) {
+                    input.value = text;
+                    input.focus();
+                }
+            }
+        }
+
+        function openSupportChatForUser(userId) {
+            switchAdminTab('support');
+            setTimeout(() => {
+                selectSupportUser(userId);
+            }, 300);
+        }
+
 </script>
 </body>
 </html>

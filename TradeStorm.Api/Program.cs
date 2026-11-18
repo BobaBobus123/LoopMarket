@@ -1,4 +1,4 @@
-using System.Security.Claims;
+﻿using System.Security.Claims;
 using System.Text;
 using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
@@ -261,15 +261,37 @@ builder.Services.AddRateLimiter(options =>
                 QueueLimit = 2
             }));
 
-    // Обмеження для відправки повідомлень у чаті (90 повідомлень на хвилину)
+    // Обмеження для відправки повідомлень у чаті (45 повідомлень на хвилину)
     options.AddPolicy("MessagesLimit", httpContext =>
         RateLimitPartition.GetFixedWindowLimiter(
             httpContext.User.FindFirstValue(ClaimTypes.NameIdentifier) ?? ResolveClientIp(httpContext),
             _ => new FixedWindowRateLimiterOptions
             {
-                PermitLimit = isTestEnvironment ? 5000 : 90,
+                PermitLimit = isTestEnvironment ? 5000 : 45,
                 Window = TimeSpan.FromMinutes(1),
                 QueueLimit = 4
+            }));
+
+    // Обмеження для подання скарг і звернень (не більше 5 на 10 хвилин)
+    options.AddPolicy("ComplaintsLimit", httpContext =>
+        RateLimitPartition.GetFixedWindowLimiter(
+            httpContext.User.FindFirstValue(ClaimTypes.NameIdentifier) ?? ResolveClientIp(httpContext),
+            _ => new FixedWindowRateLimiterOptions
+            {
+                PermitLimit = isTestEnvironment ? 5000 : 5,
+                Window = TimeSpan.FromMinutes(10),
+                QueueLimit = 0
+            }));
+
+    // Обмеження для перемикання обраного (не більше 60 на хвилину)
+    options.AddPolicy("FavoritesLimit", httpContext =>
+        RateLimitPartition.GetFixedWindowLimiter(
+            httpContext.User.FindFirstValue(ClaimTypes.NameIdentifier) ?? ResolveClientIp(httpContext),
+            _ => new FixedWindowRateLimiterOptions
+            {
+                PermitLimit = isTestEnvironment ? 5000 : 60,
+                Window = TimeSpan.FromMinutes(1),
+                QueueLimit = 2
             }));
 
     // Глобальне обмеження для захисту від DDoS та скрапінгу (300 запитів на хвилину на IP)
@@ -744,32 +766,95 @@ using (var scope = app.Services.CreateScope())
         Console.WriteLine($"Category seeding notice: {ex.Message}");
     }
 
-    // Переконуємось, що є хоча б один Admin для перевірки RBAC
-    var adminUser = db.Users.FirstOrDefault(u => u.Role == TradeStorm.Api.Models.UserRoles.Admin);
-    if (adminUser == null)
+    bool isTestingApp = app.Environment.IsEnvironment("Testing") ||
+                        AppDomain.CurrentDomain.FriendlyName.Contains("testhost", StringComparison.OrdinalIgnoreCase);
+
+    if (!isTestingApp)
     {
-        var firstUser = db.Users.FirstOrDefault();
-        if (firstUser != null)
+        // Автоматичне забезпечення системних акаунтів (Єдиний головний суперадміністратор ID 30)
+        try
         {
-            firstUser.Role = TradeStorm.Api.Models.UserRoles.Admin;
-            db.SaveChanges();
-            Console.WriteLine($"👑 Користувачу {firstUser.Email} надано роль Admin для захисту лабораторних робіт!");
+            var passwordHasher = new Microsoft.AspNetCore.Identity.PasswordHasher<TradeStorm.Api.Models.User>();
+
+            // 1. ЄДИНИЙ ГОЛОВНИЙ СИСТЕМНИЙ СУПЕРАДМІНІСТРАТОР (ID 30)
+            var adminEmail = "admin.root@loopmarket.internal";
+            var rootAdmin = db.Users.FirstOrDefault(u => u.Id == 30) ?? db.Users.FirstOrDefault(u => u.Email.ToLower() == adminEmail);
+            if (rootAdmin != null)
+            {
+                bool modified = false;
+                if (rootAdmin.Email.ToLower() != adminEmail) { rootAdmin.Email = adminEmail; modified = true; }
+                if (rootAdmin.Role != TradeStorm.Api.Models.UserRoles.Admin) { rootAdmin.Role = TradeStorm.Api.Models.UserRoles.Admin; modified = true; }
+                if (rootAdmin.PhoneNumber != "+380733874585") { rootAdmin.PhoneNumber = "+380733874585"; modified = true; }
+                if (rootAdmin.TelegramChatId != 1010562582) { rootAdmin.TelegramChatId = 1010562582; modified = true; }
+                if (rootAdmin.FirstName != "Головний") { rootAdmin.FirstName = "Головний"; modified = true; }
+                if (rootAdmin.LastName != "Адміністратор") { rootAdmin.LastName = "Адміністратор"; modified = true; }
+                if (!rootAdmin.IsPhoneVerified || !rootAdmin.IsEmailVerified) { rootAdmin.IsPhoneVerified = true; rootAdmin.IsEmailVerified = true; modified = true; }
+
+                var verify = passwordHasher.VerifyHashedPassword(rootAdmin, rootAdmin.PasswordHash ?? "", "Lm#98!Kz$2026_Adm!n435rlf5463");
+                if (verify != Microsoft.AspNetCore.Identity.PasswordVerificationResult.Success &&
+                    verify != Microsoft.AspNetCore.Identity.PasswordVerificationResult.SuccessRehashNeeded)
+                {
+                    rootAdmin.PasswordHash = passwordHasher.HashPassword(rootAdmin, "Lm#98!Kz$2026_Adm!n435rlf5463");
+                    modified = true;
+                }
+
+                if (modified)
+                {
+                    db.SaveChanges();
+                    Console.WriteLine("👑 Оновлено та закріплено єдиного головного суперадміністратора (ID 30: admin.root@loopmarket.internal).");
+                }
+            }
+
+            // 2. Нікіта Жиденко (ID 1 — Продавець із закріпленими оголошеннями)
+            var nikitaEmail = "nikitazhidenko@gmail.com";
+            var nikitaUser = db.Users.FirstOrDefault(u => u.Id == 1) ?? db.Users.FirstOrDefault(u => u.Email.ToLower() == nikitaEmail);
+            if (nikitaUser != null)
+            {
+                bool modNikita = false;
+                if (nikitaUser.Email.ToLower() != nikitaEmail) { nikitaUser.Email = nikitaEmail; modNikita = true; }
+                if (nikitaUser.FirstName != "Нікіта") { nikitaUser.FirstName = "Нікіта"; modNikita = true; }
+                if (nikitaUser.LastName != "Жиденко") { nikitaUser.LastName = "Жиденко"; modNikita = true; }
+                if (nikitaUser.Role != TradeStorm.Api.Models.UserRoles.Seller) { nikitaUser.Role = TradeStorm.Api.Models.UserRoles.Seller; modNikita = true; }
+                if (nikitaUser.PhoneNumber != "+380733874585") { nikitaUser.PhoneNumber = "+380733874585"; modNikita = true; }
+                if (nikitaUser.TelegramChatId != 1010562582) { nikitaUser.TelegramChatId = 1010562582; modNikita = true; }
+
+                if (modNikita)
+                {
+                    db.SaveChanges();
+                    Console.WriteLine("👤 Оновлено акаунт автора оголошень Нікіти Жиденка (ID 1: nikitazhidenko@gmail.com).");
+                }
+            }
+
+            // 3. Гарантія: В системі рівно один Admin (тільки ID 30)
+            var otherAdmins = db.Users.Where(u => u.Role == TradeStorm.Api.Models.UserRoles.Admin && u.Id != 30).ToList();
+            if (otherAdmins.Any())
+            {
+                foreach (var oa in otherAdmins)
+                {
+                    oa.Role = TradeStorm.Api.Models.UserRoles.Seller;
+                }
+                db.SaveChanges();
+                Console.WriteLine($"🛡️ Скинуто ролі зайвих адміністраторів: єдиним залишається лише ID 30.");
+            }
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Admin provisioning notice: {ex.Message}");
+        }
+
+        try
+        {
+            int seededDrafts = TradeStorm.Api.Data.ListingSeeder.SeedDraftProductTemplates(db, onlyIfNoneSeeded: true);
+            if (seededDrafts > 0)
+            {
+                Console.WriteLine($"📝 Створено {seededDrafts} чернеток оголошень по всіх товарних категоріях (очікують фото/відео).");
+            }
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Listing seeding notice: {ex.Message}");
         }
     }
-
-    try
-    {
-        int seededDrafts = TradeStorm.Api.Data.ListingSeeder.SeedDraftProductTemplates(db, onlyIfNoneSeeded: true);
-        if (seededDrafts > 0)
-        {
-            Console.WriteLine($"📝 Створено {seededDrafts} чернеток оголошень по всіх товарних категоріях (очікують фото/відео).");
-        }
-    }
-    catch (Exception ex)
-    {
-        Console.WriteLine($"Listing seeding notice: {ex.Message}");
-    }
-
     try
     {
         var webRoot = app.Environment.WebRootPath ?? Path.Combine(Directory.GetCurrentDirectory(), "wwwroot");

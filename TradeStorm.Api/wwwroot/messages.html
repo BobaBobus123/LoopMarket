@@ -108,7 +108,13 @@
 
     </style>
     <title>Повідомлення | Loop Market</title>
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%2310b981'><path d='M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z'/></svg>">
+        <!-- Favicon & App Icons -->
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <link rel="icon" type="image/x-icon" href="/favicon.ico">
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+    <link rel="manifest" href="/site.webmanifest">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Manrope:wght@600;700;800&subset=cyrillic,cyrillic-ext&display=swap" rel="stylesheet">
@@ -234,7 +240,7 @@
         .logo-circle {
             width: 36px;
             height: 36px;
-            background: linear-gradient(135deg, #10b981 0%, #2563eb 100%);
+             border: 1px solid rgba(16, 185, 129, 0.45); 
             border-radius: 10px;
             display: flex;
             align-items: center;
@@ -688,6 +694,19 @@
         .chat-item.active {
             background: var(--badge-bg);
             border-color: rgba(37, 99, 235, 0.35);
+        }
+
+        .chat-item.official-support-chat {
+            background: rgba(16, 185, 129, 0.04);
+            border: 1px solid rgba(16, 185, 129, 0.18);
+        }
+        .chat-item.official-support-chat:hover {
+            background: rgba(16, 185, 129, 0.09);
+            border-color: rgba(16, 185, 129, 0.35);
+        }
+        .chat-item.official-support-chat.active {
+            background: rgba(16, 185, 129, 0.14);
+            border-color: rgba(16, 185, 129, 0.45);
         }
 
         .chat-avatar-box {
@@ -2623,6 +2642,7 @@
                 isLoadingDialogs = false;
             }
 
+            ensureSupportDialog();
             const sig = JSON.stringify(allDialogsCache.map(d => [d.id, d.lastMessage, d.lastMessageTime, d.unreadCount, d.isWaiting])) + '|' + activeReceiverId + '|' + dialogsHasMore;
             if (silent && sig === lastDialogsSignature) return;
             lastDialogsSignature = sig;
@@ -2672,9 +2692,53 @@
             return init;
         }
 
+        // 🛡️ Гарантоване закріплення офіційного чату підтримки LoopMarket (ID 30) у списку діалогів
+        function ensureSupportDialog() {
+            const curUserId = Number(localStorage.getItem('loopUserId') || (window.currentUser ? window.currentUser.id : 0));
+            if (curUserId === 30) return; // Головний адміністратор (ID 30) не бачить чат із самим собою
+            
+            // Захист від дублікатів: видаляємо будь-які застарілі або невалідні записи
+            allDialogsCache = (allDialogsCache || []).filter(d => !(Number(d.id) !== 30 && d.isOfficialSupport));
+
+            const existingSupport = allDialogsCache.find(d => Number(d.id) === 30);
+            if (!existingSupport) {
+                allDialogsCache.unshift({
+                    id: 30,
+                    firstName: "Служба підтримки",
+                    lastName: "LoopMarket 🛡️",
+                    avatarUrl: "/images/logo-badge.png",
+                    phoneNumber: "+380733874585",
+                    lastMessage: "Офіційний канал сповіщень та підтримки LoopMarket",
+                    lastMessageTime: new Date().toISOString(),
+                    isWaiting: false,
+                    unreadCount: 0,
+                    isOfficialSupport: true
+                });
+            } else {
+                existingSupport.isOfficialSupport = true;
+                existingSupport.firstName = "Служба підтримки";
+                existingSupport.lastName = "LoopMarket 🛡️";
+                existingSupport.phoneNumber = "+380733874585";
+                existingSupport.avatarUrl = "/images/logo-badge.png";
+            }
+        }
+
         // РЕНДЕР СПИСКУ ДІАЛОГІВ
         function renderDialogs(partners) {
             const container = document.getElementById('dialogsContainer');
+            if (!container) return;
+
+            // Гарантоване усунення дублікатів за ID партнера
+            const seenIds = new Set();
+            const uniquePartners = [];
+            for (const p of (partners || [])) {
+                const pid = Number(p.id);
+                if (!seenIds.has(pid)) {
+                    seenIds.add(pid);
+                    uniquePartners.push(p);
+                }
+            }
+            partners = uniquePartners;
             const totalPill = document.getElementById('totalDialogsCount');
             if (totalPill) totalPill.innerText = totalDialogsServerCount || partners.length;
 
@@ -2696,20 +2760,25 @@
             container.innerHTML = partners.map(p => {
                 const isCurrent = p.id === activeReceiverId;
                 const timeStr = p.lastMessageTime ? formatTime(p.lastMessageTime) : '';
-                const fullName = `${p.firstName || 'Користувач'} ${p.lastName || ''}`.trim();
+                const isSupport = p.isOfficialSupport || Number(p.id) === 30;
+                const fullName = isSupport ? 'Служба підтримки LoopMarket' : `${p.firstName || 'Користувач'} ${p.lastName || ''}`.trim();
+                const supportBadge = isSupport ? `<span style="font-size:0.65rem; background:rgba(16,185,129,0.15); color:#10b981; border:1px solid rgba(16,185,129,0.3); padding:1px 5px; border-radius:4px; font-weight:800; margin-left:4px;">🛡️ ОФІЦІЙНО</span>` : '';
+                const avatarHtml = isSupport
+                    ? `<img src="/apple-touch-icon.png" class="chat-avatar" style="object-fit:cover; border-radius:50%; border:2px solid #10b981;" alt="Підтримка">`
+                    : renderAvatarContent(p, p.firstName);
                 const showBadge = (p.isWaiting || (p.unreadCount && p.unreadCount > 0)) && !isCurrent;
                 const badgeText = (p.unreadCount && p.unreadCount > 0) ? (p.unreadCount > 99 ? '99+' : p.unreadCount) : '•';
                 const isImgSnippet = p.lastMessage && String(p.lastMessage).startsWith('data:image/');
                 const snippetHtml = isImgSnippet ? `${window.LoopIcons ? LoopIcons.svg('camera', { size: 13, color: '#38bdf8' }) + ' ' : ''}Фотографія` : escapeHtml(p.lastMessage || 'Натисніть для листування');
                 return `
-                    <div class="chat-item ${isCurrent ? 'active' : ''} ${showBadge ? 'unread' : ''}" data-user-id="${p.id}" onclick="selectDialog(${p.id})">
+                    <div class="chat-item ${isCurrent ? 'active' : ''} ${showBadge ? 'unread' : ''} ${isSupport ? 'official-support-chat' : ''}" data-user-id="${p.id}" onclick="selectDialog(${p.id})">
                         <div class="chat-avatar-box">
-                            ${renderAvatarContent(p, p.firstName)}
+                            ${avatarHtml}
                             <div class="avatar-online-dot"></div>
                         </div>
                         <div class="chat-item-meta">
                             <div class="chat-item-header">
-                                <span class="chat-item-name">${escapeHtml(fullName)}</span>
+                                <span class="chat-item-name">${escapeHtml(fullName)}${supportBadge}</span>
                                 <span class="chat-item-time">${timeStr}</span>
                             </div>
                             <div class="chat-item-snippet-row">
@@ -2821,8 +2890,9 @@
                 } catch(e) {}
             }
 
-            const pFirst = (partnerData && partnerData.firstName) ? partnerData.firstName : 'Користувач';
-            const pLast = (partnerData && partnerData.lastName) ? partnerData.lastName : '';
+            const isSupportChat = Number(partnerId) === 30;
+            const pFirst = isSupportChat ? 'Служба підтримки' : ((partnerData && partnerData.firstName) ? partnerData.firstName : 'Користувач');
+            const pLast = isSupportChat ? 'LoopMarket 🛡️' : ((partnerData && partnerData.lastName) ? partnerData.lastName : '');
             const partnerFullName = `${pFirst} ${pLast}`.trim();
 
             // Якщо це новий діалог — синтезуємо його у списку зліва, щоб продавець з'явився одразу
@@ -2853,10 +2923,25 @@
             const isServ = listingItem ? (listingItem.categoryId === 8 || listingItem.title.toLowerCase().includes('послуг')) : false;
             if (rolePill) {
                 rolePill.style.display = 'inline-block';
-                rolePill.innerText = isServ ? 'Майстер послуги' : 'Продавець';
+                if (isSupportChat) {
+                    rolePill.innerText = '🛡️ Офіційна підтримка';
+                    rolePill.style.background = 'rgba(16,185,129,0.15)';
+                    rolePill.style.color = '#10b981';
+                    rolePill.style.borderColor = 'rgba(16,185,129,0.3)';
+                } else {
+                    rolePill.innerText = isServ ? 'Майстер послуги' : 'Продавець';
+                    rolePill.style.background = '';
+                    rolePill.style.color = '';
+                    rolePill.style.borderColor = '';
+                }
             }
 
-            document.getElementById('activeChatAvatar').innerHTML = `${renderAvatarContent(partnerData, pFirst)}<div class="avatar-online-dot"></div>`;
+            if (isSupportChat) {
+                document.getElementById('activeChatAvatar').innerHTML = `<img src="/apple-touch-icon.png" class="chat-avatar" style="object-fit:cover; border-radius:50%; border:2px solid #10b981;" alt="Підтримка"><div class="avatar-online-dot"></div>`;
+                if (statusTextEl) statusTextEl.innerText = "Офіційний зв'язок • Захист угод та допомога";
+            } else {
+                document.getElementById('activeChatAvatar').innerHTML = `${renderAvatarContent(partnerData, pFirst)}<div class="avatar-online-dot"></div>`;
+            }
             document.getElementById('headerActions').style.display = 'flex';
             document.getElementById('btnSellerProfile').href = `/seller.html?id=${partnerId}`;
 
@@ -3074,10 +3159,18 @@
         // КОНТЕКСТНІ ШВИДКІ КНОПКИ
         function setupQuickChips(isService, item) {
             const wrap = document.getElementById('quickChips');
+            if (!wrap) return;
             wrap.style.display = 'flex';
 
             let chips = [];
-            if (isService) {
+            if (Number(activeReceiverId) === 30) {
+                chips = [
+                    { icon: 'shield', color: '#10b981', text: '🛡️ Як працює послуга «Loop Захист»?' },
+                    { icon: 'truck', color: '#38bdf8', text: '🚚 Як безпечно оглянути товар у відділенні?' },
+                    { icon: 'scale', color: '#f59e0b', text: '⚖️ Подати звернення: відкрити офіційний спір' },
+                    { icon: 'userCheck', color: '#06b6d4', text: '👤 З\'єднати з черговим оператором безпеки' }
+                ];
+            } else if (isService) {
                 chips = [
                     { icon: 'wrench', color: '#8b5cf6', text: 'Вітаю! Хочу замовити вашу послугу' },
                     { icon: 'calendar', color: '#38bdf8', text: 'Коли у вас є вільний час для виконання?' },
@@ -3094,8 +3187,21 @@
             }
 
             wrap.innerHTML = chips.map(c => `
-                <button type="button" class="quick-chip-btn" onclick="sendQuickText('${c.text.replace(/'/g, "\\'")}')">${window.LoopIcons ? LoopIcons.svg(c.icon, { size: 13, color: c.color }) + ' ' : ''}${c.text}</button>
+                <button type="button" class="quick-chip-btn" onclick="handleQuickChipClick('${c.text.replace(/'/g, "\\'")}')">${window.LoopIcons ? LoopIcons.svg(c.icon, { size: 13, color: c.color }) + ' ' : ''}${c.text}</button>
             `).join('');
+        }
+
+        function handleQuickChipClick(text) {
+            if (Number(activeReceiverId) === 30 && text.includes('відкрити офіційний спір')) {
+                const input = document.getElementById('messageInput');
+                if (input) {
+                    input.value = "⚠️ [ОФІЦІЙНИЙ СПІР]\n• Номер замовлення або посилання на оголошення: \n• Суть претензії: \n• Бажане рішення (повернення коштів / обмін): ";
+                    input.focus();
+                    input.selectionStart = input.selectionEnd = input.value.length;
+                    return;
+                }
+            }
+            sendQuickText(text);
         }
 
         // ПОБУДОВА HTML ОДНОГО ПОВІДОМЛЕННЯ

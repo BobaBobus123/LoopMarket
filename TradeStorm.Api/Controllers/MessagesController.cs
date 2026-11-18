@@ -46,6 +46,18 @@ public class MessagesController : ControllerBase
         if (senderId == dto.ReceiverId)
             return BadRequest(new { error = "Неможливо надіслати повідомлення самому собі" });
 
+        // 🛡️ Захист від подвійного кліку та спам-ботів: однаковий текст тому ж адресату протягом 2 секунд
+        var trimmedText = dto.Text.Trim();
+        var isDuplicate = await _context.Messages.AnyAsync(m =>
+            m.SenderId == senderId &&
+            m.ReceiverId == dto.ReceiverId &&
+            m.Text == trimmedText &&
+            m.SentAt >= DateTime.UtcNow.AddSeconds(-2));
+        if (isDuplicate)
+        {
+            return BadRequest(new { error = "Зачекайте секунду перед повторною відправкою однакового повідомлення." });
+        }
+
         var sender = await _context.Users.FindAsync(senderId);
         if (sender != null)
         {
@@ -326,7 +338,8 @@ public class MessagesController : ControllerBase
                     u.FirstName,
                     u.LastName,
                     u.AvatarUrl,
-                    u.PhoneNumber
+                    u.PhoneNumber,
+                    u.Role
                 })
                 .ToDictionaryAsync(u => u.Id);
 
@@ -347,17 +360,19 @@ public class MessagesController : ControllerBase
                         : lastMessage.Text;
                 }
 
+                bool isSupport = partner.Id == 30;
                 dialogsList.Add(new DialogDto
                 {
                     Id = partner.Id,
-                    FirstName = partner.FirstName,
-                    LastName = partner.LastName,
-                    AvatarUrl = partner.AvatarUrl,
+                    FirstName = isSupport ? "Служба підтримки" : partner.FirstName,
+                    LastName = isSupport ? "LoopMarket 🛡️" : partner.LastName,
+                    AvatarUrl = isSupport ? "/apple-touch-icon.png" : partner.AvatarUrl,
                     PhoneNumber = PhoneNumberHelper.Normalize(partner.PhoneNumber),
                     LastMessage = snippet,
                     LastMessageTime = lastMessage?.SentAt ?? DateTime.MinValue,
                     IsWaiting = unreadCount > 0,
-                    UnreadCount = unreadCount
+                    UnreadCount = unreadCount,
+                    IsOfficialSupport = isSupport
                 });
             }
 
@@ -436,6 +451,187 @@ public class MessagesController : ControllerBase
         return Ok(new { success = true, markedCount = unreadMessages.Count });
     }
 
+    // ==========================================
+    // 🛡️ АДМІН-КОНСОЛЬ ПІДТРИМКИ ТА СПОРІВ
+    // ==========================================
+
+    [HttpGet("support/dialogs")]
+    [Authorize(Roles = UserRoles.Admin)]
+    public async Task<IActionResult> GetSupportDialogs()
+    {
+        try
+        {
+            const int supportUserId = 30;
+
+            var userIds = await _context.Messages
+                .Where(m => m.SenderId == supportUserId || m.ReceiverId == supportUserId)
+                .Select(m => m.SenderId == supportUserId ? m.ReceiverId : m.SenderId)
+                .Where(id => id != supportUserId)
+                .Distinct()
+                .ToListAsync();
+
+            if (!userIds.Any())
+            {
+                return Ok(new List<object>());
+            }
+
+            var users = await _context.Users
+                .Where(u => userIds.Contains(u.Id))
+                .Select(u => new
+                {
+                    u.Id,
+                    u.FirstName,
+                    u.LastName,
+                    u.AvatarUrl,
+                    u.PhoneNumber,
+                    u.Email,
+                    u.Role
+                })
+                .ToDictionaryAsync(u => u.Id);
+
+            var result = new List<object>();
+
+            foreach (var uid in userIds)
+            {
+                if (!users.TryGetValue(uid, out var user)) continue;
+
+                var lastMessage = await _context.Messages
+                    .Where(m => (m.SenderId == uid && m.ReceiverId == supportUserId) ||
+                                (m.SenderId == supportUserId && m.ReceiverId == uid))
+                    .OrderByDescending(m => m.SentAt)
+                    .FirstOrDefaultAsync();
+
+                int unreadCount = await _context.Messages
+                    .Where(m => m.SenderId == uid && m.ReceiverId == supportUserId && !m.IsRead)
+                    .CountAsync();
+
+                string snippet = "Немає повідомлень";
+                if (lastMessage != null && !string.IsNullOrEmpty(lastMessage.Text))
+                {
+                    snippet = lastMessage.Text.StartsWith("data:image/", StringComparison.OrdinalIgnoreCase)
+                        ? "📷 Фотографія"
+                        : lastMessage.Text;
+                }
+
+                bool hasComplaints = await _context.Complaints
+                    .AnyAsync(c => (c.ReporterId == uid || c.TargetUserId == uid) && c.Status == ComplaintStatus.Pending);
+
+                result.Add(new
+                {
+                    Id = user.Id,
+                    FirstName = user.FirstName,
+                    LastName = user.LastName,
+                    AvatarUrl = user.AvatarUrl,
+                    PhoneNumber = PhoneNumberHelper.Normalize(user.PhoneNumber),
+                    Email = user.Email,
+                    Role = user.Role,
+                    LastMessage = snippet,
+                    LastMessageTime = lastMessage?.SentAt ?? DateTime.MinValue,
+                    UnreadCount = unreadCount,
+                    HasOpenDispute = hasComplaints
+                });
+            }
+
+            var sorted = result
+                .OrderByDescending(r => ((dynamic)r).LastMessageTime)
+                .ToList();
+
+            return Ok(sorted);
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"❌ ПОМИЛКА В GetSupportDialogs: {ex}");
+            return StatusCode(500, new { message = ex.Message });
+        }
+    }
+
+    [HttpGet("support/history/{userId}")]
+    [Authorize(Roles = UserRoles.Admin)]
+    public async Task<IActionResult> GetSupportHistory(int userId)
+    {
+        try
+        {
+            const int supportUserId = 30;
+
+            var messages = await _context.Messages
+                .Where(m => (m.SenderId == userId && m.ReceiverId == supportUserId) ||
+                            (m.SenderId == supportUserId && m.ReceiverId == userId))
+                .OrderBy(m => m.SentAt)
+                .ToListAsync();
+
+            var unread = messages.Where(m => m.SenderId == userId && m.ReceiverId == supportUserId && !m.IsRead).ToList();
+            if (unread.Any())
+            {
+                foreach (var msg in unread)
+                {
+                    msg.IsRead = true;
+                }
+                await _context.SaveChangesAsync();
+            }
+
+            var targetUser = await _context.Users
+                .Where(u => u.Id == userId)
+                .Select(u => new
+                {
+                    u.Id,
+                    u.FirstName,
+                    u.LastName,
+                    u.AvatarUrl,
+                    u.PhoneNumber,
+                    u.Email,
+                    u.Role
+                })
+                .FirstOrDefaultAsync();
+
+            return Ok(new
+            {
+                User = targetUser,
+                Messages = messages
+            });
+        }
+        catch (Exception ex)
+        {
+            return StatusCode(500, new { message = ex.Message });
+        }
+    }
+
+    [HttpPost("support/reply")]
+    [Authorize(Roles = UserRoles.Admin)]
+    public async Task<IActionResult> ReplyAsSupport([FromBody] SupportReplyDto dto)
+    {
+        if (dto.ReceiverId <= 0 || string.IsNullOrWhiteSpace(dto.Text))
+        {
+            return BadRequest(new { message = "Одержувач та текст повідомлення є обов'язковими" });
+        }
+
+        const int supportUserId = 30;
+
+        var receiver = await _context.Users.FindAsync(dto.ReceiverId);
+        if (receiver == null)
+        {
+            return NotFound(new { message = "Користувача не знайдено" });
+        }
+
+        var message = new Message
+        {
+            SenderId = supportUserId,
+            ReceiverId = dto.ReceiverId,
+            Text = dto.Text.Trim(),
+            SentAt = DateTime.UtcNow,
+            IsRead = false
+        };
+
+        _context.Messages.Add(message);
+        await _context.SaveChangesAsync();
+
+        return Ok(new
+        {
+            success = true,
+            messageId = message.Id,
+            sentAt = message.SentAt
+        });
+    }
+
     // ВИДАЛЕННЯ ЧАТУ
     [HttpDelete("dialogs/{partnerId}")]
     public async Task<IActionResult> DeleteChat(int partnerId)
@@ -475,4 +671,13 @@ public class DialogDto
     public DateTime LastMessageTime { get; set; }
     public bool IsWaiting { get; set; }
     public int UnreadCount { get; set; }
+    public bool IsOfficialSupport { get; set; }
 }
+
+public class SupportReplyDto
+{
+    public int ReceiverId { get; set; }
+    public string Text { get; set; } = string.Empty;
+    public string? ResolutionType { get; set; }
+}
+

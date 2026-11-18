@@ -5,7 +5,13 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Профіль продавця | Loop Market</title>
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%2310b981'><circle cx='12' cy='7' r='4'/><path d='M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2'/></svg>">
+        <!-- Favicon & App Icons -->
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <link rel="icon" type="image/x-icon" href="/favicon.ico">
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+    <link rel="manifest" href="/site.webmanifest">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -140,7 +146,7 @@
         .logo-circle {
             width: 38px;
             height: 38px;
-            background: linear-gradient(135deg, #10b981 0%, #2563eb 100%);
+             border: 1px solid rgba(16, 185, 129, 0.45); 
             border-radius: 11px;
             display: flex;
             align-items: center;
@@ -1144,24 +1150,45 @@
             }
         }
 
-        function getFavorites() { return JSON.parse(localStorage.getItem('loopFavorites') || '[]'); }
+        function getFavorites() {
+            const curToken = localStorage.getItem('loopToken') || localStorage.getItem('token');
+            if (!curToken) return [];
+            return JSON.parse(localStorage.getItem('loopFavorites') || '[]');
+        }
 
         window.toggleFavorite = function(id, event) {
             if (event) {
                 event.stopPropagation();
                 event.preventDefault();
             }
-            let favs = getFavorites();
-            const isFav = favs.includes(id);
+            const curToken = localStorage.getItem('loopToken') || localStorage.getItem('token');
+            if (!curToken) {
+                if (typeof LoopToast !== 'undefined') {
+                    LoopToast.info('Будь ласка, увійдіть в акаунт, щоб зберігати товари в обране');
+                } else {
+                    alert('Будь ласка, увійдіть в акаунт, щоб зберігати товари в обране');
+                }
+                setTimeout(() => {
+                    window.location.href = '/login.html?returnUrl=' + encodeURIComponent(window.location.pathname + window.location.search);
+                }, 1000);
+                return;
+            }
+            let favs = getFavorites().map(Number);
+            const numId = Number(id);
+            const isFav = favs.includes(numId);
             if (isFav) {
-                favs = favs.filter(f => f !== id);
+                favs = favs.filter(f => f !== numId);
             } else {
-                favs.push(id);
+                favs.push(numId);
             }
             localStorage.setItem('loopFavorites', JSON.stringify(favs));
             if (event && event.currentTarget) {
                 event.currentTarget.innerHTML = isFav ? ICONS.heartOutline : ICONS.heartFilled;
             }
+            fetch('/api/favorites/' + numId, {
+                method: 'POST',
+                headers: { 'Authorization': 'Bearer ' + curToken }
+            }).catch(() => {});
         };
 
         // --- ГОЛОВНА ЛОГІКА ПРОФІЛЮ ПРОДАВЦЯ ---

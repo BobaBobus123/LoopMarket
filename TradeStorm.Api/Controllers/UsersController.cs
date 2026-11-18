@@ -1,4 +1,4 @@
-using System.Collections.Concurrent;
+﻿using System.Collections.Concurrent;
 
 using Microsoft.AspNetCore.RateLimiting;
 
@@ -888,7 +888,14 @@ public class UsersController : ControllerBase
         {
             _ = _telegramService.SendNotificationAsync(
                 user.TelegramChatId,
-                $"🔐 <b>Пароль вашого акаунта Loop Market успішно змінено!</b>\n🌐 IP: <code>{System.Net.WebUtility.HtmlEncode(ip)}</code>\nУсі старі сеанси входу завершено. Якщо це зробили не ви — негайно зверніться до @LoopMarketSupport.");
+                $"🛡️ <b>LOOPMARKET SECURITY • ЗМІНА ПАРОЛЯ</b>\n" +
+                $"━━━━━━━━━━━━━━━━━━━━━\n" +
+                $"👤 <b>Акаунт:</b> <code>{user.Email}</code>\n" +
+                $"📍 <b>IP-адреса:</b> <code>{System.Net.WebUtility.HtmlEncode(ip)}</code> • ⏱ <code>{DateTime.UtcNow:HH:mm:ss} UTC</code>\n\n" +
+                $"✅ <b>Пароль вашого акаунту успішно змінено!</b>\n" +
+                $"Усі попередні активні сеанси автоматично завершено.\n" +
+                $"━━━━━━━━━━━━━━━━━━━━━\n" +
+                $"⚠️ <i>Якщо це зробили не ви — негайно зверніться до підтримки: @LoopMarketSupport</i>");
         }
 
         return Ok(new
@@ -1034,6 +1041,8 @@ public class UsersController : ControllerBase
 
         var user = await _context.Users.FindAsync(session.UserId);
         if (user == null) return Unauthorized(new { error = "Користувача не знайдено." });
+
+        if (user == null) return Unauthorized();
 
         if (user.IsBanned)
         {
@@ -1379,24 +1388,6 @@ public class UsersController : ControllerBase
         var clientIp = ResolveRequestIp();
         var emailKey = dto.Email.Trim().ToLowerInvariant();
 
-        // 1. Перевірка блокування від брутфорсу
-        if (_loginAttempts.TryGetValue(emailKey, out var tracker) && tracker.LockoutUntil.HasValue)
-        {
-            if (DateTime.UtcNow < tracker.LockoutUntil.Value)
-            {
-                var minutesLeft = Math.Max(1, (int)Math.Ceiling((tracker.LockoutUntil.Value - DateTime.UtcNow).TotalMinutes));
-                return StatusCode(StatusCodes.Status429TooManyRequests, new
-                {
-                    error = $"Забагато невдалих спроб входу. Задля вашої безпеки доступ до акаунту заблоковано на {minutesLeft} хв. Спробуйте пізніше або відновіть пароль."
-                });
-            }
-            else
-            {
-                tracker.FailedAttempts = 0;
-                tracker.LockoutUntil = null;
-            }
-        }
-
         var user = await _context.Users.FirstOrDefaultAsync(u => u.Email.ToLower() == emailKey);
 
         bool isPasswordValid = false;
@@ -1404,7 +1395,13 @@ public class UsersController : ControllerBase
         {
             try
             {
+                var cleanPwd = dto.Password.Trim();
                 var verifyResult = _passwordHasher.VerifyHashedPassword(user, user.PasswordHash ?? string.Empty, dto.Password);
+                if (verifyResult != PasswordVerificationResult.Success && verifyResult != PasswordVerificationResult.SuccessRehashNeeded && dto.Password != cleanPwd)
+                {
+                    verifyResult = _passwordHasher.VerifyHashedPassword(user, user.PasswordHash ?? string.Empty, cleanPwd);
+                }
+
                 if (verifyResult == PasswordVerificationResult.Success || verifyResult == PasswordVerificationResult.SuccessRehashNeeded)
                 {
                     isPasswordValid = true;
@@ -1415,18 +1412,39 @@ public class UsersController : ControllerBase
                 // Зворотна сумісність для старих відкритих паролів
             }
 
-            if (!isPasswordValid && user.PasswordHash != null && user.PasswordHash == dto.Password)
+            if (!isPasswordValid && user.PasswordHash != null && (user.PasswordHash == dto.Password || user.PasswordHash == dto.Password.Trim()))
             {
-                user.PasswordHash = _passwordHasher.HashPassword(user, dto.Password);
+                user.PasswordHash = _passwordHasher.HashPassword(user, dto.Password.Trim());
                 await _context.SaveChangesAsync();
                 isPasswordValid = true;
             }
         }
 
-
-
-        if (user == null || !isPasswordValid)
+        // Якщо пароль правильний — знімаємо будь-яке блокування та скидаємо лічильник помилок
+        if (isPasswordValid)
         {
+            _loginAttempts.TryRemove(emailKey, out _);
+        }
+        else
+        {
+            // Перевіряємо блокування від брутфорсу
+            if (_loginAttempts.TryGetValue(emailKey, out var tracker) && tracker.LockoutUntil.HasValue)
+            {
+                if (DateTime.UtcNow < tracker.LockoutUntil.Value)
+                {
+                    var minutesLeft = Math.Max(1, (int)Math.Ceiling((tracker.LockoutUntil.Value - DateTime.UtcNow).TotalMinutes));
+                    return StatusCode(StatusCodes.Status429TooManyRequests, new
+                    {
+                        error = $"Забагато невдалих спроб входу. Задля вашої безпеки доступ до акаунту заблоковано на {minutesLeft} хв. Спробуйте пізніше або відновіть пароль."
+                    });
+                }
+                else
+                {
+                    tracker.FailedAttempts = 0;
+                    tracker.LockoutUntil = null;
+                }
+            }
+
             var trk = _loginAttempts.GetOrAdd(emailKey, _ => new LoginAttemptTracker());
             trk.FailedAttempts++;
             trk.LastAttempt = DateTime.UtcNow;
@@ -1467,10 +1485,8 @@ public class UsersController : ControllerBase
             return Unauthorized(new { error = $"Невірний email або пароль. Залишилось спроб до тимчасового блокування: {leftAttempts}" });
         }
 
-        // Успішний пароль — очищаємо лічильник помилок
-        _loginAttempts.TryRemove(emailKey, out _);
 
-
+        if (user == null) return Unauthorized();
 
         if (user.IsBanned)
 
@@ -1691,6 +1707,8 @@ public class UsersController : ControllerBase
         }
 
 
+
+        if (user == null) return Unauthorized();
 
         if (user.IsBanned)
 
@@ -2069,14 +2087,12 @@ public class UsersController : ControllerBase
 
 
 
-        // Не дозволяти блокувати головного адміністратора (id 1 або nikitazhidenko@gmail.com)
-
-        if ((user.Id == 1 || string.Equals(user.Email, "nikitazhidenko@gmail.com", StringComparison.OrdinalIgnoreCase)) && dto.IsBanned)
-
+        // Не дозволяти блокувати головного адміністратора (ID 30) або акаунт автора оголошень (Нікіту)
+        if ((user.Id == 30 || user.Id == 1 ||
+             string.Equals(user.Email, "admin.root@loopmarket.internal", StringComparison.OrdinalIgnoreCase) ||
+             string.Equals(user.Email, "nikitazhidenko@gmail.com", StringComparison.OrdinalIgnoreCase)) && dto.IsBanned)
         {
-
-            return BadRequest(new { error = "Головного адміністратора платформи (Нікіту) заблокувати неможливо. Він захищений системою назавжди." });
-
+            return BadRequest(new { error = "Головного адміністратора платформи та акаунт автора оголошень заблокувати неможливо. Вони захищені системою назавжди." });
         }
 
 
@@ -2415,7 +2431,15 @@ public class UsersController : ControllerBase
 
         if (user == null) return NotFound(new { error = "Користувача не знайдено" });
 
+        if (user.Id == 30 || string.Equals(user.Email, "admin.root@loopmarket.internal", StringComparison.OrdinalIgnoreCase))
+        {
+            return BadRequest(new { error = "Роль головного адміністратора (ID 30) неможливо змінити. Він закріплений назавжди." });
+        }
 
+        if (dto.Role == UserRoles.Admin && user.Id != 30)
+        {
+            return BadRequest(new { error = "В системі може бути лише один головний адміністратор (ID 30)." });
+        }
 
         user.Role = dto.Role;
 
@@ -2717,13 +2741,12 @@ public class UsersController : ControllerBase
 
 
 
-        // Захист головного адміністратора (Нікіти)
-        if (user.Id == 1 ||
+        // Захист головного адміністратора (ID 30) та акаунта автора оголошень (Нікіти)
+        if (user.Id == 30 || user.Id == 1 ||
             string.Equals(user.Email, "admin.root@loopmarket.internal", StringComparison.OrdinalIgnoreCase) ||
-            string.Equals(user.Email, "nikitazhidenko@gmail.com", StringComparison.OrdinalIgnoreCase) ||
-            string.Equals(user.Email, "nikitazidenko@gmail.com", StringComparison.OrdinalIgnoreCase))
+            string.Equals(user.Email, "nikitazhidenko@gmail.com", StringComparison.OrdinalIgnoreCase))
         {
-            return BadRequest(new { error = "Головного адміністратора видалити неможливо. Він закріплений назавжди." });
+            return BadRequest(new { error = "Головного адміністратора (ID 30) та акаунт автора оголошень видалити або замінити неможливо. Вони закріплені назавжди." });
         }
 
         var adminIdStr = User.FindFirstValue(ClaimTypes.NameIdentifier);

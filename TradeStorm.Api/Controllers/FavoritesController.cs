@@ -3,6 +3,7 @@ using System.Security.Claims;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using TradeStorm.Api.Services;
 
 namespace TradeStorm.Api.Controllers;
@@ -10,6 +11,7 @@ namespace TradeStorm.Api.Controllers;
 [ApiController]
 [Route("api/[controller]")]
 [Authorize]
+[EnableRateLimiting("FavoritesLimit")]
 public class FavoritesController : ControllerBase
 {
     private readonly IFavoriteService _favoriteService;
