@@ -261,15 +261,37 @@ builder.Services.AddRateLimiter(options =>
                 QueueLimit = 2
             }));
 
-    // Обмеження для відправки повідомлень у чаті (90 повідомлень на хвилину)
+    // Обмеження для відправки повідомлень у чаті (45 повідомлень на хвилину)
     options.AddPolicy("MessagesLimit", httpContext =>
         RateLimitPartition.GetFixedWindowLimiter(
             httpContext.User.FindFirstValue(ClaimTypes.NameIdentifier) ?? ResolveClientIp(httpContext),
             _ => new FixedWindowRateLimiterOptions
             {
-                PermitLimit = isTestEnvironment ? 5000 : 90,
+                PermitLimit = isTestEnvironment ? 5000 : 45,
                 Window = TimeSpan.FromMinutes(1),
                 QueueLimit = 4
+            }));
+
+    // Обмеження для подання скарг і звернень (не більше 5 на 10 хвилин)
+    options.AddPolicy("ComplaintsLimit", httpContext =>
+        RateLimitPartition.GetFixedWindowLimiter(
+            httpContext.User.FindFirstValue(ClaimTypes.NameIdentifier) ?? ResolveClientIp(httpContext),
+            _ => new FixedWindowRateLimiterOptions
+            {
+                PermitLimit = isTestEnvironment ? 5000 : 5,
+                Window = TimeSpan.FromMinutes(10),
+                QueueLimit = 0
+            }));
+
+    // Обмеження для перемикання обраного (не більше 60 на хвилину)
+    options.AddPolicy("FavoritesLimit", httpContext =>
+        RateLimitPartition.GetFixedWindowLimiter(
+            httpContext.User.FindFirstValue(ClaimTypes.NameIdentifier) ?? ResolveClientIp(httpContext),
+            _ => new FixedWindowRateLimiterOptions
+            {
+                PermitLimit = isTestEnvironment ? 5000 : 60,
+                Window = TimeSpan.FromMinutes(1),
+                QueueLimit = 2
             }));
 
     // Глобальне обмеження для захисту від DDoS та скрапінгу (300 запитів на хвилину на IP)

@@ -159,6 +159,23 @@ public class ReviewsController : ControllerBase
                     return BadRequest(new { error = "Ви вже залишили відгук до цієї угоди" });
                 }
             }
+            else
+            {
+                // Захист від багаторазових відгуків на того самого продавця без прив'язки до товару
+                var alreadyReviewedUser = await _context.Reviews.AnyAsync(r => r.AuthorId == authorId && r.TargetUserId == dto.TargetUserId && !r.ListingId.HasValue);
+                if (alreadyReviewedUser)
+                {
+                    return BadRequest(new { error = "Ви вже залишили відгук про цього користувача" });
+                }
+            }
+
+            // Захист від флуду відгуками: не більше 5 відгуків за 10 хвилин
+            var recentReviewsCount = await _context.Reviews
+                .CountAsync(r => r.AuthorId == authorId && r.CreatedAt >= DateTime.UtcNow.AddMinutes(-10));
+            if (recentReviewsCount >= 5)
+            {
+                return StatusCode(429, new { error = "Забагато відгуків. Задля захисту від спаму дозволено не більше 5 відгуків за 10 хвилин." });
+            }
 
             // Перевіряємо, чи є підтверджена угода через Loop Захист
             bool isVerified = false;

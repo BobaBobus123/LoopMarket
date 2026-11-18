@@ -695,6 +695,19 @@
             border-color: rgba(37, 99, 235, 0.35);
         }
 
+        .chat-item.official-support-chat {
+            background: rgba(16, 185, 129, 0.04);
+            border: 1px solid rgba(16, 185, 129, 0.18);
+        }
+        .chat-item.official-support-chat:hover {
+            background: rgba(16, 185, 129, 0.09);
+            border-color: rgba(16, 185, 129, 0.35);
+        }
+        .chat-item.official-support-chat.active {
+            background: rgba(16, 185, 129, 0.14);
+            border-color: rgba(16, 185, 129, 0.45);
+        }
+
         .chat-avatar-box {
             position: relative;
             width: 48px;
@@ -2628,6 +2641,7 @@
                 isLoadingDialogs = false;
             }
 
+            ensureSupportDialog();
             const sig = JSON.stringify(allDialogsCache.map(d => [d.id, d.lastMessage, d.lastMessageTime, d.unreadCount, d.isWaiting])) + '|' + activeReceiverId + '|' + dialogsHasMore;
             if (silent && sig === lastDialogsSignature) return;
             lastDialogsSignature = sig;
@@ -2677,6 +2691,32 @@
             return init;
         }
 
+        // 🛡️ Гарантоване закріплення офіційного чату підтримки LoopMarket у списку діалогів
+        function ensureSupportDialog() {
+            const curUserId = Number(localStorage.getItem('loopUserId') || (window.currentUser ? window.currentUser.id : 0));
+            if (curUserId === 1) return; // Головний адміністратор не бачить чат із самим собою
+            const existingSupport = allDialogsCache.find(d => d.id === 1 || d.isOfficialSupport);
+            if (!existingSupport) {
+                allDialogsCache.unshift({
+                    id: 1,
+                    firstName: "Служба підтримки",
+                    lastName: "LoopMarket 🛡️",
+                    avatarUrl: "/apple-touch-icon.png",
+                    phoneNumber: "+380800330000",
+                    lastMessage: "Офіційний канал сповіщень та підтримки LoopMarket",
+                    lastMessageTime: new Date().toISOString(),
+                    isWaiting: false,
+                    unreadCount: 0,
+                    isOfficialSupport: true
+                });
+            } else {
+                existingSupport.isOfficialSupport = true;
+                existingSupport.firstName = "Служба підтримки";
+                existingSupport.lastName = "LoopMarket 🛡️";
+                existingSupport.avatarUrl = "/apple-touch-icon.png";
+            }
+        }
+
         // РЕНДЕР СПИСКУ ДІАЛОГІВ
         function renderDialogs(partners) {
             const container = document.getElementById('dialogsContainer');
@@ -2701,20 +2741,25 @@
             container.innerHTML = partners.map(p => {
                 const isCurrent = p.id === activeReceiverId;
                 const timeStr = p.lastMessageTime ? formatTime(p.lastMessageTime) : '';
-                const fullName = `${p.firstName || 'Користувач'} ${p.lastName || ''}`.trim();
+                const isSupport = p.isOfficialSupport || p.id === 1;
+                const fullName = isSupport ? 'Служба підтримки LoopMarket' : `${p.firstName || 'Користувач'} ${p.lastName || ''}`.trim();
+                const supportBadge = isSupport ? `<span style="font-size:0.65rem; background:rgba(16,185,129,0.15); color:#10b981; border:1px solid rgba(16,185,129,0.3); padding:1px 5px; border-radius:4px; font-weight:800; margin-left:4px;">🛡️ ОФІЦІЙНО</span>` : '';
+                const avatarHtml = isSupport
+                    ? `<img src="/apple-touch-icon.png" class="chat-avatar" style="object-fit:cover; border-radius:50%; border:2px solid #10b981;" alt="Підтримка">`
+                    : renderAvatarContent(p, p.firstName);
                 const showBadge = (p.isWaiting || (p.unreadCount && p.unreadCount > 0)) && !isCurrent;
                 const badgeText = (p.unreadCount && p.unreadCount > 0) ? (p.unreadCount > 99 ? '99+' : p.unreadCount) : '•';
                 const isImgSnippet = p.lastMessage && String(p.lastMessage).startsWith('data:image/');
                 const snippetHtml = isImgSnippet ? `${window.LoopIcons ? LoopIcons.svg('camera', { size: 13, color: '#38bdf8' }) + ' ' : ''}Фотографія` : escapeHtml(p.lastMessage || 'Натисніть для листування');
                 return `
-                    <div class="chat-item ${isCurrent ? 'active' : ''} ${showBadge ? 'unread' : ''}" data-user-id="${p.id}" onclick="selectDialog(${p.id})">
+                    <div class="chat-item ${isCurrent ? 'active' : ''} ${showBadge ? 'unread' : ''} ${isSupport ? 'official-support-chat' : ''}" data-user-id="${p.id}" onclick="selectDialog(${p.id})">
                         <div class="chat-avatar-box">
-                            ${renderAvatarContent(p, p.firstName)}
+                            ${avatarHtml}
                             <div class="avatar-online-dot"></div>
                         </div>
                         <div class="chat-item-meta">
                             <div class="chat-item-header">
-                                <span class="chat-item-name">${escapeHtml(fullName)}</span>
+                                <span class="chat-item-name">${escapeHtml(fullName)}${supportBadge}</span>
                                 <span class="chat-item-time">${timeStr}</span>
                             </div>
                             <div class="chat-item-snippet-row">
@@ -2826,8 +2871,9 @@
                 } catch(e) {}
             }
 
-            const pFirst = (partnerData && partnerData.firstName) ? partnerData.firstName : 'Користувач';
-            const pLast = (partnerData && partnerData.lastName) ? partnerData.lastName : '';
+            const isSupportChat = partnerId === 1 || (partnerData && (partnerData.isOfficialSupport || partnerData.role === 'Admin'));
+            const pFirst = isSupportChat ? 'Служба підтримки' : ((partnerData && partnerData.firstName) ? partnerData.firstName : 'Користувач');
+            const pLast = isSupportChat ? 'LoopMarket 🛡️' : ((partnerData && partnerData.lastName) ? partnerData.lastName : '');
             const partnerFullName = `${pFirst} ${pLast}`.trim();
 
             // Якщо це новий діалог — синтезуємо його у списку зліва, щоб продавець з'явився одразу
@@ -2858,10 +2904,25 @@
             const isServ = listingItem ? (listingItem.categoryId === 8 || listingItem.title.toLowerCase().includes('послуг')) : false;
             if (rolePill) {
                 rolePill.style.display = 'inline-block';
-                rolePill.innerText = isServ ? 'Майстер послуги' : 'Продавець';
+                if (isSupportChat) {
+                    rolePill.innerText = '🛡️ Офіційна підтримка';
+                    rolePill.style.background = 'rgba(16,185,129,0.15)';
+                    rolePill.style.color = '#10b981';
+                    rolePill.style.borderColor = 'rgba(16,185,129,0.3)';
+                } else {
+                    rolePill.innerText = isServ ? 'Майстер послуги' : 'Продавець';
+                    rolePill.style.background = '';
+                    rolePill.style.color = '';
+                    rolePill.style.borderColor = '';
+                }
             }
 
-            document.getElementById('activeChatAvatar').innerHTML = `${renderAvatarContent(partnerData, pFirst)}<div class="avatar-online-dot"></div>`;
+            if (isSupportChat) {
+                document.getElementById('activeChatAvatar').innerHTML = `<img src="/apple-touch-icon.png" class="chat-avatar" style="object-fit:cover; border-radius:50%; border:2px solid #10b981;" alt="Підтримка"><div class="avatar-online-dot"></div>`;
+                if (statusTextEl) statusTextEl.innerText = "Офіційний зв'язок • Захист угод та допомога";
+            } else {
+                document.getElementById('activeChatAvatar').innerHTML = `${renderAvatarContent(partnerData, pFirst)}<div class="avatar-online-dot"></div>`;
+            }
             document.getElementById('headerActions').style.display = 'flex';
             document.getElementById('btnSellerProfile').href = `/seller.html?id=${partnerId}`;
 

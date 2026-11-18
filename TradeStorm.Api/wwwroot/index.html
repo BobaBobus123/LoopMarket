@@ -4770,12 +4770,15 @@
                 vipSection.style.display = isVipVisible ? 'block' : 'none';
             }
 
-            // Усі товари залишаються доступними в загальному каталозі (VIP товари мають золотий бейдж ТОП)
+            // Уникнення дублювання: якщо вгорі вже увімкнено окрему VIP-карусель, в основній сітці нижче не дублюємо ті самі товари
             let displayListings = [...filtered];
+            if (isVipVisible) {
+                displayListings = filtered.filter(item => !(item.isFeatured && !isItemService(item)));
+            }
 
             // Сортування:
             // 1. Пошуковий запит (найбільш точні збіги в назві НАЙПЕРШИМИ)
-            // 2. VIP (isFeatured) товари мають пріоритет у видачі (як на OLX)
+            // 2. Якщо VIP-секція прихована (пошук / категорія) — показувати VIP товари першими в сітці
             // 3. За вибраним критерієм (ціна / дата створення)
             displayListings.sort((a, b) => {
                 if (query) {
@@ -4783,9 +4786,11 @@
                     const scoreB = getSearchRelevance(b, query);
                     if (scoreA !== scoreB) return scoreB - scoreA;
                 }
-                const featA = a.isFeatured ? 1 : 0;
-                const featB = b.isFeatured ? 1 : 0;
-                if (featA !== featB) return featB - featA;
+                if (!isVipVisible) {
+                    const featA = a.isFeatured ? 1 : 0;
+                    const featB = b.isFeatured ? 1 : 0;
+                    if (featA !== featB) return featB - featA;
+                }
 
                 if (sortBy === 'price_asc') {
                     return a.price - b.price;

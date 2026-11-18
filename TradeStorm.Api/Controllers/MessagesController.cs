@@ -46,6 +46,18 @@ public class MessagesController : ControllerBase
         if (senderId == dto.ReceiverId)
             return BadRequest(new { error = "Неможливо надіслати повідомлення самому собі" });
 
+        // 🛡️ Захист від подвійного кліку та спам-ботів: однаковий текст тому ж адресату протягом 2 секунд
+        var trimmedText = dto.Text.Trim();
+        var isDuplicate = await _context.Messages.AnyAsync(m =>
+            m.SenderId == senderId &&
+            m.ReceiverId == dto.ReceiverId &&
+            m.Text == trimmedText &&
+            m.SentAt >= DateTime.UtcNow.AddSeconds(-2));
+        if (isDuplicate)
+        {
+            return BadRequest(new { error = "Зачекайте секунду перед повторною відправкою однакового повідомлення." });
+        }
+
         var sender = await _context.Users.FindAsync(senderId);
         if (sender != null)
         {
@@ -326,7 +338,8 @@ public class MessagesController : ControllerBase
                     u.FirstName,
                     u.LastName,
                     u.AvatarUrl,
-                    u.PhoneNumber
+                    u.PhoneNumber,
+                    u.Role
                 })
                 .ToDictionaryAsync(u => u.Id);
 
@@ -347,17 +360,19 @@ public class MessagesController : ControllerBase
                         : lastMessage.Text;
                 }
 
+                bool isSupport = partner.Id == 1 || partner.Role == UserRoles.Admin;
                 dialogsList.Add(new DialogDto
                 {
                     Id = partner.Id,
-                    FirstName = partner.FirstName,
-                    LastName = partner.LastName,
-                    AvatarUrl = partner.AvatarUrl,
+                    FirstName = isSupport ? "Служба підтримки" : partner.FirstName,
+                    LastName = isSupport ? "LoopMarket 🛡️" : partner.LastName,
+                    AvatarUrl = isSupport ? "/apple-touch-icon.png" : partner.AvatarUrl,
                     PhoneNumber = PhoneNumberHelper.Normalize(partner.PhoneNumber),
                     LastMessage = snippet,
                     LastMessageTime = lastMessage?.SentAt ?? DateTime.MinValue,
                     IsWaiting = unreadCount > 0,
-                    UnreadCount = unreadCount
+                    UnreadCount = unreadCount,
+                    IsOfficialSupport = isSupport
                 });
             }
 
@@ -475,4 +490,5 @@ public class DialogDto
     public DateTime LastMessageTime { get; set; }
     public bool IsWaiting { get; set; }
     public int UnreadCount { get; set; }
+    public bool IsOfficialSupport { get; set; }
 }
