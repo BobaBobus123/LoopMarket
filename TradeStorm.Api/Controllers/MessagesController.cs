@@ -360,7 +360,7 @@ public class MessagesController : ControllerBase
                         : lastMessage.Text;
                 }
 
-                bool isSupport = partner.Id == 30;
+                bool isSupport = partner.Id == 1;
                 dialogsList.Add(new DialogDto
                 {
                     Id = partner.Id,
@@ -461,7 +461,7 @@ public class MessagesController : ControllerBase
     {
         try
         {
-            const int supportUserId = 30;
+            const int supportUserId = 1;
 
             var userIds = await _context.Messages
                 .Where(m => m.SenderId == supportUserId || m.ReceiverId == supportUserId)
@@ -551,7 +551,7 @@ public class MessagesController : ControllerBase
     {
         try
         {
-            const int supportUserId = 30;
+            const int supportUserId = 1;
 
             var messages = await _context.Messages
                 .Where(m => (m.SenderId == userId && m.ReceiverId == supportUserId) ||
@@ -604,7 +604,7 @@ public class MessagesController : ControllerBase
             return BadRequest(new { message = "Одержувач та текст повідомлення є обов'язковими" });
         }
 
-        const int supportUserId = 30;
+        const int supportUserId = 1;
 
         var receiver = await _context.Users.FindAsync(dto.ReceiverId);
         if (receiver == null)

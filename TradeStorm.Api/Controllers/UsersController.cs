@@ -2431,12 +2431,12 @@ public class UsersController : ControllerBase
 
         if (user == null) return NotFound(new { error = "Користувача не знайдено" });
 
-        if (user.Id == 30 || string.Equals(user.Email, "admin.root@loopmarket.internal", StringComparison.OrdinalIgnoreCase))
+        if (user.Id == 1 || string.Equals(user.Email, "admin.root@loopmarket.internal", StringComparison.OrdinalIgnoreCase))
         {
             return BadRequest(new { error = "Роль головного адміністратора (ID 30) неможливо змінити. Він закріплений назавжди." });
         }
 
-        if (dto.Role == UserRoles.Admin && user.Id != 30)
+        if (dto.Role == UserRoles.Admin && user.Id != 1)
         {
             return BadRequest(new { error = "В системі може бути лише один головний адміністратор (ID 30)." });
         }
