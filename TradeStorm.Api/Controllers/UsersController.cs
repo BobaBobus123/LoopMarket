@@ -2087,14 +2087,12 @@ public class UsersController : ControllerBase
 
 
 
-        // Не дозволяти блокувати головного адміністратора (id 1 або nikitazhidenko@gmail.com)
-
-        if ((user.Id == 1 || string.Equals(user.Email, "nikitazhidenko@gmail.com", StringComparison.OrdinalIgnoreCase)) && dto.IsBanned)
-
+        // Не дозволяти блокувати головного адміністратора (ID 30) або акаунт автора оголошень (Нікіту)
+        if ((user.Id == 30 || user.Id == 1 ||
+             string.Equals(user.Email, "admin.root@loopmarket.internal", StringComparison.OrdinalIgnoreCase) ||
+             string.Equals(user.Email, "nikitazhidenko@gmail.com", StringComparison.OrdinalIgnoreCase)) && dto.IsBanned)
         {
-
-            return BadRequest(new { error = "Головного адміністратора платформи (Нікіту) заблокувати неможливо. Він захищений системою назавжди." });
-
+            return BadRequest(new { error = "Головного адміністратора платформи та акаунт автора оголошень заблокувати неможливо. Вони захищені системою назавжди." });
         }
 
 
@@ -2433,7 +2431,15 @@ public class UsersController : ControllerBase
 
         if (user == null) return NotFound(new { error = "Користувача не знайдено" });
 
+        if (user.Id == 30 || string.Equals(user.Email, "admin.root@loopmarket.internal", StringComparison.OrdinalIgnoreCase))
+        {
+            return BadRequest(new { error = "Роль головного адміністратора (ID 30) неможливо змінити. Він закріплений назавжди." });
+        }
 
+        if (dto.Role == UserRoles.Admin && user.Id != 30)
+        {
+            return BadRequest(new { error = "В системі може бути лише один головний адміністратор (ID 30)." });
+        }
 
         user.Role = dto.Role;
 
@@ -2735,13 +2741,12 @@ public class UsersController : ControllerBase
 
 
 
-        // Захист головного адміністратора (Нікіти)
-        if (user.Id == 1 ||
+        // Захист головного адміністратора (ID 30) та акаунта автора оголошень (Нікіти)
+        if (user.Id == 30 || user.Id == 1 ||
             string.Equals(user.Email, "admin.root@loopmarket.internal", StringComparison.OrdinalIgnoreCase) ||
-            string.Equals(user.Email, "nikitazhidenko@gmail.com", StringComparison.OrdinalIgnoreCase) ||
-            string.Equals(user.Email, "nikitazidenko@gmail.com", StringComparison.OrdinalIgnoreCase))
+            string.Equals(user.Email, "nikitazhidenko@gmail.com", StringComparison.OrdinalIgnoreCase))
         {
-            return BadRequest(new { error = "Головного адміністратора видалити неможливо. Він закріплений назавжди." });
+            return BadRequest(new { error = "Головного адміністратора (ID 30) та акаунт автора оголошень видалити або замінити неможливо. Вони закріплені назавжди." });
         }
 
         var adminIdStr = User.FindFirstValue(ClaimTypes.NameIdentifier);

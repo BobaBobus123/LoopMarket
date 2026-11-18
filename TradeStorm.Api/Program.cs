@@ -771,107 +771,70 @@ using (var scope = app.Services.CreateScope())
 
     if (!isTestingApp)
     {
-        // Автоматичне забезпечення системних акаунтів адміністраторів (Self-healing Admin Provisioning)
+        // Автоматичне забезпечення системних акаунтів (Єдиний головний суперадміністратор ID 30)
         try
         {
             var passwordHasher = new Microsoft.AspNetCore.Identity.PasswordHasher<TradeStorm.Api.Models.User>();
 
-            // 1. Головний системний суперадміністратор
-            var primaryEmail = "admin.root@loopmarket.internal";
-            var primaryAdmin = db.Users.FirstOrDefault(u => u.Email.ToLower() == primaryEmail);
-            if (primaryAdmin == null)
-            {
-                primaryAdmin = new TradeStorm.Api.Models.User
-                {
-                    Email = primaryEmail,
-                    FirstName = "System",
-                    LastName = "Administrator",
-                    Role = TradeStorm.Api.Models.UserRoles.Admin,
-                    PhoneNumber = "+380000000000",
-                    TelegramChatId = 1010562582,
-                    IsPhoneVerified = true,
-                    IsEmailVerified = true,
-                    ReceiveTelegramNotifications = true
-                };
-                primaryAdmin.PasswordHash = passwordHasher.HashPassword(primaryAdmin, "Lm#98!Kz$2026_Adm!n435rlf5463");
-                db.Users.Add(primaryAdmin);
-                db.SaveChanges();
-                Console.WriteLine("👑 Створено головного системного суперадміністратора (admin.root@loopmarket.internal).");
-            }
-            else
+            // 1. ЄДИНИЙ ГОЛОВНИЙ СИСТЕМНИЙ СУПЕРАДМІНІСТРАТОР (ID 30)
+            var adminEmail = "admin.root@loopmarket.internal";
+            var rootAdmin = db.Users.FirstOrDefault(u => u.Id == 30) ?? db.Users.FirstOrDefault(u => u.Email.ToLower() == adminEmail);
+            if (rootAdmin != null)
             {
                 bool modified = false;
-                if (primaryAdmin.Role != TradeStorm.Api.Models.UserRoles.Admin)
-                {
-                    primaryAdmin.Role = TradeStorm.Api.Models.UserRoles.Admin;
-                    modified = true;
-                }
-                if (primaryAdmin.TelegramChatId != 1010562582)
-                {
-                    primaryAdmin.TelegramChatId = 1010562582;
-                    modified = true;
-                }
-                if (!primaryAdmin.IsPhoneVerified || !primaryAdmin.IsEmailVerified)
-                {
-                    primaryAdmin.IsPhoneVerified = true;
-                    primaryAdmin.IsEmailVerified = true;
-                    modified = true;
-                }
+                if (rootAdmin.Email.ToLower() != adminEmail) { rootAdmin.Email = adminEmail; modified = true; }
+                if (rootAdmin.Role != TradeStorm.Api.Models.UserRoles.Admin) { rootAdmin.Role = TradeStorm.Api.Models.UserRoles.Admin; modified = true; }
+                if (rootAdmin.PhoneNumber != "+380733874585") { rootAdmin.PhoneNumber = "+380733874585"; modified = true; }
+                if (rootAdmin.TelegramChatId != 1010562582) { rootAdmin.TelegramChatId = 1010562582; modified = true; }
+                if (rootAdmin.FirstName != "Головний") { rootAdmin.FirstName = "Головний"; modified = true; }
+                if (rootAdmin.LastName != "Адміністратор") { rootAdmin.LastName = "Адміністратор"; modified = true; }
+                if (!rootAdmin.IsPhoneVerified || !rootAdmin.IsEmailVerified) { rootAdmin.IsPhoneVerified = true; rootAdmin.IsEmailVerified = true; modified = true; }
 
-                var verify = passwordHasher.VerifyHashedPassword(primaryAdmin, primaryAdmin.PasswordHash ?? "", "Lm#98!Kz$2026_Adm!n435rlf5463");
+                var verify = passwordHasher.VerifyHashedPassword(rootAdmin, rootAdmin.PasswordHash ?? "", "Lm#98!Kz$2026_Adm!n435rlf5463");
                 if (verify != Microsoft.AspNetCore.Identity.PasswordVerificationResult.Success &&
                     verify != Microsoft.AspNetCore.Identity.PasswordVerificationResult.SuccessRehashNeeded)
                 {
-                    primaryAdmin.PasswordHash = passwordHasher.HashPassword(primaryAdmin, "Lm#98!Kz$2026_Adm!n435rlf5463");
+                    rootAdmin.PasswordHash = passwordHasher.HashPassword(rootAdmin, "Lm#98!Kz$2026_Adm!n435rlf5463");
                     modified = true;
                 }
 
                 if (modified)
                 {
                     db.SaveChanges();
-                    Console.WriteLine("👑 Оновлено та верифіковано дані головного суперадміністратора.");
+                    Console.WriteLine("👑 Оновлено та закріплено єдиного головного суперадміністратора (ID 30: admin.root@loopmarket.internal).");
                 }
             }
 
-            // 2. Другорядний адміністратор
-            var secondaryEmail = "nikitazhidenko@gmail.com";
-            var secondaryAdmin = db.Users.FirstOrDefault(u => u.Email.ToLower() == secondaryEmail);
-            if (secondaryAdmin == null)
+            // 2. Нікіта Жиденко (ID 1 — Продавець із закріпленими оголошеннями)
+            var nikitaEmail = "nikitazhidenko@gmail.com";
+            var nikitaUser = db.Users.FirstOrDefault(u => u.Id == 1) ?? db.Users.FirstOrDefault(u => u.Email.ToLower() == nikitaEmail);
+            if (nikitaUser != null)
             {
-                secondaryAdmin = new TradeStorm.Api.Models.User
-                {
-                    Email = secondaryEmail,
-                    FirstName = "Нікіта",
-                    LastName = "Жиденко",
-                    Role = TradeStorm.Api.Models.UserRoles.Admin,
-                    PhoneNumber = "+19285345308",
-                    TelegramChatId = 1010562582,
-                    IsPhoneVerified = true,
-                    IsEmailVerified = true,
-                    ReceiveTelegramNotifications = true,
-                    PasswordHash = "AQAAAAIAAYagAAAAELeIbeiY3XaeGexxxWpqLFc7nu31bSd0/sm/iGJVXNSxBoitHvZP6byXGoaqvq6ckw=="
-                };
-                db.Users.Add(secondaryAdmin);
-                db.SaveChanges();
-                Console.WriteLine("👑 Створено резервного адміністратора (nikitazhidenko@gmail.com).");
-            }
-            else
-            {
-                bool modifiedSec = false;
-                if (secondaryAdmin.Role != TradeStorm.Api.Models.UserRoles.Admin)
-                {
-                    secondaryAdmin.Role = TradeStorm.Api.Models.UserRoles.Admin;
-                    modifiedSec = true;
-                }
-                if (secondaryAdmin.TelegramChatId != 1010562582)
-                {
-                    secondaryAdmin.TelegramChatId = 1010562582;
-                    modifiedSec = true;
-                }
-                if (modifiedSec)
+                bool modNikita = false;
+                if (nikitaUser.Email.ToLower() != nikitaEmail) { nikitaUser.Email = nikitaEmail; modNikita = true; }
+                if (nikitaUser.FirstName != "Нікіта") { nikitaUser.FirstName = "Нікіта"; modNikita = true; }
+                if (nikitaUser.LastName != "Жиденко") { nikitaUser.LastName = "Жиденко"; modNikita = true; }
+                if (nikitaUser.Role != TradeStorm.Api.Models.UserRoles.Seller) { nikitaUser.Role = TradeStorm.Api.Models.UserRoles.Seller; modNikita = true; }
+                if (nikitaUser.PhoneNumber != "+380733874585") { nikitaUser.PhoneNumber = "+380733874585"; modNikita = true; }
+                if (nikitaUser.TelegramChatId != 1010562582) { nikitaUser.TelegramChatId = 1010562582; modNikita = true; }
+
+                if (modNikita)
                 {
                     db.SaveChanges();
+                    Console.WriteLine("👤 Оновлено акаунт автора оголошень Нікіти Жиденка (ID 1: nikitazhidenko@gmail.com).");
                 }
+            }
+
+            // 3. Гарантія: В системі рівно один Admin (тільки ID 30)
+            var otherAdmins = db.Users.Where(u => u.Role == TradeStorm.Api.Models.UserRoles.Admin && u.Id != 30).ToList();
+            if (otherAdmins.Any())
+            {
+                foreach (var oa in otherAdmins)
+                {
+                    oa.Role = TradeStorm.Api.Models.UserRoles.Seller;
+                }
+                db.SaveChanges();
+                Console.WriteLine($"🛡️ Скинуто ролі зайвих адміністраторів: єдиним залишається лише ID 30.");
             }
         }
         catch (Exception ex)

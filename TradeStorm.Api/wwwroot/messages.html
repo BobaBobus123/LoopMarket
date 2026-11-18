@@ -239,7 +239,7 @@
         .logo-circle {
             width: 36px;
             height: 36px;
-            background: #0f172a url('/images/logo-badge.png') center/88% no-repeat; border: 1px solid rgba(16, 185, 129, 0.45); color: transparent !important; font-size: 0 !important;
+            background: #0f172a url('/images/logo-badge.png') center/cover no-repeat; border: 1px solid rgba(16, 185, 129, 0.45); color: transparent !important; font-size: 0 !important;
             border-radius: 10px;
             display: flex;
             align-items: center;
@@ -2691,22 +2691,22 @@
             return init;
         }
 
-        // 🛡️ Гарантоване закріплення офіційного чату підтримки LoopMarket у списку діалогів
+        // 🛡️ Гарантоване закріплення офіційного чату підтримки LoopMarket (ID 30) у списку діалогів
         function ensureSupportDialog() {
             const curUserId = Number(localStorage.getItem('loopUserId') || (window.currentUser ? window.currentUser.id : 0));
-            if (curUserId === 1) return; // Головний адміністратор не бачить чат із самим собою
+            if (curUserId === 30) return; // Головний адміністратор (ID 30) не бачить чат із самим собою
             
             // Захист від дублікатів: видаляємо будь-які застарілі або невалідні записи
-            allDialogsCache = (allDialogsCache || []).filter(d => !(Number(d.id) !== 1 && d.isOfficialSupport));
+            allDialogsCache = (allDialogsCache || []).filter(d => !(Number(d.id) !== 30 && d.isOfficialSupport));
 
-            const existingSupport = allDialogsCache.find(d => Number(d.id) === 1);
+            const existingSupport = allDialogsCache.find(d => Number(d.id) === 30);
             if (!existingSupport) {
                 allDialogsCache.unshift({
-                    id: 1,
+                    id: 30,
                     firstName: "Служба підтримки",
                     lastName: "LoopMarket 🛡️",
                     avatarUrl: "/images/logo-badge.png",
-                    phoneNumber: "+380800330000",
+                    phoneNumber: "+380733874585",
                     lastMessage: "Офіційний канал сповіщень та підтримки LoopMarket",
                     lastMessageTime: new Date().toISOString(),
                     isWaiting: false,
@@ -2717,6 +2717,7 @@
                 existingSupport.isOfficialSupport = true;
                 existingSupport.firstName = "Служба підтримки";
                 existingSupport.lastName = "LoopMarket 🛡️";
+                existingSupport.phoneNumber = "+380733874585";
                 existingSupport.avatarUrl = "/images/logo-badge.png";
             }
         }
@@ -2758,7 +2759,7 @@
             container.innerHTML = partners.map(p => {
                 const isCurrent = p.id === activeReceiverId;
                 const timeStr = p.lastMessageTime ? formatTime(p.lastMessageTime) : '';
-                const isSupport = p.isOfficialSupport || p.id === 1;
+                const isSupport = p.isOfficialSupport || Number(p.id) === 30;
                 const fullName = isSupport ? 'Служба підтримки LoopMarket' : `${p.firstName || 'Користувач'} ${p.lastName || ''}`.trim();
                 const supportBadge = isSupport ? `<span style="font-size:0.65rem; background:rgba(16,185,129,0.15); color:#10b981; border:1px solid rgba(16,185,129,0.3); padding:1px 5px; border-radius:4px; font-weight:800; margin-left:4px;">🛡️ ОФІЦІЙНО</span>` : '';
                 const avatarHtml = isSupport
@@ -2888,7 +2889,7 @@
                 } catch(e) {}
             }
 
-            const isSupportChat = partnerId === 1;
+            const isSupportChat = Number(partnerId) === 30;
             const pFirst = isSupportChat ? 'Служба підтримки' : ((partnerData && partnerData.firstName) ? partnerData.firstName : 'Користувач');
             const pLast = isSupportChat ? 'LoopMarket 🛡️' : ((partnerData && partnerData.lastName) ? partnerData.lastName : '');
             const partnerFullName = `${pFirst} ${pLast}`.trim();
@@ -3161,7 +3162,7 @@
             wrap.style.display = 'flex';
 
             let chips = [];
-            if (activeReceiverId === 1) {
+            if (Number(activeReceiverId) === 30) {
                 chips = [
                     { icon: 'shield', color: '#10b981', text: '🛡️ Як працює послуга «Loop Захист»?' },
                     { icon: 'truck', color: '#38bdf8', text: '🚚 Як безпечно оглянути товар у відділенні?' },
@@ -3190,7 +3191,7 @@
         }
 
         function handleQuickChipClick(text) {
-            if (activeReceiverId === 1 && text.includes('відкрити офіційний спір')) {
+            if (Number(activeReceiverId) === 30 && text.includes('відкрити офіційний спір')) {
                 const input = document.getElementById('messageInput');
                 if (input) {
                     input.value = "⚠️ [ОФІЦІЙНИЙ СПІР]\n• Номер замовлення або посилання на оголошення: \n• Суть претензії: \n• Бажане рішення (повернення коштів / обмін): ";

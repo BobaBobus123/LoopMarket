@@ -1844,7 +1844,7 @@ body.has-sticky-bar .mobile-bottom-bar {
     display: inline-flex !important;
     align-items: center !important;
     justify-content: center !important;
-    background: #0f172a url('/images/logo-badge.png') center / 88% no-repeat !important;
+    background: #0b1120 url('/images/logo-badge.png') center / cover no-repeat !important;
     color: transparent !important;
     font-size: 0 !important;
     overflow: hidden !important;

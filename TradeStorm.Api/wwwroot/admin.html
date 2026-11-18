@@ -768,7 +768,7 @@
     <header class="admin-header">
         <div style="display: flex; align-items: center; gap: 14px;">
             <a href="/index.html" class="admin-brand">
-                <div class="logo-circle" style="width: 38px; height: 38px; border-radius: 10px; background: #0f172a url('/images/logo-badge.png') center/88% no-repeat; border: 1px solid rgba(16, 185, 129, 0.45); color: transparent; font-size: 0; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 14px rgba(37, 99, 235, 0.35);"></div>
+                <div class="logo-circle" style="width: 38px; height: 38px; border-radius: 10px; background: #0f172a url('/images/logo-badge.png') center/cover no-repeat; border: 1px solid rgba(16, 185, 129, 0.45); color: transparent; font-size: 0; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 14px rgba(37, 99, 235, 0.35);"></div>
                 <div>
                     <div style="font-weight: 800; font-size: 1.1rem; line-height: 1.2;">Loop<span style="color: #10b981;">Market</span></div>
                     <div style="font-size: 0.72rem; color: var(--text-muted); font-weight: 600;">Центр керування та безпеки</div>
@@ -5726,7 +5726,7 @@ async function loadAnnouncementsList() {
             }
 
             container.innerHTML = messages.map(m => {
-                const isIncoming = m.senderId !== 1;
+                const isIncoming = m.senderId !== 30;
                 const time = new Date(m.sentAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
                 return `
                     <div class="support-bubble ${isIncoming ? 'incoming' : 'outgoing'}">

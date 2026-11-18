@@ -387,9 +387,21 @@ public class AdminSecurityAndListingsTests : IClassFixture<CustomWebApplicationF
         using (var scope = _factory.Services.CreateScope())
         {
             var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-            if (!db.Users.Any(u => u.Id == 1))
+            if (!db.Users.Any(u => u.Id == 30))
             {
-                db.Database.ExecuteSqlRaw("INSERT OR REPLACE INTO Users (Id, FirstName, LastName, Email, PasswordHash, PhoneNumber, Role, IsEmailVerified) VALUES (1, 'Support', 'LoopMarket', 'admin.root@loopmarket.internal', 'dummy_hash', '+380800330000', 'Admin', 1);");
+                db.Users.Add(new User
+                {
+                    Id = 30,
+                    FirstName = "Головний",
+                    LastName = "Адміністратор",
+                    Email = "admin.root@loopmarket.internal",
+                    PasswordHash = "dummy_hash",
+                    PhoneNumber = "+380733874585",
+                    Role = UserRoles.Admin,
+                    IsEmailVerified = true,
+                    IsPhoneVerified = true
+                });
+                db.SaveChanges();
             }
         }
 
@@ -398,7 +410,7 @@ public class AdminSecurityAndListingsTests : IClassFixture<CustomWebApplicationF
 
         var sendRes = await userClient.PostAsJsonAsync("/api/messages/send", new
         {
-            ReceiverId = 1,
+            ReceiverId = 30,
             Text = "Доброго дня, маю запитання щодо доставки замовлення #1042."
         });
         var err = await sendRes.Content.ReadAsStringAsync(); Assert.True(sendRes.IsSuccessStatusCode, $"Send failed: {sendRes.StatusCode} - {err}");
@@ -416,12 +428,12 @@ public class AdminSecurityAndListingsTests : IClassFixture<CustomWebApplicationF
         });
         Assert.Equal(HttpStatusCode.OK, replyRes.StatusCode);
 
-        var historyRes = await userClient.GetAsync("/api/messages/history/1");
+        var historyRes = await userClient.GetAsync("/api/messages/history/30");
         Assert.Equal(HttpStatusCode.OK, historyRes.StatusCode);
         var history = await historyRes.Content.ReadFromJsonAsync<List<JsonElement>>();
         Assert.NotNull(history);
         var lastMsg = history!.Last();
-        Assert.Equal(1, lastMsg.GetProperty("senderId").GetInt32());
+        Assert.Equal(30, lastMsg.GetProperty("senderId").GetInt32());
         Assert.Equal(regularUser.Id, lastMsg.GetProperty("receiverId").GetInt32());
         Assert.Contains("Угода захищена", lastMsg.GetProperty("text").GetString()!);
     }
