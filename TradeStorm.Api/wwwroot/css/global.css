@@ -1844,10 +1844,10 @@ body.has-sticky-bar .mobile-bottom-bar {
     display: inline-flex !important;
     align-items: center !important;
     justify-content: center !important;
-    background: linear-gradient(135deg, #10b981 0%, #2563eb 100%) !important;
-    color: white !important;
-    font-weight: 900 !important;
-    font-size: 1.2rem !important;
+    background: #181920 url('/apple-touch-icon.png') center/cover no-repeat !important;
+    color: transparent !important;
+    font-size: 0 !important;
+    overflow: hidden !important;
     box-shadow: 0 4px 14px rgba(16, 185, 129, 0.35) !important;
     flex-shrink: 0 !important;
 }
