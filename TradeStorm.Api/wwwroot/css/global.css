@@ -1836,20 +1836,26 @@ body.has-sticky-bar .mobile-bottom-bar {
 }
 
 .logo-circle {
-    width: 36px !important;
-    height: 36px !important;
-    min-width: 36px !important;
-    min-height: 36px !important;
-    border-radius: 10px !important;
+    width: 38px !important;
+    height: 38px !important;
+    min-width: 38px !important;
+    min-height: 38px !important;
+    border-radius: 11px !important;
     display: inline-flex !important;
     align-items: center !important;
     justify-content: center !important;
-    background: #181920 url('/apple-touch-icon.png') center/cover no-repeat !important;
+    background: #0f172a url('/images/logo-badge.png') center / 88% no-repeat !important;
     color: transparent !important;
     font-size: 0 !important;
     overflow: hidden !important;
     box-shadow: 0 4px 14px rgba(16, 185, 129, 0.35) !important;
     flex-shrink: 0 !important;
+    border: 1px solid rgba(16, 185, 129, 0.45) !important;
+    transition: transform 0.2s ease, box-shadow 0.2s ease !important;
+}
+.logo-circle:hover {
+    transform: scale(1.05) !important;
+    box-shadow: 0 6px 18px rgba(16, 185, 129, 0.5) !important;
 }
 
 @media (max-width: 768px) {

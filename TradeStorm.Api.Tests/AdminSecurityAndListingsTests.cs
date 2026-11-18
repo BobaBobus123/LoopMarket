@@ -1,3 +1,4 @@
+using Microsoft.EntityFrameworkCore;
 using System;
 using System.Net;
 using System.Net.Http;
@@ -375,5 +376,53 @@ public class AdminSecurityAndListingsTests : IClassFixture<CustomWebApplicationF
             Assert.NotNull(u);
             Assert.Null(u.AvatarUrl);
         }
+    }
+
+    [Fact]
+    public async Task AdminSupport_CanViewDialogsAndReplyAsSupport()
+    {
+        var (adminClient, adminToken, adminUser) = await CreateUserWithRoleAsync(UserRoles.Admin);
+        adminClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", adminToken);
+
+        using (var scope = _factory.Services.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+            if (!db.Users.Any(u => u.Id == 1))
+            {
+                db.Database.ExecuteSqlRaw("INSERT OR REPLACE INTO Users (Id, FirstName, LastName, Email, PasswordHash, PhoneNumber, Role, IsEmailVerified) VALUES (1, 'Support', 'LoopMarket', 'admin.root@loopmarket.internal', 'dummy_hash', '+380800330000', 'Admin', 1);");
+            }
+        }
+
+        var (userClient, userToken, regularUser) = await CreateUserWithRoleAsync(UserRoles.Buyer);
+        userClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", userToken);
+
+        var sendRes = await userClient.PostAsJsonAsync("/api/messages/send", new
+        {
+            ReceiverId = 1,
+            Text = "Доброго дня, маю запитання щодо доставки замовлення #1042."
+        });
+        var err = await sendRes.Content.ReadAsStringAsync(); Assert.True(sendRes.IsSuccessStatusCode, $"Send failed: {sendRes.StatusCode} - {err}");
+
+        var supportDialogsRes = await adminClient.GetAsync("/api/messages/support/dialogs");
+        Assert.Equal(HttpStatusCode.OK, supportDialogsRes.StatusCode);
+        var dialogs = await supportDialogsRes.Content.ReadFromJsonAsync<List<JsonElement>>();
+        Assert.NotNull(dialogs);
+        Assert.Contains(dialogs!, d => d.GetProperty("id").GetInt32() == regularUser.Id);
+
+        var replyRes = await adminClient.PostAsJsonAsync("/api/messages/support/reply", new
+        {
+            ReceiverId = regularUser.Id,
+            Text = "Служба безпеки LoopMarket: Ваше звернення прийнято в обробку. Угода захищена."
+        });
+        Assert.Equal(HttpStatusCode.OK, replyRes.StatusCode);
+
+        var historyRes = await userClient.GetAsync("/api/messages/history/1");
+        Assert.Equal(HttpStatusCode.OK, historyRes.StatusCode);
+        var history = await historyRes.Content.ReadFromJsonAsync<List<JsonElement>>();
+        Assert.NotNull(history);
+        var lastMsg = history!.Last();
+        Assert.Equal(1, lastMsg.GetProperty("senderId").GetInt32());
+        Assert.Equal(regularUser.Id, lastMsg.GetProperty("receiverId").GetInt32());
+        Assert.Contains("Угода захищена", lastMsg.GetProperty("text").GetString()!);
     }
 }
