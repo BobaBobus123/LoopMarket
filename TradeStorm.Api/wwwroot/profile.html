@@ -1156,17 +1156,44 @@
             /* TABS ON MOBILE */
             .tabs {
                 margin-bottom: 14px !important;
-                padding-bottom: 10px !important;
-                gap: 6px !important;
+                padding: 4px 2px 10px 2px !important;
+                gap: 8px !important;
                 display: flex !important;
-                flex-wrap: wrap !important;
+                flex-wrap: nowrap !important;
+                overflow-x: auto !important;
+                -webkit-overflow-scrolling: touch !important;
+                scrollbar-width: none !important;
+            }
+            .tabs::-webkit-scrollbar {
+                display: none !important;
             }
 
             .tab {
                 padding: 8px 14px !important;
                 font-size: 0.84rem !important;
                 white-space: nowrap !important;
-                flex-shrink: 0 !important;
+                flex: 0 0 auto !important;
+            }
+
+            /* SUBSCRIPTION TAB ON MOBILE */
+            .sub-header-box {
+                padding: 18px 14px !important;
+            }
+            .sub-live-pill {
+                width: 100% !important;
+                min-width: 100% !important;
+                margin-top: 6px !important;
+            }
+            .sub-pricing-grid {
+                grid-template-columns: 1fr !important;
+                gap: 14px !important;
+            }
+            .sub-action-btn-row {
+                flex-direction: column !important;
+            }
+            .sub-action-btn-row a {
+                width: 100% !important;
+                justify-content: center !important;
             }
 
             /* COMMERCE GRID ON MOBILE */
@@ -3158,9 +3185,9 @@
             <!-- ==================== ВКЛАДКА: ПІДПИСКА PRO & VIP ==================== -->
             <div id="subscriptionContainer" style="display: none;">
                 <!-- Header Box -->
-                <div style="background: linear-gradient(135deg, rgba(245, 158, 11, 0.1) 0%, rgba(139, 92, 246, 0.08) 50%, rgba(16, 185, 129, 0.1) 100%); border: 1.5px solid rgba(245, 158, 11, 0.35); border-radius: 20px; padding: 26px 24px; margin-bottom: 24px; position: relative; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.06);">
-                    <div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; flex-wrap: wrap;">
-                        <div style="flex: 1; min-width: 280px;">
+                <div class="sub-header-box" style="background: linear-gradient(135deg, rgba(245, 158, 11, 0.1) 0%, rgba(139, 92, 246, 0.08) 50%, rgba(16, 185, 129, 0.1) 100%); border: 1.5px solid rgba(245, 158, 11, 0.35); border-radius: 20px; padding: 24px 22px; margin-bottom: 22px; position: relative; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.06);">
+                    <div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 18px; flex-wrap: wrap;">
+                        <div style="flex: 1 1 280px; min-width: 0;">
                             <div style="display: inline-flex; align-items: center; gap: 8px; padding: 4px 12px; border-radius: 20px; background: rgba(245, 158, 11, 0.2); border: 1px solid rgba(245, 158, 11, 0.4); color: #d97706; font-size: 0.78rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 12px;">
                                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M11.562 3.266a.5.5 0 0 1 .876 0L15.39 8.87a1 1 0 0 0 1.516.294L21.183 5.5a.5.5 0 0 1 .798.519l-2.834 10.246a1 1 0 0 1-.956.734H5.81a1 1 0 0 1-.957-.734L2.02 6.02a.5.5 0 0 1 .798-.519l4.276 3.664a1 1 0 0 0 1.516-.294z"/><path d="M5 21h14"/></svg>
                                 Преміальні можливості LoopMarket
@@ -3172,7 +3199,7 @@
                                 Збільшуйте свої продажі в 5 разів, отримуйте найвищий рівень довіри від покупців, живі відеоогляди товарів та закріплення ваших пропозицій у ТОП-блоках каталогу.
                             </p>
                         </div>
-                        <div id="subLiveStatusPill" style="flex-shrink: 0; background: var(--surface); border: 1.5px solid var(--border-color); border-radius: 16px; padding: 14px 18px; text-align: center; min-width: 190px; box-shadow: var(--shadow-sm);">
+                        <div id="subLiveStatusPill" class="sub-live-pill" style="flex-shrink: 0; background: var(--surface); border: 1.5px solid var(--border-color); border-radius: 16px; padding: 14px 18px; text-align: center; min-width: 190px; box-shadow: var(--shadow-sm);">
                             <div style="font-size: 0.72rem; color: var(--text-muted); text-transform: uppercase; font-weight: 700; margin-bottom: 4px;">Ваш поточний статус</div>
                             <div id="subCurrentTierName" style="font-size: 1.05rem; font-weight: 800; color: var(--text-main);">Базовий акаунт</div>
                             <div id="subCurrentExpiry" style="font-size: 0.76rem; color: var(--text-muted); margin-top: 2px;">Безкоштовний тариф</div>
@@ -3247,7 +3274,7 @@
                 </div>
 
                 <!-- COMPARISON PRICING CARDS -->
-                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 18px; margin-bottom: 24px;">
+                <div class="sub-pricing-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 18px; margin-bottom: 24px;">
                     <!-- CARD 1: LoopMarket PRO -->
                     <div style="background: var(--surface); border: 2px solid #2563eb; border-radius: 18px; padding: 22px; position: relative; box-shadow: 0 8px 24px rgba(37,99,235,0.12); display: flex; flex-direction: column;">
                         <div style="position: absolute; top: -11px; right: 18px; background: linear-gradient(135deg, #2563eb, #1d4ed8); color: #fff; font-size: 0.68rem; font-weight: 800; padding: 3px 10px; border-radius: 8px; text-transform: uppercase; letter-spacing: 0.5px;">Найпопулярніший</div>
@@ -3325,18 +3352,21 @@
                         <li>Вкажіть ваш логін або email та обраний тариф (PRO або VIP Партнер).</li>
                         <li>Здійсніть переказ за офіційними реквізитами (картка будь-якого банку України або IBAN) — і оператор миттєво активує статус у системі!</li>
                     </ol>
-                    <div style="display: flex; gap: 12px; flex-wrap: wrap;">
-                        <a href="/messages.html?partnerId=1&topic=pro" style="display: inline-flex; align-items: center; gap: 8px; padding: 12px 20px; border-radius: 12px; background: #2563eb; color: #fff; text-decoration: none; font-weight: 800; font-size: 0.88rem;">
+                    <div class="sub-action-btn-row" style="display: flex; gap: 12px; flex-wrap: wrap;">
+                        <a href="/messages.html?partnerId=1&topic=pro" style="display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 12px 20px; border-radius: 12px; background: #2563eb; color: #fff; text-decoration: none; font-weight: 800; font-size: 0.88rem; flex: 1 1 220px;">
                             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
                             <span>Відкрити чат підтримки на сайті</span>
                         </a>
-                        <a href="https://t.me/LoopMarketSupport" target="_blank" style="display: inline-flex; align-items: center; gap: 8px; padding: 12px 20px; border-radius: 12px; background: #0284c7; color: #fff; text-decoration: none; font-weight: 800; font-size: 0.88rem;">
+                        <a href="https://t.me/LoopMarketSupport" target="_blank" rel="noopener noreferrer" style="display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 12px 20px; border-radius: 12px; background: #0284c7; color: #fff; text-decoration: none; font-weight: 800; font-size: 0.88rem; flex: 1 1 220px;">
                             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
                             <span>Написати в Telegram (@LoopMarketSupport)</span>
                         </a>
                     </div>
                 </div>
             </div>
+
+            <!-- ==================== ВКЛАДКА: НАЛАШТУВАННЯ ==================== -->
+            <div id="settingsContainer" style="display: none;">
                 <div class="settings-box">
                     <div class="settings-header-box">
                         <h2>
@@ -4822,7 +4852,7 @@
                     }
                 }
 
-                window.renderSubscriptionTab = function(data) {
+                function renderSubscriptionTab(data) {
                     const meData = data || window.currentMeData;
                     const tierNameEl = document.getElementById('subCurrentTierName');
                     const expiryEl = document.getElementById('subCurrentExpiry');
@@ -4843,58 +4873,70 @@
                         if (expiryEl) expiryEl.innerText = 'Стандартні ліміти розміщення';
                         if (statusPill) statusPill.style.borderColor = 'var(--border-color)';
                     }
-                };
+                }
+                window.renderSubscriptionTab = renderSubscriptionTab;
 
-                window.switchTab = function (tabName) {
+                function switchTab(tabName) {
                     document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
-                    document.getElementById('myListingsContainer').style.display = 'none';
-                    document.getElementById('favoritesContainer').style.display = 'none';
-                    if (document.getElementById('myListingsPagination')) document.getElementById('myListingsPagination').style.display = 'none';
-                    if (document.getElementById('favoritesPagination')) document.getElementById('favoritesPagination').style.display = 'none';
-                    document.getElementById('reviewsContainerTab').style.display = 'none';
-                    document.getElementById('settingsContainer').style.display = 'none';
-                    if (document.getElementById('ordersContainer')) document.getElementById('ordersContainer').style.display = 'none';
-                    if (document.getElementById('servicesContainer')) document.getElementById('servicesContainer').style.display = 'none';
-                    if (document.getElementById('analyticsContainerTab')) document.getElementById('analyticsContainerTab').style.display = 'none';
-                    if (document.getElementById('subscriptionContainer')) document.getElementById('subscriptionContainer').style.display = 'none';
+                    const hide = id => {
+                        const el = document.getElementById(id);
+                        if (el) el.style.display = 'none';
+                    };
+                    hide('myListingsContainer');
+                    hide('favoritesContainer');
+                    hide('myListingsPagination');
+                    hide('favoritesPagination');
+                    hide('reviewsContainerTab');
+                    hide('settingsContainer');
+                    hide('ordersContainer');
+                    hide('servicesContainer');
+                    hide('analyticsContainerTab');
+                    hide('subscriptionContainer');
 
                     if (tabName === 'myListings') {
-                        document.getElementById('tabMyListings').classList.add('active');
-                        document.getElementById('myListingsContainer').style.display = 'grid';
+                        document.getElementById('tabMyListings')?.classList.add('active');
+                        const el = document.getElementById('myListingsContainer');
+                        if (el) el.style.display = 'grid';
                         renderMyListings();
                     } else if (tabName === 'favorites') {
-                        document.getElementById('tabFavorites').classList.add('active');
-                        document.getElementById('favoritesContainer').style.display = 'grid';
+                        document.getElementById('tabFavorites')?.classList.add('active');
+                        const el = document.getElementById('favoritesContainer');
+                        if (el) el.style.display = 'grid';
                         loadUserFavorites();
                     } else if (tabName === 'orders') {
-                        document.getElementById('tabOrders').classList.add('active');
-                        document.getElementById('ordersContainer').style.display = 'block';
+                        document.getElementById('tabOrders')?.classList.add('active');
+                        const el = document.getElementById('ordersContainer');
+                        if (el) el.style.display = 'block';
                         loadUserOrders('purchases');
                     } else if (tabName === 'services') {
-                        document.getElementById('tabServices').classList.add('active');
-                        document.getElementById('servicesContainer').style.display = 'block';
+                        document.getElementById('tabServices')?.classList.add('active');
+                        const el = document.getElementById('servicesContainer');
+                        if (el) el.style.display = 'block';
                         loadMyServicesStats();
                     } else if (tabName === 'analytics') {
                         document.getElementById('tabAnalytics')?.classList.add('active');
-                        document.getElementById('analyticsContainerTab').style.display = 'block';
+                        const el = document.getElementById('analyticsContainerTab');
+                        if (el) el.style.display = 'block';
                         loadSellerAnalytics();
                     } else if (tabName === 'reviews') {
-                        document.getElementById('tabReviews').classList.add('active');
-                        document.getElementById('reviewsContainerTab').style.display = 'block';
+                        document.getElementById('tabReviews')?.classList.add('active');
+                        const el = document.getElementById('reviewsContainerTab');
+                        if (el) el.style.display = 'block';
                         loadUserReviewsForProfile(currentUserId);
                     } else if (tabName === 'subscription') {
                         document.getElementById('tabSubscription')?.classList.add('active');
-                        if (document.getElementById('subscriptionContainer')) {
-                            document.getElementById('subscriptionContainer').style.display = 'block';
-                        }
-                        if (typeof window.renderSubscriptionTab === 'function') {
-                            window.renderSubscriptionTab();
+                        const el = document.getElementById('subscriptionContainer');
+                        if (el) el.style.display = 'block';
+                        if (typeof renderSubscriptionTab === 'function') {
+                            renderSubscriptionTab();
                         }
                     } else {
-                        document.getElementById('tabSettings').classList.add('active');
-                        document.getElementById('settingsContainer').style.display = 'block';
+                        document.getElementById('tabSettings')?.classList.add('active');
+                        const el = document.getElementById('settingsContainer');
+                        if (el) el.style.display = 'block';
                     }
-                };
+                }
+                window.switchTab = switchTab;
 
                 async function loadAllListings() {
                     try {
@@ -6300,16 +6342,28 @@
             }
         };
 
-        // Перевірка хешу при завантаженні сторінки (наприклад /profile.html#orders)
-        if (window.location.hash === '#orders') {
-            setTimeout(() => switchTab('orders'), 100);
+        // Перевірка хешу та query параметрів при завантаженні сторінки
+        function checkUrlTab() {
+            const hash = (window.location.hash || '').toLowerCase();
+            const search = (window.location.search || '').toLowerCase();
+            if (hash === '#subscription' || hash === '#pro' || hash === '#vip' || search.includes('tab=subscription') || search.includes('tab=pro') || search.includes('tab=vip')) {
+                setTimeout(() => switchTab('subscription'), 50);
+            } else if (hash === '#orders' || search.includes('tab=orders')) {
+                setTimeout(() => switchTab('orders'), 50);
+            } else if (hash === '#settings' || search.includes('tab=settings')) {
+                setTimeout(() => switchTab('settings'), 50);
+            } else if (hash === '#analytics' || search.includes('tab=analytics')) {
+                setTimeout(() => switchTab('analytics'), 50);
+            } else if (hash === '#favorites' || search.includes('tab=favorites')) {
+                setTimeout(() => switchTab('favorites'), 50);
+            } else if (hash === '#reviews' || search.includes('tab=reviews')) {
+                setTimeout(() => switchTab('reviews'), 50);
+            } else if (hash === '#services' || search.includes('tab=services')) {
+                setTimeout(() => switchTab('services'), 50);
+            }
         }
-        if (window.location.hash === '#settings') {
-            setTimeout(() => switchTab('settings'), 100);
-        }
-        if (window.location.hash === '#analytics') {
-            setTimeout(() => switchTab('analytics'), 100);
-        }
+        checkUrlTab();
+        window.addEventListener('hashchange', checkUrlTab);
         loadNotifications();
 
 
