@@ -762,7 +762,377 @@
             .panel-toolbar select,
             .panel-toolbar button { width: 100% !important; min-width: 0 !important; }
         }
-    </style>
+    
+
+        /* ========================================================= */
+        /* MARKETING, BROADCAST & INFO-BANNER STYLES                 */
+        /* ========================================================= */
+        .marketing-subnav {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 22px;
+            flex-wrap: wrap;
+            background: var(--surface);
+            padding: 8px 12px;
+            border-radius: 14px;
+            border: 1px solid var(--border-color);
+        }
+        .marketing-subnav-btn {
+            padding: 10px 18px;
+            font-size: 0.88rem;
+            font-weight: 700;
+            border-radius: 10px;
+            border: 1px solid transparent;
+            background: transparent;
+            color: var(--text-muted);
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s ease;
+        }
+        .marketing-subnav-btn:hover {
+            background: rgba(37, 99, 235, 0.08);
+            color: var(--text-main);
+        }
+        .marketing-subnav-btn.active {
+            background: var(--bg-color);
+            color: var(--text-main);
+            border-color: var(--border-color);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+            font-weight: 800;
+        }
+        .marketing-subnav-btn.active.banner-tab {
+            color: #059669;
+            border-color: rgba(16, 185, 129, 0.35);
+        }
+        .marketing-subnav-btn.active.broadcast-tab {
+            color: #2563eb;
+            border-color: rgba(37, 99, 235, 0.35);
+        }
+        .marketing-subnav-btn.active.history-tab {
+            color: #d97706;
+            border-color: rgba(245, 158, 11, 0.35);
+        }
+        .marketing-subnav-btn.active.email-tab {
+            color: #7c3aed;
+            border-color: rgba(124, 58, 237, 0.35);
+        }
+
+        /* Form Controls for Marketing & Admin */
+        .form-input, .admin-form-input, .admin-form-select, .admin-form-textarea {
+            width: 100%;
+            padding: 11px 14px;
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            background: var(--bg-color);
+            color: var(--text-main);
+            font-size: 0.9rem;
+            font-family: inherit;
+            outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s;
+            box-sizing: border-box;
+        }
+        .form-input:focus, .admin-form-input:focus, .admin-form-select:focus, .admin-form-textarea:focus {
+            border-color: var(--admin-primary);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.16);
+        }
+        select.form-input, select.admin-form-select {
+            cursor: pointer;
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 14px center;
+            padding-right: 36px;
+        }
+        select.form-input option, select.admin-form-select option {
+            background: var(--surface);
+            color: var(--text-main);
+            padding: 8px;
+        }
+
+        /* Interactive Template Chips */
+        .template-chip {
+            padding: 8px 14px;
+            font-size: 0.82rem;
+            font-weight: 700;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            background: var(--surface);
+            color: var(--text-main);
+            cursor: pointer;
+            transition: all 0.18s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            user-select: none;
+        }
+        .template-chip:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+        }
+        .template-chip.warning {
+            background: rgba(245, 158, 11, 0.08);
+            color: #d97706;
+            border-color: rgba(245, 158, 11, 0.28);
+        }
+        .template-chip.warning:hover {
+            background: rgba(245, 158, 11, 0.16);
+            border-color: #f59e0b;
+        }
+        .template-chip.danger {
+            background: rgba(239, 68, 68, 0.08);
+            color: #dc2626;
+            border-color: rgba(239, 68, 68, 0.28);
+        }
+        .template-chip.danger:hover {
+            background: rgba(239, 68, 68, 0.16);
+            border-color: #ef4444;
+        }
+        .template-chip.info {
+            background: rgba(37, 99, 235, 0.08);
+            color: #2563eb;
+            border-color: rgba(37, 99, 235, 0.28);
+        }
+        .template-chip.info:hover {
+            background: rgba(37, 99, 235, 0.16);
+            border-color: #2563eb;
+        }
+        .template-chip.promo {
+            background: rgba(16, 185, 129, 0.08);
+            color: #059669;
+            border-color: rgba(16, 185, 129, 0.28);
+        }
+        .template-chip.promo:hover {
+            background: rgba(16, 185, 129, 0.16);
+            border-color: #10b981;
+        }
+
+        /* Pulse animation for active banner */
+        @keyframes loopPulse {
+            0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7); }
+            70% { transform: scale(1); box-shadow: 0 0 0 6px rgba(16, 185, 129, 0); }
+            100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+        }
+        .status-pulse-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #10b981;
+            display: inline-block;
+            animation: loopPulse 2s infinite;
+        }
+
+        /* Tables in Admin */
+        .admin-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+            font-size: 0.88rem;
+            color: var(--text-main);
+        }
+        .admin-table th {
+            background: var(--surface-hover, rgba(15, 23, 42, 0.03));
+            color: var(--text-muted);
+            font-weight: 700;
+            text-align: left;
+            padding: 12px 16px;
+            border-bottom: 1px solid var(--border-color);
+            font-size: 0.78rem;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            white-space: nowrap;
+        }
+        .admin-table td {
+            padding: 14px 16px;
+            border-bottom: 1px solid var(--border-color);
+            vertical-align: middle;
+        }
+        .admin-table tbody tr {
+            transition: background 0.15s ease;
+        }
+        .admin-table tbody tr:hover {
+            background: rgba(37, 99, 235, 0.03);
+        }
+        .admin-table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        /* ========================================================= */
+        /* SUPPORT CHAT & DISPUTES CONSOLE ENHANCED STYLES           */
+        /* ========================================================= */
+        .support-console-grid {
+            display: grid;
+            grid-template-columns: 360px 1fr;
+            gap: 16px;
+            height: calc(100vh - 240px);
+            min-height: 720px;
+            background: var(--surface);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 6px 25px rgba(0,0,0,0.06);
+        }
+        @media (max-width: 992px) {
+            .support-console-grid {
+                grid-template-columns: 1fr;
+                height: auto;
+            }
+        }
+        .support-users-sidebar {
+            border-right: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            background: var(--surface);
+            height: 100%;
+            overflow: hidden;
+        }
+        .support-users-filter {
+            padding: 14px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            background: var(--bg-color);
+        }
+        .support-filter-btn {
+            flex: 1;
+            padding: 6px 10px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            background: var(--surface);
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: all 0.15s ease;
+            text-align: center;
+        }
+        .support-filter-btn:hover {
+            color: var(--text-main);
+            background: var(--surface-hover, rgba(15,23,42,0.04));
+        }
+        .support-filter-btn.active {
+            background: rgba(16, 185, 129, 0.15);
+            color: #059669;
+            border-color: rgba(16, 185, 129, 0.35);
+        }
+        .support-users-list {
+            overflow-y: auto;
+            flex: 1;
+        }
+        .support-user-card {
+            padding: 13px 16px;
+            border-bottom: 1px solid var(--border-color);
+            cursor: pointer;
+            transition: all 0.18s ease;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            position: relative;
+        }
+        .support-user-card:hover {
+            background: rgba(6, 182, 212, 0.05);
+        }
+        .support-user-card.active {
+            background: rgba(6, 182, 212, 0.12);
+            border-left: 4px solid #06b6d4;
+        }
+        .support-chat-pane {
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            background: var(--bg-color);
+            overflow: hidden;
+        }
+        .support-chat-header {
+            padding: 14px 20px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--surface);
+            box-shadow: 0 1px 3px rgba(0,0,0,0.03);
+            z-index: 2;
+        }
+        .support-quick-toolbar {
+            padding: 10px 18px;
+            background: var(--surface);
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+            white-space: nowrap;
+            align-items: center;
+        }
+        .support-quick-btn {
+            font-size: 0.78rem;
+            padding: 6px 12px;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            background: var(--bg-color);
+            color: var(--text-main);
+            cursor: pointer;
+            font-weight: 700;
+            transition: all 0.15s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            flex-shrink: 0;
+        }
+        .support-quick-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+            border-color: #06b6d4;
+            color: #0891b2;
+            background: rgba(6, 182, 212, 0.08);
+        }
+        .support-chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            background: var(--bg-color);
+        }
+        .support-bubble {
+            max-width: 75%;
+            padding: 12px 16px;
+            border-radius: 14px;
+            font-size: 0.9rem;
+            line-height: 1.5;
+            word-break: break-word;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+            position: relative;
+        }
+        .support-bubble.incoming {
+            align-self: flex-start;
+            background: var(--surface);
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            border-bottom-left-radius: 3px;
+        }
+        .support-bubble.outgoing {
+            align-self: flex-end;
+            background: linear-gradient(135deg, #0284c7, #0369a1);
+            color: #ffffff;
+            border-bottom-right-radius: 3px;
+            box-shadow: 0 2px 10px rgba(2, 132, 199, 0.25);
+        }
+        .support-bubble.outgoing * {
+            color: #ffffff !important;
+        }
+        .support-input-bar {
+            padding: 14px 18px;
+            border-top: 1px solid var(--border-color);
+            background: var(--surface);
+            display: flex;
+            gap: 12px;
+            align-items: flex-end;
+        }
+
+</style>
     <script src="/js/loop-icons.js?v=1.0"></script>
 </head>
 <body>
@@ -893,10 +1263,6 @@
             <button class="admin-tab" onclick="switchAdminTab('categories')">
                 <svg class="loop-svg-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2"><path d="M12 2H2v10l9.29 9.29c.94.94 2.48.94 3.42 0l6.58-6.58c.94-.94.94-2.48 0-3.42L12 2Z"/><path d="M7 7h.01"/></svg> Категорії
             </button>
-            <button class="admin-tab" onclick="switchAdminTab('brands')">
-                <svg class="loop-svg-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg> Бренди
-                <span class="tab-badge" id="brandsTabBadge" style="display: none;">0</span>
-            </button>
             <button class="admin-tab" onclick="switchAdminTab('audit')">
                 <svg class="loop-svg-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/><line x1="16" x2="8" y1="13" y2="13"/><line x1="16" x2="8" y1="17" y2="17"/></svg> Журнал аудиту
             </button>
@@ -948,10 +1314,10 @@
                             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
                             <input type="text" id="supportUserSearch" class="search-input" placeholder="Пошук клієнта..." oninput="filterSupportUsers()">
                         </div>
-                        <div style="display: flex; gap: 6px; font-size: 0.78rem;">
-                            <button type="button" class="btn-action neutral" id="supportFilterAll" onclick="setSupportFilter('all')" style="flex: 1; padding: 4px; font-size: 0.75rem; justify-content: center; background: rgba(16,185,129,0.15); color: #10b981; font-weight: 700;">Всі</button>
-                            <button type="button" class="btn-action neutral" id="supportFilterUnread" onclick="setSupportFilter('unread')" style="flex: 1; padding: 4px; font-size: 0.75rem; justify-content: center;">Непрочитані</button>
-                            <button type="button" class="btn-action neutral" id="supportFilterDisputes" onclick="setSupportFilter('disputes')" style="flex: 1; padding: 4px; font-size: 0.75rem; justify-content: center;">Спори ⚖️</button>
+                        <div style="display: flex; gap: 6px;">
+                            <button type="button" class="support-filter-btn active" id="supportFilterAll" onclick="setSupportFilter('all')">Всі</button>
+                            <button type="button" class="support-filter-btn" id="supportFilterUnread" onclick="setSupportFilter('unread')">Непрочитані</button>
+                            <button type="button" class="support-filter-btn" id="supportFilterDisputes" onclick="setSupportFilter('disputes')">Спори ⚖️</button>
                         </div>
                     </div>
                     <div class="support-users-list" id="supportUsersContainer">
@@ -1002,7 +1368,7 @@
                         <form class="support-input-bar" onsubmit="handleSupportSend(event)">
                             <textarea id="supportReplyInput" class="form-input" placeholder="Напишіть відповідь від імені Служби підтримки LoopMarket (Ctrl+Enter для відправки)..." rows="2" style="resize: none; flex: 1; font-size: 0.88rem; min-height: 54px;" onkeydown="if(event.ctrlKey && event.key === 'Enter'){ handleSupportSend(event); }"></textarea>
                             <button type="submit" class="btn-action primary" id="btnSendSupportReply" style="height: 54px; padding: 0 18px; font-weight: 700;">
-                                ${LoopIcons.svg('send', { size: 16 })} Надіслати
+                                <svg class="loop-svg-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg> <span>Надіслати</span>
                             </button>
                         </form>
                     </div>
@@ -1153,20 +1519,20 @@
                 <!-- TAB 5: MARKETING & ANNOUNCEMENTS (REFINED & INTUITIVE) -->
         <section id="panel-broadcast" class="tab-panel">
             <!-- MARKETING SUB-NAVIGATION TABS -->
-            <div style="display: flex; gap: 8px; margin-bottom: 22px; flex-wrap: wrap; background: var(--surface); padding: 8px 12px; border-radius: 14px; border: 1px solid var(--border-color);">
-                <button type="button" id="subtabBtnBanner" class="admin-tab active" onclick="switchMarketingSubTab('banner')" style="padding: 10px 18px; font-size: 0.9rem; font-weight: 800; border-radius: 10px; display: inline-flex; align-items: center; gap: 8px;">
+            <div class="marketing-subnav">
+                <button type="button" id="subtabBtnBanner" class="marketing-subnav-btn banner-tab active" onclick="switchMarketingSubTab('banner')">
                     <svg class="loop-svg-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2"><path d="M12 2H2v10l9.29 9.29c.94.94 2.48.94 3.42 0l6.58-6.58c.94-.94.94-2.48 0-3.42L12 2Z"/><path d="M7 7h.01"/></svg>
                     1. 📌 Інфо-банер на сайті
                 </button>
-                <button type="button" id="subtabBtnBroadcast" class="admin-tab" onclick="switchMarketingSubTab('broadcast')" style="padding: 10px 18px; font-size: 0.9rem; font-weight: 800; border-radius: 10px; display: inline-flex; align-items: center; gap: 8px;">
+                <button type="button" id="subtabBtnBroadcast" class="marketing-subnav-btn broadcast-tab" onclick="switchMarketingSubTab('broadcast')">
                     <svg class="loop-svg-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2"><path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg>
                     2. 📢 Масова розсилка користувачам
                 </button>
-                <button type="button" id="subtabBtnHistory" class="admin-tab" onclick="switchMarketingSubTab('history')" style="padding: 10px 18px; font-size: 0.9rem; font-weight: 800; border-radius: 10px; display: inline-flex; align-items: center; gap: 8px;">
+                <button type="button" id="subtabBtnHistory" class="marketing-subnav-btn history-tab" onclick="switchMarketingSubTab('history')">
                     <svg class="loop-svg-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
                     3. 📜 Історія та архів банерів
                 </button>
-                <button type="button" id="subtabBtnEmail" class="admin-tab" onclick="switchMarketingSubTab('email')" style="padding: 10px 18px; font-size: 0.9rem; font-weight: 800; border-radius: 10px; display: inline-flex; align-items: center; gap: 8px;">
+                <button type="button" id="subtabBtnEmail" class="marketing-subnav-btn email-tab" onclick="switchMarketingSubTab('email')">
                     <svg class="loop-svg-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8b5cf6" stroke-width="2"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
                     4. 📧 Діагностика пошти
                 </button>
@@ -1219,16 +1585,16 @@
                     <div style="margin-bottom: 20px; padding: 14px 16px; border-radius: 12px; background: var(--bg-color); border: 1px solid var(--border-color);">
                         <div style="font-size: 0.8rem; font-weight: 800; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 10px;">⚡ Швидкі шаблони в 1 клік:</div>
                         <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-                            <button type="button" class="btn-action" onclick="applyInfoBannerTemplate('maintenance')" style="padding: 7px 14px; font-size: 0.82rem; font-weight: 700; background: rgba(245,158,11,0.12); color: #d97706; border: 1px solid rgba(245,158,11,0.3);">
+                            <button type="button" class="template-chip warning" onclick="applyInfoBannerTemplate('maintenance')">
                                 ⚠️ Технічні роботи
                             </button>
-                            <button type="button" class="btn-action" onclick="applyInfoBannerTemplate('fraud_alert')" style="padding: 7px 14px; font-size: 0.82rem; font-weight: 700; background: rgba(239,68,68,0.12); color: #dc2626; border: 1px solid rgba(239,68,68,0.3);">
+                            <button type="button" class="template-chip danger" onclick="applyInfoBannerTemplate('fraud_alert')">
                                 🛡️ Антифішинг / Безпека
                             </button>
-                            <button type="button" class="btn-action" onclick="applyInfoBannerTemplate('release')" style="padding: 7px 14px; font-size: 0.82rem; font-weight: 700; background: rgba(37,99,235,0.12); color: #2563eb; border: 1px solid rgba(37,99,235,0.3);">
+                            <button type="button" class="template-chip info" onclick="applyInfoBannerTemplate('release')">
                                 📢 Оновлення платформи
                             </button>
-                            <button type="button" class="btn-action" onclick="applyAdBannerTemplate('pro')" style="padding: 7px 14px; font-size: 0.82rem; font-weight: 700; background: rgba(16,185,129,0.12); color: #059669; border: 1px solid rgba(16,185,129,0.3);">
+                            <button type="button" class="template-chip promo" onclick="applyAdBannerTemplate('pro')">
                                 🎉 Акція / Промо-блок
                             </button>
                         </div>
@@ -1343,13 +1709,13 @@
                     <div style="margin-bottom: 20px; padding: 14px 16px; border-radius: 12px; background: var(--bg-color); border: 1px solid var(--border-color);">
                         <div style="font-size: 0.8rem; font-weight: 800; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 10px;">⚡ Готові шаблони повідомлень:</div>
                         <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-                            <button type="button" class="btn-action" onclick="applyBroadcastTemplate('security')" style="padding: 7px 14px; font-size: 0.82rem; font-weight: 700; background: rgba(239,68,68,0.12); color: #dc2626; border: 1px solid rgba(239,68,68,0.3);">
+                            <button type="button" class="template-chip danger" onclick="applyBroadcastTemplate('security')">
                                 🛡️ Попередження про безпеку
                             </button>
-                            <button type="button" class="btn-action" onclick="applyBroadcastTemplate('features')" style="padding: 7px 14px; font-size: 0.82rem; font-weight: 700; background: rgba(37,99,235,0.12); color: #2563eb; border: 1px solid rgba(37,99,235,0.3);">
+                            <button type="button" class="template-chip info" onclick="applyBroadcastTemplate('features')">
                                 🚀 Нові можливості LoopMarket
                             </button>
-                            <button type="button" class="btn-action" onclick="applyBroadcastTemplate('sellers')" style="padding: 7px 14px; font-size: 0.82rem; font-weight: 700; background: rgba(16,185,129,0.12); color: #059669; border: 1px solid rgba(16,185,129,0.3);">
+                            <button type="button" class="template-chip promo" onclick="applyBroadcastTemplate('sellers')">
                                 💼 Порада для активних продавців
                             </button>
                         </div>
@@ -1687,47 +2053,6 @@
                         <svg class="loop-svg-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg> Завантажити CSV тікетів
                     </button>
                 </div>
-            </div>
-        </section>
-        <!-- TAB 9: BRANDS & STOREFRONTS -->
-        <section id="panel-brands" class="tab-panel" style="display: none !important;">
-            <div class="panel-toolbar" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px; margin-bottom: 20px;">
-                <div style="font-weight: 800; font-size: 1.15rem; display: flex; align-items: center; gap: 8px;">
-                    <svg class="loop-svg-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2.2"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
-                    Офіційні бренди та вітрини LoopMarket
-                </div>
-                <div style="display: flex; gap: 10px; flex-wrap: wrap; align-items: center;">
-                    <input type="text" id="adminBrandSearchInput" oninput="filterAdminBrands()" placeholder="🔍 Пошук за назвою, slug чи email..." style="box-sizing: border-box; padding: 8px 14px; border-radius: 10px; border: 1px solid var(--border-color); background: var(--bg-color); color: var(--text-main); font-size: 0.88rem; min-width: 260px;">
-                    <button type="button" class="btn-filter" onclick="seedDefaultBrands()" style="cursor: pointer; display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; font-weight: 700; border-radius: 10px;">
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-                        Базові бренди (Демо)
-                    </button>
-                    <button type="button" class="btn-create" onclick="openBrandModal()" style="cursor: pointer; display: inline-flex; align-items: center; gap: 6px; padding: 8px 16px; font-weight: 800; border-radius: 10px; background: var(--primary-light); color: white; border: none; box-shadow: 0 4px 14px rgba(16,185,129,0.25);">
-                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-                        Додати новий бренд
-                    </button>
-                </div>
-            </div>
-
-            <div class="table-responsive">
-                <table class="admin-table">
-                    <thead>
-                        <tr>
-                            <th style="width: 60px;">Лого</th>
-                            <th>Бренд / Slug</th>
-                            <th>Головний представник</th>
-                            <th>Опис</th>
-                            <th style="text-align: center;">Товарів</th>
-                            <th style="text-align: center;">Статус</th>
-                            <th style="text-align: right;">Дії</th>
-                        </tr>
-                    </thead>
-                    <tbody id="adminBrandsTableBody">
-                        <tr>
-                            <td colspan="7" style="text-align: center; padding: 40px; color: var(--text-muted);">Завантаження брендів...</td>
-                        </tr>
-                    </tbody>
-                </table>
             </div>
         </section>
     </main>
@@ -2507,7 +2832,6 @@
             if (tabKey === 'listings') loadListings();
             if (tabKey === 'orders') loadOrders();
             if (tabKey === 'categories') loadCategories();
-            if (tabKey === 'brands') loadAdminBrands();
             if (tabKey === 'audit') loadAuditLogs();
             if (tabKey === 'broadcast') loadAnnouncementsList();
         }
@@ -5828,15 +6152,7 @@ async function loadAnnouncementsList() {
             ['all', 'unread', 'disputes'].forEach(f => {
                 const b = document.getElementById('supportFilter' + f.charAt(0).toUpperCase() + f.slice(1));
                 if (b) {
-                    if (f === filter) {
-                        b.style.background = 'rgba(16,185,129,0.15)';
-                        b.style.color = '#10b981';
-                        b.style.fontWeight = '700';
-                    } else {
-                        b.style.background = '';
-                        b.style.color = '';
-                        b.style.fontWeight = 'normal';
-                    }
+                    b.classList.toggle('active', f === filter);
                 }
             });
             renderSupportUsersList();
@@ -5961,10 +6277,11 @@ async function loadAnnouncementsList() {
                 const time = new Date(m.sentAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
                 return `
                     <div class="support-bubble ${isIncoming ? 'incoming' : 'outgoing'}">
-                        <div style="font-size: 0.72rem; font-weight: 700; opacity: 0.8; margin-bottom: 2px;">
-                            ${isIncoming ? 'Клієнт' : '🛡️ Підтримка LoopMarket'} • ${time}
+                        <div style="font-size: 0.74rem; font-weight: 700; opacity: 0.88; margin-bottom: 4px; display: flex; justify-content: space-between; align-items: center; gap: 8px;">
+                            <span>${isIncoming ? '👤 Клієнт' : '🛡️ Служба турботи LoopMarket'}</span>
+                            <span style="font-weight: 500; opacity: 0.75; font-size: 0.7rem;">${time}</span>
                         </div>
-                        <div>${escapeHtml(m.text)}</div>
+                        <div style="line-height: 1.48; word-break: break-word; font-size: 0.9rem;">${escapeHtml(m.text)}</div>
                     </div>
                 `;
             }).join('');
