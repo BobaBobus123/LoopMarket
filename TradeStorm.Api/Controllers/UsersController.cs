@@ -2376,25 +2376,23 @@ public class UsersController : ControllerBase
         var bannedUsersCount = await _context.Users.CountAsync(u => u.IsBanned);
 
         var totalTurnover = await _context.Orders.Where(o => o.Status == "Completed").SumAsync(o => (decimal?)o.TotalPrice) ?? 0;
-
-
+        var escrowHold = await _context.Orders.Where(o => o.Status == "Paid" || o.Status == "Processing" || o.Status == "Shipped").SumAsync(o => (decimal?)o.TotalPrice) ?? 0;
+        var disputeOrdersCount = await _context.Orders.CountAsync(o => o.Status == "Disputed" || o.Status == "Refunded");
+        var draftListingsCount = await _context.Listings.CountAsync(l => l.Status == "Draft");
+        var activeListingsCount = await _context.Listings.CountAsync(l => l.Status == "Active");
 
         return Ok(new AdminStatsDto
-
         {
-
             TotalUsers = totalUsers,
-
             TotalListings = totalListings,
-
             TotalOrders = totalOrders,
-
             PendingComplaints = pendingComplaints,
-
             BannedUsersCount = bannedUsersCount,
-
-            TotalTurnover = totalTurnover
-
+            TotalTurnover = totalTurnover,
+            EscrowHold = escrowHold,
+            DisputeOrdersCount = disputeOrdersCount,
+            DraftListingsCount = draftListingsCount,
+            ActiveListingsCount = activeListingsCount
         });
 
     }

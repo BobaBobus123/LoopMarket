@@ -1052,6 +1052,251 @@ public class AdminOperationsController : ControllerBase
             message = $"Telegram відв'язано від акаунта #{user.Id} ({user.Email})."
         });
     }
+
+    [HttpGet("risk-radar")]
+    public async Task<IActionResult> GetRiskRadar()
+    {
+        var now = DateTime.UtcNow;
+
+        // 1. Repeat offender accounts (users with >= 2 complaints)
+        var repeatOffenderIds = await _context.Complaints
+            .GroupBy(c => c.TargetUserId)
+            .Where(g => g.Count() >= 2)
+            .Select(g => g.Key)
+            .ToListAsync();
+
+        var repeatOffenders = await _context.Users
+            .Where(u => repeatOffenderIds.Contains(u.Id))
+            .Select(u => new
+            {
+                UserId = u.Id,
+                Name = u.FirstName + " " + (u.LastName ?? ""),
+                Email = u.Email,
+                Phone = u.PhoneNumber,
+                IsBanned = u.IsBanned,
+                ComplaintsCount = _context.Complaints.Count(c => c.TargetUserId == u.Id),
+                ActiveListingsCount = _context.Listings.Count(l => l.SellerId == u.Id && l.Status == "Active")
+            })
+            .OrderByDescending(u => u.ComplaintsCount)
+            .Take(12)
+            .ToListAsync();
+
+        // 2. High-value unverified sellers (listings >= 20000 ₴ without phone or telegram)
+        var highValueUnverifiedSellers = await _context.Users
+            .Where(u => (!u.IsPhoneVerified || u.TelegramChatId == 0) && u.Role != "Admin")
+            .Where(u => _context.Listings.Any(l => l.SellerId == u.Id && l.Price >= 20000))
+            .Select(u => new
+            {
+                UserId = u.Id,
+                Name = u.FirstName + " " + (u.LastName ?? ""),
+                Email = u.Email,
+                Phone = u.PhoneNumber,
+                HighValueListingsCount = _context.Listings.Count(l => l.SellerId == u.Id && l.Price >= 20000),
+                MaxListingPrice = _context.Listings.Where(l => l.SellerId == u.Id && l.Price >= 20000).Max(l => (decimal?)l.Price) ?? 0,
+                HasPhone = u.IsPhoneVerified,
+                HasTelegram = u.TelegramChatId != 0
+            })
+            .OrderByDescending(u => u.MaxListingPrice)
+            .Take(12)
+            .ToListAsync();
+
+        // 3. Pending complaints with SLA (>= 2 hours)
+        var overdueComplaints = await _context.Complaints
+            .Include(c => c.Reporter)
+            .Include(c => c.TargetUser)
+            .Where(c => c.Status == ComplaintStatus.Pending)
+            .OrderBy(c => c.CreatedAt)
+            .Select(c => new
+            {
+                ComplaintId = c.Id,
+                ReporterName = c.Reporter != null ? (c.Reporter.FirstName + " " + (c.Reporter.LastName ?? "")) : "Користувач",
+                TargetUserName = c.TargetUser != null ? (c.TargetUser.FirstName + " " + (c.TargetUser.LastName ?? "")) : "Користувач",
+                Reason = c.Reason,
+                CreatedAt = c.CreatedAt,
+                HoursPending = Math.Round((now - c.CreatedAt).TotalHours, 1),
+                IsOverdue = (now - c.CreatedAt).TotalHours >= 2
+            })
+            .Where(c => c.IsOverdue)
+            .Take(12)
+            .ToListAsync();
+
+        var draftListingsCount = await _context.Listings.CountAsync(l => l.Status == "Draft");
+        var activeListingsCount = await _context.Listings.CountAsync(l => l.Status == "Active");
+
+        return Ok(new
+        {
+            repeatOffenders,
+            highValueUnverifiedSellers,
+            overdueComplaints,
+            draftListingsCount,
+            activeListingsCount
+        });
+    }
+
+    [HttpGet("users/{id}/dossier")]
+    public async Task<IActionResult> GetUserDossier(int id)
+    {
+        var user = await _context.Users.FindAsync(id);
+        if (user == null) return NotFound(new { error = "Користувача не знайдено" });
+
+        var listings = await _context.Listings
+            .Where(l => l.SellerId == id)
+            .OrderByDescending(l => l.CreatedAt)
+            .Select(l => new
+            {
+                l.Id,
+                l.Title,
+                l.Price,
+                l.Status,
+                l.ImageUrl,
+                l.CreatedAt,
+                l.IsFeatured,
+                CategoryName = l.Category != null ? l.Category.Name : "Загальна"
+            })
+            .ToListAsync();
+
+        var buyerOrders = await _context.Orders
+            .Where(o => o.BuyerId == id)
+            .OrderByDescending(o => o.CreatedAt)
+            .Select(o => new
+            {
+                o.Id,
+                ListingTitle = o.Listing != null ? o.Listing.Title : "Товар",
+                o.TotalPrice,
+                o.Status,
+                o.TrackingNumber,
+                o.CreatedAt
+            })
+            .Take(15)
+            .ToListAsync();
+
+        var sellerOrders = await _context.Orders
+            .Where(o => o.SellerId == id)
+            .OrderByDescending(o => o.CreatedAt)
+            .Select(o => new
+            {
+                o.Id,
+                ListingTitle = o.Listing != null ? o.Listing.Title : "Товар",
+                o.TotalPrice,
+                o.Status,
+                o.TrackingNumber,
+                o.CreatedAt
+            })
+            .Take(15)
+            .ToListAsync();
+
+        var incomingComplaints = await _context.Complaints
+            .Include(c => c.Reporter)
+            .Where(c => c.TargetUserId == id)
+            .OrderByDescending(c => c.CreatedAt)
+            .Select(c => new
+            {
+                c.Id,
+                ReporterName = c.Reporter != null ? (c.Reporter.FirstName + " " + (c.Reporter.LastName ?? "")) : "Користувач",
+                c.Reason,
+                Status = c.Status.ToString(),
+                c.CreatedAt,
+                c.Details
+            })
+            .ToListAsync();
+
+        var outgoingComplaints = await _context.Complaints
+            .Include(c => c.TargetUser)
+            .Where(c => c.ReporterId == id)
+            .OrderByDescending(c => c.CreatedAt)
+            .Select(c => new
+            {
+                c.Id,
+                TargetUserName = c.TargetUser != null ? (c.TargetUser.FirstName + " " + (c.TargetUser.LastName ?? "")) : "Користувач",
+                c.Reason,
+                Status = c.Status.ToString(),
+                c.CreatedAt,
+                c.Details
+            })
+            .ToListAsync();
+
+        var riskFactors = new List<string>();
+        int riskScore = 10;
+        if (incomingComplaints.Count >= 2)
+        {
+            riskScore += 45;
+            riskFactors.Add($"Має {incomingComplaints.Count} скарг від інших клієнтів");
+        }
+        else if (incomingComplaints.Count == 1)
+        {
+            riskScore += 20;
+            riskFactors.Add("Має 1 зафіксовану скаргу");
+        }
+
+        if (!user.IsPhoneVerified)
+        {
+            riskScore += 15;
+            riskFactors.Add("Телефонний номер не підтверджено");
+        }
+
+        if (user.TelegramChatId == 0)
+        {
+            riskScore += 10;
+            riskFactors.Add("Telegram-бот не підключено");
+        }
+
+        if (listings.Any(l => l.Price >= 20000))
+        {
+            riskScore += 15;
+            riskFactors.Add("Продає дорогі товари (>20 000 ₴)");
+        }
+
+        if (user.IsBanned)
+        {
+            riskScore = 100;
+            riskFactors.Add($"Акаунт заблоковано адміністрацією: {user.BanReason ?? "Порушення правил"}");
+        }
+
+        riskScore = Math.Clamp(riskScore, 0, 100);
+
+        return Ok(new
+        {
+            user = new
+            {
+                user.Id,
+                Name = user.FirstName + " " + (user.LastName ?? ""),
+                user.FirstName,
+                user.LastName,
+                user.Email,
+                Phone = user.PhoneNumber,
+                user.Role,
+                user.IsPhoneVerified,
+                user.IsEmailVerified,
+                user.TelegramChatId,
+                user.IsBanned,
+                user.BanReason
+            },
+            hasVerifiedPhone = user.IsPhoneVerified,
+            hasTelegram = user.TelegramChatId != 0,
+            telegramChatId = user.TelegramChatId != 0 ? user.TelegramChatId.ToString() : null,
+            riskScore,
+            riskFactors,
+            listings,
+            buyerOrders,
+            sellerOrders,
+            incomingComplaints,
+            outgoingComplaints
+        });
+    }
+
+    [HttpPost("listings/publish-all-drafts")]
+    public async Task<IActionResult> PublishAllDrafts()
+    {
+        var drafts = await _context.Listings.Where(l => l.Status == "Draft").ToListAsync();
+        foreach (var d in drafts)
+        {
+            d.Status = "Active";
+        }
+        await _context.SaveChangesAsync();
+        await LogAuditAsync("PublishDrafts", "Listing", 0, $"Опубліковано {drafts.Count} чернеток у загальний каталог");
+
+        return Ok(new { success = true, publishedCount = drafts.Count, message = $"Успішно опубліковано {drafts.Count} оголошень на сайті!" });
+    }
 }
 
 public class DiagnosticEmailDto

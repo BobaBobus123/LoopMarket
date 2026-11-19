@@ -1132,6 +1132,304 @@
             align-items: flex-end;
         }
 
+        /* ==================== RISK RADAR & ANTI-FRAUD ==================== */
+        .risk-radar-card {
+            background: var(--surface);
+            border: 1px solid var(--border-color);
+            border-left: 4px solid #ef4444;
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 24px;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.04);
+            transition: all 0.2s ease;
+        }
+        .risk-radar-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+        .risk-radar-icon-pulse {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            background: rgba(239, 68, 68, 0.12);
+            color: #ef4444;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            position: relative;
+        }
+        .risk-live-indicator {
+            background: rgba(239, 68, 68, 0.15);
+            color: #ef4444;
+            font-weight: 800;
+            font-size: 0.68rem;
+            padding: 2px 7px;
+            border-radius: 999px;
+            letter-spacing: 0.5px;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+        .risk-live-indicator::before {
+            content: '';
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: #ef4444;
+            animation: pulseDot 1.5s infinite;
+        }
+        @keyframes pulseDot {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.3; transform: scale(0.7); }
+        }
+        .risk-radar-metrics {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+            gap: 12px;
+        }
+        .risk-metric-chip {
+            background: var(--bg-main);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 12px 14px;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+        .risk-metric-chip:hover {
+            border-color: #ef4444;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(239, 68, 68, 0.08);
+        }
+        .risk-metric-num {
+            font-size: 1.5rem;
+            font-weight: 800;
+            line-height: 1.2;
+        }
+        .risk-metric-num.danger { color: #ef4444; }
+        .risk-metric-num.warning { color: #f59e0b; }
+        .risk-metric-num.red-pulse { color: #dc2626; }
+        .risk-metric-num.green { color: #10b981; }
+        .risk-metric-label {
+            font-size: 0.76rem;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+        .risk-radar-section {
+            margin-top: 16px;
+            padding-top: 14px;
+            border-top: 1px dashed var(--border-color);
+        }
+        .risk-flagged-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 12px;
+            background: var(--bg-main);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            margin-bottom: 8px;
+            gap: 12px;
+            font-size: 0.85rem;
+            flex-wrap: wrap;
+        }
+
+        /* ==================== SLA TIMERS & BADGES ==================== */
+        .sla-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 0.72rem;
+            font-weight: 700;
+            padding: 3px 8px;
+            border-radius: 6px;
+            white-space: nowrap;
+        }
+        .sla-badge.urgent {
+            background: rgba(239, 68, 68, 0.14);
+            color: #ef4444;
+            border: 1px solid rgba(239, 68, 68, 0.35);
+            animation: pulseSla 1.8s infinite;
+        }
+        .sla-badge.warning {
+            background: rgba(245, 158, 11, 0.14);
+            color: #d97706;
+            border: 1px solid rgba(245, 158, 11, 0.3);
+        }
+        .sla-badge.ok {
+            background: rgba(16, 185, 129, 0.12);
+            color: #059669;
+            border: 1px solid rgba(16, 185, 129, 0.25);
+        }
+        .sla-dot-pulse {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            display: inline-block;
+        }
+        .sla-dot-pulse.red { background: #ef4444; animation: pulseDot 1.2s infinite; }
+        .sla-dot-pulse.amber { background: #d97706; }
+        .sla-dot-pulse.green { background: #059669; }
+        @keyframes pulseSla {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.4); }
+            50% { box-shadow: 0 0 0 5px rgba(239, 68, 68, 0); }
+        }
+
+        /* ==================== SUPPORT MACROS TOOLBAR ==================== */
+        .support-macro-chips-bar {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 16px 4px 16px;
+            background: var(--surface);
+            border-top: 1px solid var(--border-color);
+            overflow-x: auto;
+            flex-wrap: wrap;
+        }
+        .support-macro-chip {
+            background: var(--bg-main);
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            font-size: 0.74rem;
+            font-weight: 600;
+            padding: 3px 10px;
+            border-radius: 999px;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            white-space: nowrap;
+        }
+        .support-macro-chip:hover {
+            border-color: #0284c7;
+            color: #0284c7;
+            background: rgba(2, 132, 199, 0.08);
+        }
+
+        /* ==================== 360° USER DOSSIER MODAL ==================== */
+        #userProfile360Modal .admin-modal-box {
+            max-width: 900px;
+            width: 94%;
+            max-height: 88vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            padding: 0;
+        }
+        .dossier-modal-header {
+            padding: 20px 24px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--surface);
+        }
+        .dossier-modal-body {
+            padding: 20px 24px;
+            overflow-y: auto;
+            flex: 1;
+        }
+        .dossier-user-card {
+            display: flex;
+            gap: 16px;
+            align-items: center;
+            margin-bottom: 20px;
+            padding: 16px;
+            background: var(--bg-main);
+            border: 1px solid var(--border-color);
+            border-radius: 14px;
+            flex-wrap: wrap;
+        }
+        .dossier-avatar {
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.4rem;
+            font-weight: 800;
+            flex-shrink: 0;
+        }
+        .dossier-risk-gauge {
+            background: var(--surface);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 14px 16px;
+            margin-bottom: 20px;
+        }
+        .dossier-risk-track {
+            height: 8px;
+            border-radius: 999px;
+            background: #e2e8f0;
+            overflow: hidden;
+            margin: 8px 0;
+            position: relative;
+        }
+        .dossier-risk-fill {
+            height: 100%;
+            border-radius: 999px;
+            transition: width 0.4s ease;
+        }
+        .dossier-tabs-nav {
+            display: flex;
+            gap: 8px;
+            border-bottom: 2px solid var(--border-color);
+            margin-bottom: 16px;
+        }
+        .dossier-tab-btn {
+            background: none;
+            border: none;
+            border-bottom: 2px solid transparent;
+            margin-bottom: -2px;
+            padding: 8px 16px;
+            font-weight: 700;
+            font-size: 0.88rem;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+        .dossier-tab-btn.active {
+            border-bottom-color: #2563eb;
+            color: #2563eb;
+        }
+        .dossier-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            padding: 2px 8px;
+            border-radius: 6px;
+        }
+        .dossier-pill.verified {
+            background: rgba(16, 185, 129, 0.12);
+            color: #059669;
+            border: 1px solid rgba(16, 185, 129, 0.25);
+        }
+        .dossier-pill.unverified {
+            background: rgba(239, 68, 68, 0.12);
+            color: #dc2626;
+            border: 1px solid rgba(239, 68, 68, 0.25);
+        }
+        .dossier-modal-footer {
+            padding: 14px 24px;
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--surface);
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
 </style>
     <script src="/js/loop-icons.js?v=1.0"></script>
 </head>
@@ -1193,7 +1491,7 @@
                 </div>
                 <div>
                     <div class="stat-num" id="statListingsCount">0</div>
-                    <div class="stat-label">Оголошень на платформі</div>
+                    <div class="stat-label" id="statListingsSub">Оголошень (активні / чернетки)</div>
                 </div>
             </div>
 
@@ -1236,6 +1534,26 @@
                     <div class="stat-label">Оборот угод (GMV)</div>
                 </div>
             </div>
+
+            <div class="stat-card" style="border-color: rgba(14, 165, 233, 0.35);">
+                <div class="stat-icon cyan" style="background: rgba(14, 165, 233, 0.12); color: #0284c7;">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                </div>
+                <div>
+                    <div class="stat-num" id="statEscrowHold" style="color: #0284c7;">0 ₴</div>
+                    <div class="stat-label">Заморожено в Escrow</div>
+                </div>
+            </div>
+
+            <div class="stat-card" style="border-color: rgba(245, 158, 11, 0.35);">
+                <div class="stat-icon amber">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="M7 21h10"/><path d="M12 3v18"/><path d="M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2"/></svg>
+                </div>
+                <div>
+                    <div class="stat-num" id="statDisputeOrders" style="color: #d97706;">0</div>
+                    <div class="stat-label">Спори та повернення</div>
+                </div>
+            </div>
         </div>
 
         <!-- TABS BAR -->
@@ -1273,6 +1591,55 @@
 
         <!-- TAB 1: COMPLAINTS & FRAUD PREVENTION -->
         <section id="panel-complaints" class="tab-panel active">
+            <!-- ANTI-FRAUD RISK RADAR WIDGET -->
+            <div class="risk-radar-card" id="riskRadarCard">
+                <div class="risk-radar-header">
+                    <div style="display: flex; align-items: center; gap: 12px;">
+                        <div class="risk-radar-icon-pulse">
+                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><circle cx="12" cy="11" r="3"/><line x1="12" y1="2" x2="12" y2="5"/></svg>
+                        </div>
+                        <div>
+                            <div style="font-weight: 800; font-size: 1.1rem; display: flex; align-items: center; gap: 8px;">
+                                🛡️ Антифрод-Радар та Моніторинг Ризиків
+                                <span class="risk-live-indicator">LIVE</span>
+                            </div>
+                            <div style="font-size: 0.8rem; color: var(--text-muted);">
+                                Автоматичне виявлення серійних порушників, аномальних угод та неактивованих чернеток
+                            </div>
+                        </div>
+                    </div>
+                    <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+                        <button type="button" class="btn-action primary" id="btnPublishAllDrafts" onclick="handlePublishAllDrafts()" style="background: linear-gradient(135deg, #10b981, #059669); border-color: #059669; font-weight: 700; display: none;">
+                            🚀 Опублікувати всі чернетки (<span id="radarDraftsBadge">0</span>)
+                        </button>
+                        <button type="button" class="btn-action neutral" onclick="loadRiskRadar()" title="Оновити дані радару">
+                            <svg class="loop-svg-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg> Оновити радар
+                        </button>
+                    </div>
+                </div>
+
+                <div class="risk-radar-metrics">
+                    <div class="risk-metric-chip" onclick="filterComplaintsByRadar('repeat')" title="Натисніть для фільтрації">
+                        <div class="risk-metric-num danger" id="radarRepeatCount">0</div>
+                        <div class="risk-metric-label">Повторні порушники (2+ скарги)</div>
+                    </div>
+                    <div class="risk-metric-chip" onclick="filterComplaintsByRadar('highValue')" title="Натисніть для перегляду">
+                        <div class="risk-metric-num warning" id="radarHighValCount">0</div>
+                        <div class="risk-metric-label">Дорогі непідтверджені (&gt;20k ₴)</div>
+                    </div>
+                    <div class="risk-metric-chip" onclick="filterComplaintsByRadar('sla')" title="Натисніть для фільтрації термінових скарг">
+                        <div class="risk-metric-num red-pulse" id="radarOverdueCount">0</div>
+                        <div class="risk-metric-label">Прострочені скарги SLA (&gt;2 год)</div>
+                    </div>
+                    <div class="risk-metric-chip" onclick="handlePublishAllDrafts()" title="Натисніть для миттєвої публікації">
+                        <div class="risk-metric-num green" id="radarDraftCount">0</div>
+                        <div class="risk-metric-label">Оголошень у чернетках (Draft)</div>
+                    </div>
+                </div>
+
+                <div id="riskRadarDetails" style="margin-top: 14px; display: none;"></div>
+            </div>
+
             <div class="panel-toolbar">
                 <div style="font-weight: 800; font-size: 1.15rem;">
                     <svg class="loop-svg-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg> Скарги користувачів та підозра на шахрайство
@@ -1280,6 +1647,7 @@
                 <div style="display: flex; gap: 10px; align-items: center;">
                     <select id="complaintsFilterStatus" class="filter-select" onchange="loadComplaints()">
                         <option value="All" selected>Всі статуси</option>
+                        <option value="UrgentSLA">🚨 Термінові (SLA > 2 год)</option>
                         <option value="Pending">Очікують розгляду</option>
                         <option value="Resolved">Вирішені</option>
                         <option value="Dismissed">Відхилені</option>
@@ -1362,6 +1730,17 @@
 
                         <!-- MESSAGES STREAM -->
                         <div class="support-chat-messages" id="supportMessagesContainer">
+                        </div>
+
+                        <!-- SUPPORT CANNED MACRO RESPONSES -->
+                        <div class="support-macro-chips-bar">
+                            <span style="font-size: 0.72rem; font-weight: 800; color: var(--text-muted); text-transform: uppercase;">Швидкі макроси:</span>
+                            <button type="button" class="support-macro-chip" onclick="insertSupportMacro('novaposhta')" title="Правила огляду та Escrow-захисту">📦 Нова Пошта / Escrow</button>
+                            <button type="button" class="support-macro-chip" onclick="insertSupportMacro('refund')" title="Терміни повернення коштів на картку">💳 Повернення коштів</button>
+                            <button type="button" class="support-macro-chip" onclick="insertSupportMacro('photo_proof')" title="Запит фотографій стану товару та ТТН">📸 Запит фото / ТТН</button>
+                            <button type="button" class="support-macro-chip" onclick="insertSupportMacro('antiphish')" title="Попередження про безпеку та фішинг">🛡️ Захист від шахраїв</button>
+                            <button type="button" class="support-macro-chip" onclick="insertSupportMacro('rules_viol')" title="Повідомлення про порушення регламенту">🚫 Порушення правил</button>
+                            <button type="button" class="support-macro-chip" onclick="insertSupportMacro('case_closed')" title="Підтвердження успішного закриття">🤝 Спір закрито</button>
                         </div>
 
                         <!-- INPUT BAR -->
@@ -2627,6 +3006,35 @@
         </div>
     </div>
 
+    <!-- MODAL: USER PROFILE 360° DOSSIER -->
+    <div class="admin-modal-overlay" id="userProfile360Modal">
+        <div class="admin-modal-box">
+            <div class="dossier-modal-header">
+                <div style="display: flex; align-items: center; gap: 10px;">
+                    <div style="width: 32px; height: 32px; border-radius: 8px; background: rgba(37,99,235,0.12); color: #2563eb; display: flex; align-items: center; justify-content: center;">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                    </div>
+                    <div>
+                        <h3 style="margin: 0; font-size: 1.15rem; font-weight: 800; color: var(--text-main);">Досьє 360° Користувача</h3>
+                        <div style="font-size: 0.76rem; color: var(--text-muted);" id="dossierUserIdSubtitle">Аналітика безпеки, ліміти, історія угод та скарг</div>
+                    </div>
+                </div>
+                <button type="button" onclick="closeUserProfile360()" style="background: none; border: none; font-size: 1.5rem; color: var(--text-muted); cursor: pointer; line-height: 1;">&times;</button>
+            </div>
+
+            <div class="dossier-modal-body" id="dossierModalBody">
+                <div style="text-align: center; padding: 40px; color: var(--text-muted);">Завантаження досьє...</div>
+            </div>
+
+            <div class="dossier-modal-footer">
+                <div style="display: flex; gap: 8px; flex-wrap: wrap;" id="dossierActionButtons">
+                    <!-- Dynamic actions -->
+                </div>
+                <button type="button" class="btn-action neutral" onclick="closeUserProfile360()">Закрити</button>
+            </div>
+        </div>
+    </div>
+
     <script src="/js/loop-dialogs.js?v=1.1"></script>
     <script>
         // AUTHENTICATION & ACCESS VERIFICATION
@@ -2836,7 +3244,7 @@
             if (tabKey === 'broadcast') loadAnnouncementsList();
         }
 
-        // LOAD DASHBOARD STATS
+        // LOAD DASHBOARD STATS (ENHANCED WITH ESCROW & GMV HEALTH)
         async function loadStats() {
             try {
                 const res = await adminFetch('/api/users/admin/stats', {
@@ -2844,12 +3252,26 @@
                 });
                 if (res.ok) {
                     const data = await res.json();
-                    document.getElementById('statUsersCount').innerText = data.totalUsers ?? 0;
-                    document.getElementById('statListingsCount').innerText = data.totalListings ?? 0;
-                    document.getElementById('statOrdersCount').innerText = data.totalOrders ?? 0;
-                    document.getElementById('statComplaintsCount').innerText = data.pendingComplaints ?? 0;
-                    document.getElementById('statBannedCount').innerText = data.bannedUsersCount ?? 0;
-                    document.getElementById('statTurnover').innerText = `${data.totalTurnover ?? 0} ₴`;
+                    document.getElementById('statUsersCount').innerText = (data.totalUsers ?? 0).toLocaleString('uk-UA');
+                    
+                    const activeListings = data.activeListingsCount ?? data.totalListings ?? 0;
+                    const draftListings = data.draftListingsCount ?? 0;
+                    document.getElementById('statListingsCount').innerText = activeListings.toLocaleString('uk-UA');
+                    const listingsSub = document.getElementById('statListingsSub');
+                    if (listingsSub) {
+                        listingsSub.innerText = `${activeListings} активних / ${draftListings} чернеток`;
+                    }
+
+                    document.getElementById('statOrdersCount').innerText = (data.totalOrders ?? 0).toLocaleString('uk-UA');
+                    document.getElementById('statComplaintsCount').innerText = (data.pendingComplaints ?? 0).toLocaleString('uk-UA');
+                    document.getElementById('statBannedCount').innerText = (data.bannedUsersCount ?? 0).toLocaleString('uk-UA');
+                    document.getElementById('statTurnover').innerText = `${(data.totalTurnover ?? 0).toLocaleString('uk-UA')} ₴`;
+
+                    const escrowEl = document.getElementById('statEscrowHold');
+                    if (escrowEl) escrowEl.innerText = `${(data.escrowHold ?? 0).toLocaleString('uk-UA')} ₴`;
+
+                    const disputeEl = document.getElementById('statDisputeOrders');
+                    if (disputeEl) disputeEl.innerText = (data.disputeOrdersCount ?? 0).toLocaleString('uk-UA');
 
                     const badge = document.getElementById('complaintsTabBadge');
                     if (data.pendingComplaints > 0) {
@@ -2864,7 +3286,160 @@
             }
         }
 
-        // TAB 1: COMPLAINTS LOGIC
+        // ==================== ANTI-FRAUD RISK RADAR ====================
+        let currentRadarData = null;
+
+        async function loadRiskRadar() {
+            try {
+                const res = await adminFetch('/api/admin/risk-radar', {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                if (!res.ok) return;
+                const data = await res.json();
+                currentRadarData = data;
+
+                const repeatEl = document.getElementById('radarRepeatCount');
+                if (repeatEl) repeatEl.innerText = data.repeatOffenders?.length || 0;
+
+                const highValEl = document.getElementById('radarHighValCount');
+                if (highValEl) highValEl.innerText = data.highValueUnverifiedSellers?.length || 0;
+
+                const overdueEl = document.getElementById('radarOverdueCount');
+                if (overdueEl) overdueEl.innerText = data.overdueComplaints?.length || 0;
+
+                const draftEl = document.getElementById('radarDraftCount');
+                if (draftEl) draftEl.innerText = data.draftListingsCount || 0;
+
+                const btnBatch = document.getElementById('btnPublishAllDrafts');
+                const badge = document.getElementById('radarDraftsBadge');
+                if (btnBatch && badge) {
+                    if (data.draftListingsCount > 0) {
+                        badge.innerText = data.draftListingsCount;
+                        btnBatch.style.display = 'inline-flex';
+                    } else {
+                        btnBatch.style.display = 'none';
+                    }
+                }
+            } catch (err) {
+                console.error("Risk radar load failed", err);
+            }
+        }
+
+        function filterComplaintsByRadar(type) {
+            const detailsDiv = document.getElementById('riskRadarDetails');
+            if (!detailsDiv || !currentRadarData) return;
+
+            if (detailsDiv.style.display !== 'none' && detailsDiv.dataset.activeType === type) {
+                detailsDiv.style.display = 'none';
+                return;
+            }
+
+            detailsDiv.dataset.activeType = type;
+            detailsDiv.style.display = 'block';
+
+            if (type === 'repeat') {
+                const list = currentRadarData.repeatOffenders || [];
+                if (list.length === 0) {
+                    detailsDiv.innerHTML = `<div style="padding: 12px; font-size: 0.85rem; color: #10b981; background: rgba(16,185,129,0.06); border-radius: 8px;">✅ Повторних порушників не виявлено.</div>`;
+                    return;
+                }
+                detailsDiv.innerHTML = `
+                    <div style="font-weight: 700; font-size: 0.88rem; margin-bottom: 8px; color: #ef4444;">🚨 Користувачі з 2+ скаргами від інших клієнтів:</div>
+                    ${list.map(u => `
+                        <div class="risk-flagged-row">
+                            <div>
+                                <span style="font-weight: 700; color: var(--text-main);">${escapeHtml(u.name)}</span>
+                                <span style="font-size: 0.78rem; color: var(--text-muted);"> (${escapeHtml(u.email || u.phone || 'ID: ' + u.userId)})</span>
+                                <span class="sla-badge urgent" style="margin-left: 6px;">${u.complaintsCount} скарг</span>
+                                ${u.isBanned ? '<span class="status-badge banned" style="margin-left: 4px; padding: 1px 6px;">БАН</span>' : ''}
+                            </div>
+                            <div style="display: flex; gap: 6px;">
+                                <button type="button" class="btn-action neutral" style="font-size: 0.74rem; padding: 4px 8px;" onclick="openUserProfile360(${u.userId})">🔍 Досьє 360°</button>
+                                <button type="button" class="btn-action primary" style="font-size: 0.74rem; padding: 4px 8px;" onclick="openSupportChatForUser(${u.userId})">💬 Чат</button>
+                                ${!u.isBanned ? `<button type="button" class="btn-action danger" style="font-size: 0.74rem; padding: 4px 8px;" onclick="banFraudsterFromRadar(${u.userId}, '${escapeHtml(u.name)}')">🚫 Бан</button>` : ''}
+                            </div>
+                        </div>
+                    `).join('')}
+                `;
+            } else if (type === 'highValue') {
+                const list = currentRadarData.highValueUnverifiedSellers || [];
+                if (list.length === 0) {
+                    detailsDiv.innerHTML = `<div style="padding: 12px; font-size: 0.85rem; color: #10b981; background: rgba(16,185,129,0.06); border-radius: 8px;">✅ Дорогих непідтверджених продавців немає.</div>`;
+                    return;
+                }
+                detailsDiv.innerHTML = `
+                    <div style="font-weight: 700; font-size: 0.88rem; margin-bottom: 8px; color: #d97706;">⚠️ Продавці з товарами &gt; 20 000 ₴ без підтвердженого телефону або Telegram:</div>
+                    ${list.map(u => `
+                        <div class="risk-flagged-row">
+                            <div>
+                                <span style="font-weight: 700; color: var(--text-main);">${escapeHtml(u.name)}</span>
+                                <span style="font-size: 0.78rem; color: var(--text-muted);"> (${escapeHtml(u.email || 'ID: ' + u.userId)})</span>
+                                <span class="sla-badge warning" style="margin-left: 6px;">Макс. ціна: ${(u.maxListingPrice || 0).toLocaleString('uk-UA')} ₴ (${u.highValueListingsCount} тов.)</span>
+                            </div>
+                            <div style="display: flex; gap: 6px;">
+                                <button type="button" class="btn-action neutral" style="font-size: 0.74rem; padding: 4px 8px;" onclick="openUserProfile360(${u.userId})">🔍 Досьє 360°</button>
+                                <button type="button" class="btn-action primary" style="font-size: 0.74rem; padding: 4px 8px;" onclick="openSupportChatForUser(${u.userId})">💬 Чат</button>
+                            </div>
+                        </div>
+                    `).join('')}
+                `;
+            } else if (type === 'sla') {
+                const select = document.getElementById('complaintsFilterStatus');
+                if (select) {
+                    select.value = 'UrgentSLA';
+                    loadComplaints();
+                }
+            }
+        }
+
+        async function banFraudsterFromRadar(userId, userName) {
+            if (!confirm(`Заблокувати користувача "${userName}" (ID: ${userId}) за підозрою у шахрайстві?`)) return;
+            try {
+                const res = await adminFetch(`/api/users/admin/${userId}/ban`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+                    body: JSON.stringify({ isBanned: true })
+                });
+                if (res.ok) {
+                    alert(`Користувача ${userName} заблоковано!`);
+                    loadRiskRadar();
+                    loadStats();
+                    loadComplaints();
+                } else {
+                    alert('Помилка блокування');
+                }
+            } catch (e) {
+                alert('Помилка: ' + e.message);
+            }
+        }
+
+        async function handlePublishAllDrafts() {
+            if (!confirm('Опублікувати всі чернетки оголошень на маркетплейсі? Після публікації вони стануть видимими для всіх покупців.')) return;
+            const btn = document.getElementById('btnPublishAllDrafts');
+            if (btn) btn.disabled = true;
+            try {
+                const res = await adminFetch('/api/admin/listings/publish-all-drafts', {
+                    method: 'POST',
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                const data = await res.json();
+                if (res.ok) {
+                    alert(`🚀 Успіх! Опубліковано ${data.publishedCount} оголошень. Всі товари активні в каталозі!`);
+                    loadStats();
+                    loadRiskRadar();
+                    loadComplaints();
+                    if (typeof loadListings === 'function') loadListings();
+                } else {
+                    alert(data.message || 'Помилка публікації чернеток');
+                }
+            } catch (e) {
+                alert('Помилка: ' + e.message);
+            } finally {
+                if (btn) btn.disabled = false;
+            }
+        }
+
+        // TAB 1: COMPLAINTS LOGIC (WITH SLA WAIT-TIME TIMERS)
         let allComplaints = [];
 
         async function loadComplaints() {
@@ -2872,15 +3447,23 @@
             const status = document.getElementById('complaintsFilterStatus').value;
 
             try {
-                const url = status && status !== 'All' ? `/api/complaints/admin?status=${status}` : '/api/complaints/admin';
+                const fetchStatus = (status && status !== 'All' && status !== 'UrgentSLA') ? status : null;
+                const url = fetchStatus ? `/api/complaints/admin?status=${fetchStatus}` : '/api/complaints/admin';
                 const res = await adminFetch(url, { headers: { 'Authorization': `Bearer ${token}` } });
                 if (!res.ok) {
                     container.innerHTML = `<div style="padding: 30px; text-align: center; color: #ef4444; grid-column: 1 / -1;">Помилка завантаження скарг (${res.status})</div>`;
                     return;
                 }
                 allComplaints = await res.json();
-                renderComplaints(allComplaints);
+                if (status === 'UrgentSLA') {
+                    const now = Date.now();
+                    const urgentList = allComplaints.filter(c => c.status === 'Pending' && ((now - new Date(c.createdAt).getTime()) / 3600000) >= 2);
+                    renderComplaints(urgentList);
+                } else {
+                    renderComplaints(allComplaints);
+                }
                 loadStats();
+                loadRiskRadar();
             } catch (err) {
                 container.innerHTML = `<div style="padding: 30px; text-align: center; color: #ef4444; grid-column: 1 / -1;">Помилка з'єднання з сервером</div>`;
             }
@@ -2910,6 +3493,21 @@
                     if (tgMatch) tgUsername = tgMatch[1];
                 }
 
+                // SLA Wait-time Calculation
+                const createdAtTime = new Date(c.createdAt).getTime();
+                const hoursPending = ((Date.now() - createdAtTime) / 3600000);
+                let slaBadgeHtml = '';
+
+                if (isPending) {
+                    if (hoursPending >= 3) {
+                        slaBadgeHtml = `<span class="sla-badge urgent" title="Час очікування перевищив 3 години!"><span class="sla-dot-pulse red"></span>🚨 SLA: ${hoursPending.toFixed(1)} год (ТЕРМІНОВО)</span>`;
+                    } else if (hoursPending >= 1) {
+                        slaBadgeHtml = `<span class="sla-badge warning" title="Час очікування: від 1 до 3 годин"><span class="sla-dot-pulse amber"></span>⏱️ Очікує: ${hoursPending.toFixed(1)} год</span>`;
+                    } else {
+                        slaBadgeHtml = `<span class="sla-badge ok" title="Свіже звернення (< 1 год)"><span class="sla-dot-pulse green"></span>🟢 &lt; 1 год</span>`;
+                    }
+                }
+
                 return `
                     <div class="complaint-card ${statusClass}" style="${isSupportTicket ? 'border-left: 4px solid #2563eb; background: rgba(37,99,235,0.02);' : ''}">
                         <div class="complaint-header">
@@ -2923,18 +3521,24 @@
                                     Скарга #${c.id} • ${createdDate}
                                 </div>
                             </div>
-                            <span class="status-badge ${statusClass}">${statusLabel}</span>
+                            <div style="display: flex; align-items: center; gap: 8px;">
+                                ${slaBadgeHtml}
+                                <span class="status-badge ${statusClass}">${statusLabel}</span>
+                            </div>
                         </div>
 
                         <div class="complaint-parties">
                             <div class="complaint-party-row">
                                 <span style="color: var(--text-muted);">Заявник:</span>
-                                <b>${escapeHtml(c.reporterName)} <span style="font-size:0.75rem; color:var(--text-muted);">(${escapeHtml(c.reporterEmail)})</span></b>
+                                <div>
+                                    <a href="javascript:void(0)" onclick="openUserProfile360(${c.reporterId})" style="font-weight: 700; color: var(--admin-primary); text-decoration: underline;" title="Відкрити досьє 360°">${escapeHtml(c.reporterName)}</a>
+                                    <span style="font-size:0.75rem; color:var(--text-muted);"> (${escapeHtml(c.reporterEmail)})</span>
+                                </div>
                             </div>
                             <div class="complaint-party-row">
                                 <span style="color: #ef4444; font-weight: 700;">Підозрюваний:</span>
                                 <div>
-                                    <b>${escapeHtml(c.targetUserName)}</b>
+                                    <a href="javascript:void(0)" onclick="openUserProfile360(${c.targetUserId})" style="font-weight: 700; color: #ef4444; text-decoration: underline;" title="Відкрити досьє 360°">${escapeHtml(c.targetUserName)}</a>
                                     <span style="font-size: 0.78rem; color: var(--text-muted);"> (${escapeHtml(formatAdminPhone(c.targetUserPhone) || c.targetUserEmail)})</span>
                                     ${c.isTargetUserBanned ? '<span class="status-badge banned" style="margin-left: 4px; padding: 1px 6px;">БАН</span>' : ''}
                                 </div>
@@ -2966,6 +3570,9 @@
                             <button class="btn-action primary" onclick="openReplyModal(${c.id}, '${escapeHtml(c.reporterName || c.reporterEmail || 'Користувач')}', '${escapeHtml(c.reason)}')">
                                 ${LoopIcons.svg('chat', { size: 14 })} Відповісти в системі
                             </button>
+                            <button class="btn-action neutral" onclick="openUserProfile360(${c.targetUserId})" title="Відкрити досьє 360° підозрюваного">
+                                ${LoopIcons.svg('search', { size: 14 })} Досьє 360°
+                            </button>
                             ${!isSupportTicket ? `
                                 <button class="btn-action primary" onclick="openChatAudit(${c.id})" title="Переглянути листування між учасниками">
                                     ${LoopIcons.svg('search', { size: 14 })} Аудит листування
@@ -2986,6 +3593,271 @@
                     </div>
                 `;
             }).join('');
+        }
+
+        // ==================== USER PROFILE 360° DOSSIER ====================
+        async function openUserProfile360(userId) {
+            const modal = document.getElementById('userProfile360Modal');
+            const body = document.getElementById('dossierModalBody');
+            const subtitle = document.getElementById('dossierUserIdSubtitle');
+            const actions = document.getElementById('dossierActionButtons');
+
+            if (!modal) return;
+            subtitle.innerText = `Завантаження даних акаунту ID: #${userId}...`;
+            body.innerHTML = `
+                <div style="text-align: center; padding: 50px; color: var(--text-muted);">
+                    <div style="font-size: 1.5rem; margin-bottom: 8px;">⏳</div>
+                    <div>Збір цифрового сліду та аналіз ризиків...</div>
+                </div>
+            `;
+            actions.innerHTML = '';
+            modal.classList.add('active');
+
+            try {
+                const res = await adminFetch(`/api/admin/users/${userId}/dossier`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                if (!res.ok) {
+                    body.innerHTML = `<div style="text-align:center; padding: 40px; color: #ef4444;">Помилка завантаження досьє (${res.status})</div>`;
+                    return;
+                }
+                const data = await res.json();
+                renderUserProfile360(data);
+            } catch (err) {
+                body.innerHTML = `<div style="text-align:center; padding: 40px; color: #ef4444;">Помилка з'єднання: ${escapeHtml(err.message)}</div>`;
+            }
+        }
+        window.openUserProfile360 = openUserProfile360;
+
+        function closeUserProfile360() {
+            const modal = document.getElementById('userProfile360Modal');
+            if (modal) modal.classList.remove('active');
+        }
+        window.closeUserProfile360 = closeUserProfile360;
+
+        function renderUserProfile360(d) {
+            const body = document.getElementById('dossierModalBody');
+            const subtitle = document.getElementById('dossierUserIdSubtitle');
+            const actions = document.getElementById('dossierActionButtons');
+
+            const u = d.user;
+            subtitle.innerText = `ID: #${u.id} • Створено: ${d.registeredDate ? new Date(d.registeredDate).toLocaleDateString('uk-UA') : 'Невідомо'}`;
+
+            let riskColor = '#10b981';
+            let riskLevelLabel = 'Низький рівень ризику (Надійний клієнт)';
+            if (d.riskScore >= 70) {
+                riskColor = '#ef4444';
+                riskLevelLabel = 'Високий ризик (Потенційний шахрай / Порушник 🚨)';
+            } else if (d.riskScore >= 35) {
+                riskColor = '#f59e0b';
+                riskLevelLabel = 'Середній рівень ризику (Потребує уваги)';
+            }
+
+            const avatarLetter = (u.firstName ? u.firstName.charAt(0) : (u.name ? u.name.charAt(0) : (u.email ? u.email.charAt(0) : 'U'))).toUpperCase();
+
+            body.innerHTML = `
+                <div class="dossier-user-card">
+                    <div class="dossier-avatar">${avatarLetter}</div>
+                    <div style="flex: 1; min-width: 220px;">
+                        <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+                            <span style="font-size: 1.15rem; font-weight: 800; color: var(--text-main);">${escapeHtml(u.name || (u.firstName + ' ' + (u.lastName || '')))}</span>
+                            <span class="status-badge ${u.role ? u.role.toLowerCase() : 'user'}">${u.role || 'Користувач'}</span>
+                            ${u.isBanned ? '<span class="status-badge banned">ЗАБЛОКОВАНО</span>' : '<span class="status-badge active">АКТИВНИЙ</span>'}
+                        </div>
+                        <div style="font-size: 0.82rem; color: var(--text-muted); margin-top: 4px;">
+                            ${escapeHtml(u.email || 'Немає email')} • ${escapeHtml(formatAdminPhone(u.phone) || 'Телефон не вказано')}
+                        </div>
+                        <div style="display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap;">
+                            ${d.hasVerifiedPhone 
+                                ? '<span class="dossier-pill verified">📱 Номер підтверджено</span>' 
+                                : '<span class="dossier-pill unverified">⚠️ Номер не підтверджено</span>'}
+                            ${d.hasTelegram 
+                                ? `<span class="dossier-pill verified">✈️ TG: ${escapeHtml(d.telegramUsername || d.telegramChatId || 'Прив\'язано')}</span>` 
+                                : '<span class="dossier-pill unverified">✈️ TG не прив\'язано</span>'}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="dossier-risk-gauge" style="border-left: 4px solid ${riskColor};">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
+                        <span style="font-weight: 800; font-size: 0.92rem; color: var(--text-main);">Антифрод-індекс надійності:</span>
+                        <span style="font-weight: 800; font-size: 1.05rem; color: ${riskColor};">${d.riskScore}% (${riskLevelLabel})</span>
+                    </div>
+                    <div class="dossier-risk-track">
+                        <div class="dossier-risk-fill" style="width: ${d.riskScore}%; background: ${riskColor};"></div>
+                    </div>
+                    <div style="font-size: 0.78rem; color: var(--text-muted); margin-top: 6px;">
+                        Фактори оцінки: ${escapeHtml(d.riskFactors?.join(' • ') || 'Підозрілих маркерів поведінки не виявлено')}
+                    </div>
+                </div>
+
+                <div class="dossier-tabs-nav">
+                    <button type="button" class="dossier-tab-btn active" onclick="switchDossierTab('listings', this)">📦 Оголошення (${d.listings?.length || 0})</button>
+                    <button type="button" class="dossier-tab-btn" onclick="switchDossierTab('orders', this)">🛒 Угоди (${(d.buyerOrders?.length || 0) + (d.sellerOrders?.length || 0)})</button>
+                    <button type="button" class="dossier-tab-btn" onclick="switchDossierTab('complaints', this)">⚠️ Скарги (${(d.incomingComplaints?.length || 0) + (d.outgoingComplaints?.length || 0)})</button>
+                </div>
+
+                <div id="dossierTab-listings" class="dossier-tab-panel" style="display: block;">
+                    ${(!d.listings || d.listings.length === 0) ? `
+                        <div style="padding: 24px; text-align: center; color: var(--text-muted);">Користувач ще не створював оголошень.</div>
+                    ` : `
+                        <table class="admin-table" style="font-size: 0.82rem;">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Назва товару</th>
+                                    <th>Ціна</th>
+                                    <th>Статус</th>
+                                    <th>Категорія</th>
+                                    <th style="text-align: right;">Перегляд</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${d.listings.map(l => `
+                                    <tr>
+                                        <td>#${l.id}</td>
+                                        <td style="font-weight: 600; max-width: 250px;">${escapeHtml(l.title)}</td>
+                                        <td style="font-weight: 700; color: #10b981;">${(l.price || 0).toLocaleString('uk-UA')} ₴</td>
+                                        <td><span class="status-badge ${l.status ? l.status.toLowerCase() : 'active'}">${l.status}</span></td>
+                                        <td>${escapeHtml(l.categoryName || '—')}</td>
+                                        <td style="text-align: right;">
+                                            <a href="/details.html?id=${l.id}" target="_blank" class="btn-action neutral" style="font-size: 0.72rem; padding: 3px 8px;">Відкрити</a>
+                                        </td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    `}
+                </div>
+
+                <div id="dossierTab-orders" class="dossier-tab-panel" style="display: none;">
+                    ${((!d.buyerOrders || d.buyerOrders.length === 0) && (!d.sellerOrders || d.sellerOrders.length === 0)) ? `
+                        <div style="padding: 24px; text-align: center; color: var(--text-muted);">Історія замовлень відсутня.</div>
+                    ` : `
+                        <div style="margin-bottom: 12px; font-weight: 700; font-size: 0.85rem;">🛒 Покупки (${d.buyerOrders?.length || 0}):</div>
+                        ${renderDossierOrdersTable(d.buyerOrders, 'buyer')}
+                        <div style="margin-top: 16px; margin-bottom: 12px; font-weight: 700; font-size: 0.85rem;">📦 Продажі (${d.sellerOrders?.length || 0}):</div>
+                        ${renderDossierOrdersTable(d.sellerOrders, 'seller')}
+                    `}
+                </div>
+
+                <div id="dossierTab-complaints" class="dossier-tab-panel" style="display: none;">
+                    <div style="margin-bottom: 12px; font-weight: 700; font-size: 0.85rem; color: #ef4444;">🚨 Скарги проти цього користувача (${d.incomingComplaints?.length || 0}):</div>
+                    ${(!d.incomingComplaints || d.incomingComplaints.length === 0) ? `
+                        <div style="padding: 14px; font-size: 0.82rem; color: #10b981; background: rgba(16,185,129,0.06); border-radius: 8px; margin-bottom: 16px;">✅ Жодної скарги від інших користувачів не зафіксовано.</div>
+                    ` : `
+                        <table class="admin-table" style="font-size: 0.82rem; margin-bottom: 16px;">
+                            <thead><tr><th>ID</th><th>Заявник</th><th>Причина</th><th>Статус</th><th>Дата</th></tr></thead>
+                            <tbody>
+                                ${d.incomingComplaints.map(c => `
+                                    <tr>
+                                        <td>#${c.id}</td>
+                                        <td>${escapeHtml(c.reporterName || 'Клієнт')}</td>
+                                        <td style="font-weight: 600;">${escapeHtml(c.reason)}</td>
+                                        <td><span class="status-badge ${c.status ? c.status.toLowerCase() : 'pending'}">${c.status}</span></td>
+                                        <td>${new Date(c.createdAt).toLocaleDateString('uk-UA')}</td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    `}
+
+                    <div style="margin-top: 16px; margin-bottom: 12px; font-weight: 700; font-size: 0.85rem;">📝 Скарги, подані самим користувачем (${d.outgoingComplaints?.length || 0}):</div>
+                    ${(!d.outgoingComplaints || d.outgoingComplaints.length === 0) ? `
+                        <div style="padding: 14px; font-size: 0.82rem; color: var(--text-muted); background: var(--bg-main); border-radius: 8px;">Користувач не подавав скарг на інших.</div>
+                    ` : `
+                        <table class="admin-table" style="font-size: 0.82rem;">
+                            <thead><tr><th>ID</th><th>Підозрюваний</th><th>Причина</th><th>Статус</th><th>Дата</th></tr></thead>
+                            <tbody>
+                                ${d.outgoingComplaints.map(c => `
+                                    <tr>
+                                        <td>#${c.id}</td>
+                                        <td>${escapeHtml(c.targetUserName || 'Користувач')}</td>
+                                        <td style="font-weight: 600;">${escapeHtml(c.reason)}</td>
+                                        <td><span class="status-badge ${c.status ? c.status.toLowerCase() : 'pending'}">${c.status}</span></td>
+                                        <td>${new Date(c.createdAt).toLocaleDateString('uk-UA')}</td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    `}
+                </div>
+            `;
+
+            actions.innerHTML = `
+                <button type="button" class="btn-action primary" onclick="closeUserProfile360(); openSupportChatForUser(${u.id});">
+                    💬 Чат підтримки
+                </button>
+                <button type="button" class="btn-action ${u.isBanned ? 'success' : 'danger'}" onclick="toggleBanFromDossier(${u.id}, ${!u.isBanned}, '${escapeHtml(u.name)}')">
+                    ${u.isBanned ? '🔓 Розблокувати' : '🚫 Заблокувати'}
+                </button>
+                <button type="button" class="btn-action neutral" onclick="closeUserProfile360(); openResetPasswordModal(${u.id}, '${escapeHtml(u.name)}');">
+                    🔑 Змінити пароль
+                </button>
+            `;
+        }
+
+        function switchDossierTab(tabKey, btn) {
+            document.querySelectorAll('.dossier-tab-btn').forEach(b => b.classList.remove('active'));
+            if (btn) btn.classList.add('active');
+            document.querySelectorAll('.dossier-tab-panel').forEach(p => p.style.display = 'none');
+            const target = document.getElementById(`dossierTab-${tabKey}`);
+            if (target) target.style.display = 'block';
+        }
+
+        function renderDossierOrdersTable(orders, role) {
+            if (!orders || orders.length === 0) {
+                return '<div style="padding: 10px; font-size: 0.82rem; color: var(--text-muted);">Немає угод у цій ролі.</div>';
+            }
+            return `
+                <table class="admin-table" style="font-size: 0.82rem; margin-bottom: 12px;">
+                    <thead>
+                        <tr>
+                            <th>Угода #</th>
+                            <th>Товар</th>
+                            <th>Сума</th>
+                            <th>Статус</th>
+                            <th>ТТН</th>
+                            <th>Дата</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${orders.map(o => `
+                            <tr>
+                                <td>#${o.id}</td>
+                                <td style="font-weight: 600;">${escapeHtml(o.listingTitle || 'Товар')}</td>
+                                <td style="font-weight: 700; color: #10b981;">${(o.totalPrice || 0).toLocaleString('uk-UA')} ₴</td>
+                                <td><span class="status-badge ${o.status ? o.status.toLowerCase() : 'pending'}">${o.status}</span></td>
+                                <td>${escapeHtml(o.trackingNumber || '—')}</td>
+                                <td>${o.createdAt ? new Date(o.createdAt).toLocaleDateString('uk-UA') : '—'}</td>
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                </table>
+            `;
+        }
+
+        async function toggleBanFromDossier(userId, willBan, userName) {
+            if (!confirm(`${willBan ? 'Заблокувати' : 'Розблокувати'} користувача "${userName}" (ID: ${userId})?`)) return;
+            try {
+                const res = await adminFetch(`/api/users/admin/${userId}/ban`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+                    body: JSON.stringify({ isBanned: willBan })
+                });
+                if (res.ok) {
+                    alert(`Статус акаунта успішно змінено!`);
+                    openUserProfile360(userId);
+                    loadStats();
+                    loadRiskRadar();
+                    loadComplaints();
+                    if (typeof loadUsers === 'function') loadUsers();
+                } else {
+                    alert('Помилка оновлення статусу');
+                }
+            } catch (e) {
+                alert('Помилка: ' + e.message);
+            }
         }
 
         async function openChatAudit(complaintId) {
@@ -3193,7 +4065,7 @@
                         <td style="font-weight: 700; color: var(--text-muted);">#${u.id}</td>
                         <td>
                             <div style="font-weight: 700; display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
-                                ${escapeHtml(u.firstName)} ${escapeHtml(u.lastName)}
+                                <a href="javascript:void(0)" onclick="openUserProfile360(${u.id})" style="color: var(--text-main); text-decoration: underline;" title="Відкрити досьє 360°">${escapeHtml(u.firstName)} ${escapeHtml(u.lastName)}</a>
                                 ${u.isPremium ? (
                                     (u.premiumPlan === 'brand_annual' || u.premiumPlan === 'brand')
                                         ? `<span style="display: inline-flex; align-items: center; gap: 3px; padding: 1px 7px; border-radius: 6px; background: linear-gradient(135deg, rgba(16, 185, 129, 0.2), rgba(37, 99, 235, 0.15)); color: #10b981; font-size: 0.72rem; font-weight: 800; border: 1px solid rgba(16, 185, 129, 0.4);" title="${u.premiumUntil ? 'До ' + new Date(u.premiumUntil).toLocaleDateString('uk-UA') : 'Бренд'}">${LoopIcons.svg('gem', { size: 12, color: '#10b981' })} Бренд</span>`
@@ -3226,6 +4098,9 @@
                             </button>
                         </td>
                         <td style="text-align: right; white-space: nowrap;">
+                            <button class="btn-action neutral" onclick="openUserProfile360(${u.id})" title="Досьє 360° та аналітика безпеки">
+                                ${LoopIcons.svg('search', { size: 14 })}
+                            </button>
                             <button class="btn-action ${u.isPremium ? 'warning' : 'neutral'}" onclick="openAdminProModal(${u.id}, '${escapeHtml(u.firstName)} ${escapeHtml(u.lastName)}', '${escapeHtml(u.email)}', ${!!u.isPremium}, '${escapeHtml(u.premiumPlan || 'pro_monthly')}', '${u.premiumUntil || ''}')" title="Керування підпискою PRO (надати або зняти)" style="padding: 4px 8px; font-weight: 800; font-size: 0.75rem; border-radius: 8px; color: ${u.isPremium ? '#d97706' : 'var(--text-main)'};">
                                 ${u.isPremium ? ((u.premiumPlan === 'brand_annual' || u.premiumPlan === 'brand') ? LoopIcons.svg('gem', { size: 13 }) + ' VIP' : (u.premiumPlan === 'vip_lifetime' ? LoopIcons.svg('sparkles', { size: 13 }) + ' VIP' : LoopIcons.svg('crown', { size: 13 }) + ' PRO')) : LoopIcons.svg('crown', { size: 13 }) + ' PRO'}
                             </button>
@@ -5316,6 +6191,7 @@ async function loadAnnouncementsList() {
         if (checkAuth()) {
             loadStats();
             loadComplaints();
+            loadRiskRadar();
         }
     
         function openAdminProModal(userId, userName, userEmail, isPro, plan, expiry) {
@@ -6359,6 +7235,32 @@ async function loadAnnouncementsList() {
                 selectSupportUser(userId);
             }, 300);
         }
+
+        function insertSupportMacro(type) {
+            const input = document.getElementById('supportReplyInput');
+            if (!input) return;
+
+            const macros = {
+                novaposhta: "📦 [ПРАВИЛА ДОСТАВКИ ТА ОГЛЯДУ]: Згідно з регламентом безпечних угод LoopMarket, покупець має обов'язкове право детально оглянути товар у відділенні «Нової Пошти» до підтвердження вручення. Кошти резервуються в захищеному Escrow і перераховуються продавцю лише після успішної видачі посилки.",
+                refund: "💳 [ПОВЕРНЕННЯ КОШТІВ]: Спір врегульовано, запит на повернення коштів успішно передано до платіжної системи. Зарахування коштів на банківську картку покупця зазвичай триває від 15 хвилин до 3 банківських днів залежно від банку-емітента.",
+                photo_proof: "📸 [ЗАПИТ ДОДАТКОВИХ ДОКАЗІВ]: Для об'єктивного розгляду справи просимо надати сюди в чат: 1) Чіткі фото товару з усіх ракурсів та упаковки; 2) Фото накладної (ТТН) перевізника; 3) Акт огляду/відмови або претензії від перевізника (за наявності).",
+                antiphish: "🛡️ [ЗАХИСТ ВІД ШАХРАЇВ]: Увага! Офіційна служба підтримки та адміністрація LoopMarket ніколи не надсилають зовнішніх посилань для отримання оплат і не вимагають вводити дані банківської картки, PIN чи CVV. Усі розрахунки відбуваються виключно всередині сайту.",
+                rules_viol: "🚫 [ПОРУШЕННЯ РЕГЛАМЕНТУ]: Ваші дії або оголошення було обмежено через порушення правил платформи (спроба переведення спілкування у сторонні месенджери, спам або недостовірний опис). Будь ласка, ознайомтесь із регламентом безпеки.",
+                case_closed: "🤝 [СПІР УСПІШНО ЗАКРИТО]: Питання повністю врегульовано між сторонами угоди. Дякуємо, що обрали LoopMarket! Якщо у вас з'являться додаткові запитання — команда підтримки завжди на зв'язку."
+            };
+
+            const text = macros[type];
+            if (text) {
+                if (input.value && input.value.trim().length > 0) {
+                    input.value = input.value + "\n\n" + text;
+                } else {
+                    input.value = text;
+                }
+                input.focus();
+                input.scrollTop = input.scrollHeight;
+            }
+        }
+        window.insertSupportMacro = insertSupportMacro;
 
 </script>
 </body>

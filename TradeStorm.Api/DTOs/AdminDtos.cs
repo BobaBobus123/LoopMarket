@@ -54,6 +54,10 @@ public class AdminStatsDto
     public int PendingComplaints { get; set; }
     public int BannedUsersCount { get; set; }
     public decimal TotalTurnover { get; set; }
+    public decimal EscrowHold { get; set; }
+    public int DisputeOrdersCount { get; set; }
+    public int DraftListingsCount { get; set; }
+    public int ActiveListingsCount { get; set; }
 }
 
 public class BroadcastDto
