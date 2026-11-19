@@ -3252,55 +3252,51 @@ public class UsersController : ControllerBase
 
 
     [HttpGet("public/{id}")]
-
     [AllowAnonymous]
-
     public async Task<IActionResult> GetPublicProfile(int id)
-
     {
-
         var user = await _context.Users.AsNoTracking().FirstOrDefaultAsync(u => u.Id == id);
-
         if (user == null) return NotFound(new { error = "Користувача не знайдено" });
 
+        var callerIdStr = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        bool isCallerAdmin = User.IsInRole(UserRoles.Admin) || (int.TryParse(callerIdStr, out int cId) && cId == 1);
 
+        if ((user.Id == 1 || user.Role == UserRoles.Admin) && !isCallerAdmin)
+        {
+            return Ok(new
+            {
+                id = user.Id,
+                firstName = "Служба підтримки",
+                lastName = "LoopMarket",
+                role = "Support",
+                avatarUrl = "/images/logo-badge.png",
+                bio = "Офіційна служба підтримки та безпеки платформи LoopMarket. З усіх питань звертайтесь у чат підтримки.",
+                phoneNumber = (string?)null,
+                isPhoneVerified = true,
+                completedServicesCount = 0,
+                isPremium = false,
+                premiumPlan = (string?)null
+            });
+        }
 
         var completedServices = await _context.Orders
-
             .AsNoTracking()
-
             .CountAsync(o => o.SellerId == id && o.Status == "Completed");
 
-
-
         return Ok(new
-
         {
-
             id = user.Id,
-
             firstName = user.FirstName,
-
             lastName = user.LastName,
-
             role = user.Role,
-
             avatarUrl = user.AvatarUrl,
-
             bio = user.Bio,
-
             phoneNumber = PhoneNumberHelper.Normalize(user.PhoneNumber),
-
             isPhoneVerified = user.IsPhoneVerified,
-
             completedServicesCount = completedServices,
-
             isPremium = user.Role == UserRoles.Admin || (user.IsPremium && (!user.PremiumUntil.HasValue || user.PremiumUntil.Value > DateTime.UtcNow)),
-
             premiumPlan = user.PremiumPlan
-
         });
-
     }
 
 
@@ -3626,43 +3622,43 @@ public class UsersController : ControllerBase
 
 
     [HttpGet("{id}")]
-
     [Authorize]
-
     public async Task<IActionResult> GetUserById(int id)
-
     {
-
         var user = await _context.Users.FindAsync(id);
-
         if (user == null) return NotFound();
 
+        var callerIdStr = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        bool isCallerAdmin = User.IsInRole(UserRoles.Admin) || (int.TryParse(callerIdStr, out int cId) && cId == 1);
 
+        if ((user.Id == 1 || user.Role == UserRoles.Admin) && !isCallerAdmin)
+        {
+            return Ok(new
+            {
+                id = user.Id,
+                firstName = "Служба підтримки",
+                lastName = "LoopMarket",
+                email = "support@loopmarket.internal",
+                role = "Support",
+                avatarUrl = "/images/logo-badge.png",
+                bio = "Офіційна служба підтримки платформи LoopMarket.",
+                telegramChatId = (long?)null,
+                receiveTelegramNotifications = false
+            });
+        }
 
         return Ok(new
-
         {
-
             id = user.Id,
-
             firstName = user.FirstName,
-
             lastName = user.LastName,
-
             email = user.Email,
-
             role = user.Role,
-
             avatarUrl = user.AvatarUrl,
-
             bio = user.Bio,
-
             telegramChatId = user.TelegramChatId,
-
             receiveTelegramNotifications = user.ReceiveTelegramNotifications
-
         });
-
     }
 
 

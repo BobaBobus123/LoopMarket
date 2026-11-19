@@ -360,14 +360,14 @@ public class MessagesController : ControllerBase
                         : lastMessage.Text;
                 }
 
-                bool isSupport = partner.Id == 1;
+                bool isSupport = partner.Id == 1 || partner.Role == UserRoles.Admin;
                 dialogsList.Add(new DialogDto
                 {
                     Id = partner.Id,
                     FirstName = isSupport ? "Служба підтримки" : partner.FirstName,
                     LastName = isSupport ? "LoopMarket 🛡️" : partner.LastName,
-                    AvatarUrl = isSupport ? "/apple-touch-icon.png" : partner.AvatarUrl,
-                    PhoneNumber = PhoneNumberHelper.Normalize(partner.PhoneNumber),
+                    AvatarUrl = isSupport ? "/images/logo-badge.png" : partner.AvatarUrl,
+                    PhoneNumber = isSupport ? null : PhoneNumberHelper.Normalize(partner.PhoneNumber),
                     LastMessage = snippet,
                     LastMessageTime = lastMessage?.SentAt ?? DateTime.MinValue,
                     IsWaiting = unreadCount > 0,
