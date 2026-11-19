@@ -2232,3 +2232,41 @@ h1, h2, h3, .heading-brand, .hero-title, .section-title, .modal-title {
     flex-shrink: 0;
     color: var(--primary, #10b981);
 }
+
+/* --- Header Logo Subscription Badges (PRO & VIP) --- */
+.loop-logo-sub-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 7px;
+    border-radius: 9999px;
+    font-size: 0.68rem;
+    font-weight: 900;
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
+    vertical-align: middle;
+    margin-left: 8px;
+    line-height: 1.2;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.18);
+    transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s ease;
+    cursor: pointer;
+    text-decoration: none !important;
+    user-select: none;
+    flex-shrink: 0;
+}
+.loop-logo-sub-badge:hover {
+    transform: translateY(-1px) scale(1.05);
+}
+.loop-logo-sub-badge.pro {
+    background: linear-gradient(135deg, rgba(245, 158, 11, 0.22) 0%, rgba(217, 119, 6, 0.35) 100%);
+    border: 1.5px solid rgba(245, 158, 11, 0.75);
+    color: #fbbf24;
+    box-shadow: 0 0 10px rgba(245, 158, 11, 0.25);
+}
+.loop-logo-sub-badge.vip {
+    background: linear-gradient(135deg, rgba(168, 85, 247, 0.22) 0%, rgba(139, 92, 246, 0.38) 100%);
+    border: 1.5px solid rgba(168, 85, 247, 0.75);
+    color: #e9d5ff;
+    box-shadow: 0 0 12px rgba(168, 85, 247, 0.3);
+}
+
