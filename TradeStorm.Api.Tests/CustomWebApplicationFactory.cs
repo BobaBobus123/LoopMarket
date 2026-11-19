@@ -40,9 +40,18 @@ public class CustomWebApplicationFactory : WebApplicationFactory<Program>
     protected override void Dispose(bool disposing)
     {
         base.Dispose(disposing);
-        if (File.Exists(_testDbName))
+        try
         {
-            try { File.Delete(_testDbName); } catch { }
+            Microsoft.Data.Sqlite.SqliteConnection.ClearAllPools();
+            foreach (var ext in new[] { "", "-wal", "-shm" })
+            {
+                var path = _testDbName + ext;
+                if (File.Exists(path))
+                {
+                    try { File.Delete(path); } catch { }
+                }
+            }
         }
+        catch { }
     }
 }
