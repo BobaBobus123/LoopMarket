@@ -1150,362 +1150,415 @@
             </div>
         </section>
 
-        <!-- TAB 5: MARKETING & ANNOUNCEMENTS (3 SEPARATE TOOLS) -->
+                <!-- TAB 5: MARKETING & ANNOUNCEMENTS (REFINED & INTUITIVE) -->
         <section id="panel-broadcast" class="tab-panel">
-            <!-- MARKETING SUB-NAVIGATION PILLS -->
+            <!-- MARKETING SUB-NAVIGATION TABS -->
             <div style="display: flex; gap: 8px; margin-bottom: 22px; flex-wrap: wrap; background: var(--surface); padding: 8px 12px; border-radius: 14px; border: 1px solid var(--border-color);">
-                <button type="button" id="subtabBtnAd" class="admin-tab active" onclick="switchMarketingSubTab('ad')" style="padding: 8px 16px; font-size: 0.88rem; font-weight: 800; border-radius: 10px;">
-                    <svg class="loop-svg-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2"><path d="M12 2H2v10l9.29 9.29c.94.94 2.48.94 3.42 0l6.58-6.58c.94-.94.94-2.48 0-3.42L12 2Z"/><path d="M7 7h.01"/></svg> 1. Рекламний банер (OLX Скайскрепер & Каталог)
+                <button type="button" id="subtabBtnBanner" class="admin-tab active" onclick="switchMarketingSubTab('banner')" style="padding: 10px 18px; font-size: 0.9rem; font-weight: 800; border-radius: 10px; display: inline-flex; align-items: center; gap: 8px;">
+                    <svg class="loop-svg-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2"><path d="M12 2H2v10l9.29 9.29c.94.94 2.48.94 3.42 0l6.58-6.58c.94-.94.94-2.48 0-3.42L12 2Z"/><path d="M7 7h.01"/></svg>
+                    1. 📌 Інфо-банер на сайті
                 </button>
-                <button type="button" id="subtabBtnInfo" class="admin-tab" onclick="switchMarketingSubTab('info')" style="padding: 8px 16px; font-size: 0.88rem; font-weight: 800; border-radius: 10px;">
-                    <svg class="loop-svg-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="16" y2="12"/><line x1="12" x2="12.01" y1="8" y2="8"/></svg> 2. Інформаційний банер сайту (Шапка / Модальне)
+                <button type="button" id="subtabBtnBroadcast" class="admin-tab" onclick="switchMarketingSubTab('broadcast')" style="padding: 10px 18px; font-size: 0.9rem; font-weight: 800; border-radius: 10px; display: inline-flex; align-items: center; gap: 8px;">
+                    <svg class="loop-svg-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2"><path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg>
+                    2. 📢 Масова розсилка користувачам
                 </button>
-                <button type="button" id="subtabBtnBroadcast" class="admin-tab" onclick="switchMarketingSubTab('broadcast')" style="padding: 8px 16px; font-size: 0.88rem; font-weight: 800; border-radius: 10px;">
-                    <svg class="loop-svg-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#8b5cf6" stroke-width="2"><path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg> 3. Масова розсилка (В додатку & Telegram)
+                <button type="button" id="subtabBtnHistory" class="admin-tab" onclick="switchMarketingSubTab('history')" style="padding: 10px 18px; font-size: 0.9rem; font-weight: 800; border-radius: 10px; display: inline-flex; align-items: center; gap: 8px;">
+                    <svg class="loop-svg-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                    3. 📜 Історія та архів банерів
                 </button>
-                <button type="button" id="subtabBtnEmail" class="admin-tab" onclick="switchMarketingSubTab('email')" style="padding: 8px 16px; font-size: 0.88rem; font-weight: 800; border-radius: 10px;">
-                    <svg class="loop-svg-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg> 4. Пошта (Gmail / Тест відправки)
+                <button type="button" id="subtabBtnEmail" class="admin-tab" onclick="switchMarketingSubTab('email')" style="padding: 10px 18px; font-size: 0.9rem; font-weight: 800; border-radius: 10px; display: inline-flex; align-items: center; gap: 8px;">
+                    <svg class="loop-svg-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8b5cf6" stroke-width="2"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+                    4. 📧 Діагностика пошти
                 </button>
+                <!-- Hidden aliases for backwards compatibility -->
+                <button type="button" id="subtabBtnAd" style="display:none;" onclick="switchMarketingSubTab('banner')"></button>
+                <button type="button" id="subtabBtnInfo" style="display:none;" onclick="switchMarketingSubTab('banner')"></button>
             </div>
 
-            <!-- SECTION 1: РЕКЛАМНИЙ БАНЕР (OLX SKYSCRAPER & CATALOG) -->
-            <div id="subtabPanelAd" class="admin-card" style="padding: 26px; margin-bottom: 24px; display: block;">
-                <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 18px; flex-wrap: wrap; gap: 12px;">
-                    <div>
-                        <h3 style="margin: 0; font-size: 1.25rem; font-weight: 800; display: flex; align-items: center; gap: 8px; color: var(--text-main);">
-                            <span style="color:#10b981;display:inline-flex;"><svg class="loop-svg-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2H2v10l9.29 9.29c.94.94 2.48.94 3.42 0l6.58-6.58c.94-.94.94-2.48 0-3.42L12 2Z"/><path d="M7 7h.01"/></svg></span> Конструктор рекламного банера (OLX-Style)
-                        </h3>
-                        <p style="font-size: 0.85rem; color: var(--text-muted); margin: 4px 0 0;">
-                            Налаштування вертикального скайскрепера праворуч/ліворуч або горизонтального промо-блоку над каталогом товарів.
-                        </p>
+            <!-- ========================================== -->
+            <!-- SUBTAB 1: SITE INFO BANNER CONSTRUCTOR -->
+            <!-- ========================================== -->
+            <div id="subtabPanelBanner" class="marketing-subpanel" style="display: block;">
+                <!-- EXPLANATION BANNER -->
+                <div style="background: linear-gradient(135deg, rgba(16,185,129,0.08), rgba(6,182,212,0.05)); border: 1px solid rgba(16,185,129,0.25); border-radius: 14px; padding: 16px 20px; margin-bottom: 20px; display: flex; gap: 14px; align-items: flex-start;">
+                    <span style="font-size: 1.8rem; line-height: 1;">📌</span>
+                    <div style="flex: 1;">
+                        <div style="font-weight: 800; font-size: 1.02rem; color: var(--text-main); margin-bottom: 4px;">Що таке Інфо-банер сайту?</div>
+                        <div style="font-size: 0.88rem; color: var(--text-muted); line-height: 1.5;">
+                            Це візуальне сповіщення (плашка), яку бачать <strong>усі відвідувачі сайту</strong> у реальному часі без необхідності авторизації. Використовуйте його для попереджень про <strong>технічні роботи</strong>, правил безпеки <strong>(Loop Захист)</strong>, акцій або оновлень платформи. Банер можна вимкнути або змінити у будь-який момент в 1 клік.
+                        </div>
                     </div>
-                    <span class="status-badge" style="background: rgba(16,185,129,0.12); color: #059669; font-weight: 800; padding: 6px 14px; border-radius: 10px;">
-                        <svg class="loop-svg-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg> Спонсорська реклама платформи
-                    </span>
                 </div>
 
-                <div style="display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 24px; align-items: start;">
-                    <form onsubmit="handleSetAdBanner(event)" novalidate>
-                        <div class="admin-form-group">
-                            <div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 4px; flex-wrap: wrap; gap: 6px;">
-                            <label style="margin: 0;">Заголовок реклами *</label>
-                            <div style="display: flex; gap: 4px; flex-wrap: wrap;">
-                                <span style="font-size: 0.75rem; color: var(--text-muted); font-weight: 700;"><svg class="loop-svg-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg> Шаблони:</span>
-                                <button type="button" onclick="applyAdBannerTemplate('official')" style="background: rgba(16,185,129,0.12); color: #059669; border: 1px solid rgba(16,185,129,0.3); border-radius: 6px; padding: 2px 6px; font-size: 0.72rem; font-weight: 700; cursor: pointer;"><svg class="loop-svg-icon" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h12l4 6-10 13L2 9Z"/><path d="M11 3 8 9l4 13 4-13-3-6"/><path d="M2 9h20"/></svg> Фірмовий Loop ADS</button>
-                                <button type="button" onclick="applyAdBannerTemplate('pro')" style="background: rgba(37,99,235,0.1); color: #2563eb; border: 1px solid rgba(37,99,235,0.25); border-radius: 6px; padding: 2px 6px; font-size: 0.72rem; font-weight: 700; cursor: pointer;"><svg class="loop-svg-icon" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/></svg> PRO-продавець</button>
-                                <button type="button" onclick="applyAdBannerTemplate('safety')" style="background: rgba(217,119,6,0.12); color: #d97706; border: 1px solid rgba(217,119,6,0.25); border-radius: 6px; padding: 2px 6px; font-size: 0.72rem; font-weight: 700; cursor: pointer;"><svg class="loop-svg-icon" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg> Безпека угод</button>
+                <!-- LIVE ACTIVE BANNER STATUS CARD (PROMINENT AT TOP) -->
+                <div id="activeBannerStatusCard" style="margin-bottom: 24px; padding: 18px 20px; border-radius: 14px; border: 1px solid var(--border-color); background: var(--surface); transition: all 0.2s ease;">
+                    <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;">
+                        <div style="display: flex; align-items: center; gap: 10px;">
+                            <span class="status-indicator-dot" style="width: 12px; height: 12px; border-radius: 50%; background: #94a3b8; display: inline-block;"></span>
+                            <div>
+                                <div style="font-weight: 800; font-size: 0.95rem; color: var(--text-main);">Перевірка активного банера...</div>
+                                <div style="font-size: 0.82rem; color: var(--text-muted);">Завантаження поточного стану сайту</div>
                             </div>
                         </div>
-                            <input type="text" id="adBannerTitleInput" class="admin-form-input" required value="Тут могла бути ваша реклама!" oninput="updateAdBannerLivePreview()">
-                        </div>
+                    </div>
+                </div>
 
-                        <div class="admin-form-group">
-                            <label>Текст реклами / Спонсорський опис *</label>
-                            <textarea id="adBannerMessageInput" class="admin-form-textarea" rows="3" required oninput="updateAdBannerLivePreview()">Залучайте тисячі покупців щодня на LoopMarket. Розміщуйте товари вашого бренду, банери чи акційні пропозиції.</textarea>
-                        </div>
-
-                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
-                            <div class="admin-form-group">
-                                <div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 4px;">
-                                    <label style="margin: 0;"><svg class="loop-svg-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg> Зображення банера</label>
-                                    <div style="display: flex; gap: 6px;">
-                                        <button type="button" onclick="applyDefaultLoopMarketAdPreset()" style="background: rgba(16,185,129,0.12); color: #059669; border: 1px solid rgba(16,185,129,0.3); border-radius: 6px; padding: 2px 8px; font-size: 0.75rem; font-weight: 800; cursor: pointer;">
-                                            <svg class="loop-svg-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h12l4 6-10 13L2 9Z"/><path d="M11 3 8 9l4 13 4-13-3-6"/><path d="M2 9h20"/></svg> Фірмовий банер LoopMarket
-                                        </button>
-                                        <button type="button" onclick="document.getElementById('adBannerFileInput').click()" style="background: rgba(37,99,235,0.08); color: #2563eb; border: 1px solid rgba(37,99,235,0.25); border-radius: 6px; padding: 2px 8px; font-size: 0.75rem; font-weight: 700; cursor: pointer;">
-                                            <svg class="loop-svg-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2Z"/></svg> Файл з ПК
-                                        </button>
-                                    </div>
-                                </div>
-                                <input type="file" id="adBannerFileInput" accept="image/*" style="display: none;" onchange="handleAdBannerFileUpload(this)">
-                                <input type="text" id="adBannerImageInput" class="admin-form-input" value="/images/loop-ad-banner.svg" placeholder="/images/loop-ad-banner.svg або https://..." oninput="updateAdBannerLivePreview()">
+                <!-- BANNER CONSTRUCTOR CARD -->
+                <div class="admin-card" style="padding: 24px; border-radius: 16px; border: 1px solid var(--border-color); background: var(--surface);">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; flex-wrap: wrap; gap: 10px;">
+                        <div>
+                            <div style="font-weight: 800; font-size: 1.12rem; color: var(--text-main); display: inline-flex; align-items: center; gap: 8px;">
+                                <svg class="loop-svg-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                                Конструктор нового банера
                             </div>
-                            <div class="admin-form-group">
-                                <label><svg class="loop-svg-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg> Позиція розміщення на екрані *</label>
-                                <select id="adBannerPlacementSelect" class="admin-form-select" onchange="updateAdBannerLivePreview()">
-                                    <option value="sidebar_both" selected>Оба боки симетрично (Ліворуч + Праворуч на висоту екрана)</option>
-                                    <option value="sidebar_right">Лише праворуч (Вертикальний Skyscraper)</option>
-                                    <option value="sidebar_left">Лише ліворуч (Вертикальний Skyscraper)</option>
-                                    <option value="catalog">У каталозі товарів (Горизонтальний блок над сіткою)</option>
-                                    <option value="hidden">Приховано / Вимкнено</option>
+                            <div style="font-size: 0.82rem; color: var(--text-muted); margin-top: 2px;">Заповніть форму нижче або оберіть готовий швидкий шаблон в 1 клік</div>
+                        </div>
+                    </div>
+
+                    <!-- QUICK TEMPLATES BUTTONS -->
+                    <div style="margin-bottom: 20px; padding: 14px 16px; border-radius: 12px; background: var(--bg-color); border: 1px solid var(--border-color);">
+                        <div style="font-size: 0.8rem; font-weight: 800; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 10px;">⚡ Швидкі шаблони в 1 клік:</div>
+                        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                            <button type="button" class="btn-action" onclick="applyInfoBannerTemplate('maintenance')" style="padding: 7px 14px; font-size: 0.82rem; font-weight: 700; background: rgba(245,158,11,0.12); color: #d97706; border: 1px solid rgba(245,158,11,0.3);">
+                                ⚠️ Технічні роботи
+                            </button>
+                            <button type="button" class="btn-action" onclick="applyInfoBannerTemplate('fraud_alert')" style="padding: 7px 14px; font-size: 0.82rem; font-weight: 700; background: rgba(239,68,68,0.12); color: #dc2626; border: 1px solid rgba(239,68,68,0.3);">
+                                🛡️ Антифішинг / Безпека
+                            </button>
+                            <button type="button" class="btn-action" onclick="applyInfoBannerTemplate('release')" style="padding: 7px 14px; font-size: 0.82rem; font-weight: 700; background: rgba(37,99,235,0.12); color: #2563eb; border: 1px solid rgba(37,99,235,0.3);">
+                                📢 Оновлення платформи
+                            </button>
+                            <button type="button" class="btn-action" onclick="applyAdBannerTemplate('pro')" style="padding: 7px 14px; font-size: 0.82rem; font-weight: 700; background: rgba(16,185,129,0.12); color: #059669; border: 1px solid rgba(16,185,129,0.3);">
+                                🎉 Акція / Промо-блок
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- FORM -->
+                    <form onsubmit="handleSetInfoBanner(event)" novalidate>
+                        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-bottom: 16px;">
+                            <div>
+                                <label style="display: block; font-size: 0.84rem; font-weight: 700; margin-bottom: 6px; color: var(--text-main);">🎨 Колір та тип банера</label>
+                                <select id="infoBannerTypeSelect" class="form-input" onchange="updateBannerLivePreview()" style="width: 100%; font-weight: 700;">
+                                    <option value="warning">🟡 Жовтий (Техроботи / Увага)</option>
+                                    <option value="danger">🔴 Червоний (Критичне / Безпека)</option>
+                                    <option value="info">🔵 Синій (Інформаційне / Новини)</option>
+                                    <option value="promo">🟢 Зелений (Акція / Спецпропозиція)</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label style="display: block; font-size: 0.84rem; font-weight: 700; margin-bottom: 6px; color: var(--text-main);">📍 Де показувати (Розміщення)</label>
+                                <select id="infoBannerPlacementSelect" class="form-input" onchange="updateBannerLivePreview()" style="width: 100%; font-weight: 700;">
+                                    <option value="top">📌 Шапка сайту (вгорі всіх сторінок)</option>
+                                    <option value="catalog">🖼️ Промо-блок над каталогом оголошень</option>
+                                    <option value="modal">💬 Спливаюче вікно (Попап при вході)</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label style="display: block; font-size: 0.84rem; font-weight: 700; margin-bottom: 6px; color: var(--text-main);">⏳ Тривалість показу</label>
+                                <select id="infoBannerDurationSelect" class="form-input" style="width: 100%; font-weight: 700;">
+                                    <option value="always" selected>♾️ Безстроково (до вимкнення адміном)</option>
+                                    <option value="24h">⏱️ 24 години</option>
+                                    <option value="3d">⏱️ 3 дні</option>
+                                    <option value="7d">⏱️ 7 днів</option>
                                 </select>
                             </div>
                         </div>
 
-                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
-                            <div class="admin-form-group">
-                                <label>Текст кнопки дії</label>
-                                <input type="text" id="adBannerActionTextInput" class="admin-form-input" value="Розмістити рекламу" oninput="updateAdBannerLivePreview()">
+                        <!-- HIDDEN FOR BACKWARDS COMPATIBILITY -->
+                        <input type="hidden" id="infoBannerTargetPageSelect" value="all">
+
+                        <div style="margin-bottom: 14px;">
+                            <label style="display: block; font-size: 0.84rem; font-weight: 700; margin-bottom: 6px; color: var(--text-main);">Заголовок банера (опціонально)</label>
+                            <input type="text" id="infoBannerTitleInput" class="form-input" placeholder="Наприклад: Увага! Планові технічні роботи на сервері" oninput="updateBannerLivePreview()" style="width: 100%;">
+                        </div>
+
+                        <div style="margin-bottom: 14px;">
+                            <label style="display: block; font-size: 0.84rem; font-weight: 700; margin-bottom: 6px; color: var(--text-main);">Текст повідомлення <span style="color:#ef4444;">*</span></label>
+                            <textarea id="infoBannerMessageInput" class="form-input" rows="3" placeholder="Введіть текст, який побачать користувачі..." oninput="updateBannerLivePreview()" required style="width: 100%; resize: vertical;"></textarea>
+                        </div>
+
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 20px;">
+                            <div>
+                                <label style="display: block; font-size: 0.84rem; font-weight: 700; margin-bottom: 6px; color: var(--text-main);">Текст кнопки дії (опціонально)</label>
+                                <input type="text" id="infoBannerActionTextInput" class="form-input" placeholder="Наприклад: Правила безпеки або Детальніше" oninput="updateBannerLivePreview()" style="width: 100%;">
                             </div>
-                            <div class="admin-form-group">
-                                <label>Посилання переходу (URL кнопки)</label>
-                                <input type="text" id="adBannerActionUrlInput" class="admin-form-input" value="https://t.me/LoopMarketSupport">
+                            <div>
+                                <label style="display: block; font-size: 0.84rem; font-weight: 700; margin-bottom: 6px; color: var(--text-main);">Посилання переходу кнопки</label>
+                                <input type="text" id="infoBannerActionUrlInput" class="form-input" placeholder="Наприклад: /safety.html або https://..." oninput="updateBannerLivePreview()" style="width: 100%;">
                             </div>
                         </div>
 
-                        <div class="admin-form-group">
-                            <label>Термін дії реклами</label>
-                            <select id="adBannerDurationSelect" class="admin-form-select">
-                                <option value="forever" selected>Безстроково (до ручного скасування)</option>
-                                <option value="24h">24 години</option>
-                                <option value="7d">7 днів (1 тиждень)</option>
-                                <option value="30d">30 днів (1 місяць)</option>
-                            </select>
+                        <!-- LIVE PREVIEW AREA -->
+                        <div style="margin-bottom: 22px;">
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                                <label style="font-size: 0.82rem; font-weight: 800; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; display: inline-flex; align-items: center; gap: 6px;">
+                                    <svg class="loop-svg-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+                                    Живе прев'ю (Як банер виглядає для користувачів прямо зараз):
+                                </label>
+                                <span style="font-size: 0.75rem; color: #10b981; font-weight: 700;">● Оновлюється під час вводу</span>
+                            </div>
+                            <div id="bannerLivePreviewBox" style="background: var(--bg-color); border: 1px dashed var(--border-color); border-radius: 12px; padding: 18px; min-height: 80px; display: flex; align-items: center; justify-content: center;">
+                                <div style="color: var(--text-muted); font-size: 0.85rem;">Почніть вводити текст вище для відображення живого прев'ю...</div>
+                            </div>
                         </div>
 
-                        <div style="display: flex; gap: 12px; margin-top: 18px; flex-wrap: wrap;">
-                            <button type="submit" class="btn-action success" style="padding: 11px 22px; font-weight: 800; font-size: 0.92rem; background: linear-gradient(135deg, #10b981 0%, #059669 100%); color: white; border: none; box-shadow: 0 4px 14px rgba(16,185,129,0.35);">
-                                <svg class="loop-svg-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/></svg> Зберегти та виставити рекламний банер
-                            </button>
-                            <button type="button" class="btn-action warning" onclick="handleDeactivateAdBanner()" style="padding: 11px 18px; font-weight: 700;">
-                                <svg class="loop-svg-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><rect x="9" y="9" width="6" height="6"/></svg> Зняти поточну рекламу
+                        <div style="display: flex; gap: 12px; align-items: center; justify-content: flex-end;">
+                            <button type="submit" class="btn-action primary" style="padding: 12px 28px; font-size: 0.95rem; font-weight: 800; border-radius: 10px; display: inline-flex; align-items: center; gap: 8px; box-shadow: 0 4px 14px rgba(16,185,129,0.3);">
+                                <svg class="loop-svg-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
+                                🚀 Опублікувати банер на сайті
                             </button>
                         </div>
                     </form>
-
-                    <!-- LIVE PREVIEW BOX -->
-                    <div style="background: var(--bg-color); border: 1.5px dashed var(--border-color); border-radius: 16px; padding: 18px;">
-                        <div style="font-size: 0.8rem; font-weight: 800; text-transform: uppercase; color: var(--text-muted); margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center;">
-                            <span><svg class="loop-svg-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg> Живе прев'ю на сайті:</span>
-                            <span id="adPreviewPosBadge" style="color: #2563eb; background: rgba(37,99,235,0.1); padding: 2px 8px; border-radius: 6px;">Оба боки (симетрично)</span>
-                        </div>
-                        <div id="adLivePreviewBox" style="max-width: 240px; min-height: 340px; margin: 0 auto; display: flex; flex-direction: column; background: var(--surface); border: 1.5px solid var(--border-color); border-radius: 14px; padding: 10px; box-shadow: 0 10px 25px rgba(0,0,0,0.1);">
-                            <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border-color); padding-bottom: 6px; margin-bottom: 10px;">
-                                <span style="font-size: 0.68rem; font-weight: 800; color: var(--text-muted);">Реклама <span style="background: rgba(16,185,129,0.15); color: #10b981; padding: 1px 5px; border-radius: 4px;">AD</span></span>
-                                <span style="color: var(--text-muted); font-size: 1.1rem; line-height: 1;">&times;</span>
-                            </div>
-                            <div id="adPreviewImageWrap" style="display: none; margin-bottom: 10px;">
-                                <img id="adPreviewImg" src="" style="width: 100%; max-height: 140px; object-fit: cover; border-radius: 10px;">
-                            </div>
-                            <div id="adPreviewBrandWrap" style="background: linear-gradient(135deg, rgba(16,185,129,0.12), rgba(37,99,235,0.12)); border: 1px dashed rgba(16,185,129,0.3); border-radius: 10px; padding: 14px; text-align: center; margin-bottom: 10px;">
-                                <div style="width: 38px; height: 38px; margin: 0 auto 4px; background: linear-gradient(135deg, #10b981, #2563eb); border-radius: 10px; color: white; font-weight: 900; font-size: 1.2rem; display: flex; align-items: center; justify-content: center;">L</div>
-                                <div style="font-size: 0.65rem; font-weight: 800; color: #10b981;">LOOP ADS</div>
-                            </div>
-                            <div id="adPreviewTitle" style="font-weight: 800; font-size: 0.95rem; margin-bottom: 4px; color: var(--text-main);">Тут могла бути ваша реклама!</div>
-                            <div id="adPreviewText" style="font-size: 0.78rem; color: var(--text-muted); line-height: 1.4; margin-bottom: 12px;">Залучайте тисячі покупців щодня на LoopMarket...</div>
-                            <div id="adPreviewBtn" style="background: linear-gradient(135deg, #10b981 0%, #059669 100%); color: white; text-align: center; font-size: 0.8rem; font-weight: 800; padding: 8px 12px; border-radius: 8px;">Розмістити рекламу</div>
-                        </div>
-                    </div>
                 </div>
             </div>
 
-            <!-- SECTION 2: ІНФОРМАЦІЙНИЙ БАНЕР САЙТУ (HEADER BAR / MODAL) -->
-            <div id="subtabPanelInfo" class="admin-card" style="padding: 26px; margin-bottom: 24px; display: none;">
-                <div style="margin-bottom: 18px;">
-                    <h3 style="margin: 0; font-size: 1.25rem; font-weight: 800; display: flex; align-items: center; gap: 8px; color: var(--text-main);">
-                        <span style="color:#38bdf8;display:inline-flex;"><svg class="loop-svg-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="16" y2="12"/><line x1="12" x2="12.01" y1="8" y2="8"/></svg></span> Конструктор інформаційних банерів та сповіщень
-                    </h3>
-                    <p style="font-size: 0.85rem; color: var(--text-muted); margin: 4px 0 0;">
-                        Системні плашки у шапці всіх сторінок сайту або спливаючі модальні вікна (технічні роботи, оновлення правил, акції).
-                    </p>
+            <!-- ========================================== -->
+            <!-- SUBTAB 2: MASS BROADCAST NOTIFICATIONS -->
+            <!-- ========================================== -->
+            <div id="subtabPanelBroadcast" class="marketing-subpanel" style="display: none;">
+                <!-- EXPLANATION BROADCAST -->
+                <div style="background: linear-gradient(135deg, rgba(37,99,235,0.08), rgba(124,58,237,0.05)); border: 1px solid rgba(37,99,235,0.25); border-radius: 14px; padding: 16px 20px; margin-bottom: 20px; display: flex; gap: 14px; align-items: flex-start;">
+                    <span style="font-size: 1.8rem; line-height: 1;">📢</span>
+                    <div style="flex: 1;">
+                        <div style="font-weight: 800; font-size: 1.02rem; color: var(--text-main); margin-bottom: 4px;">Що таке Масова розсилка?</div>
+                        <div style="font-size: 0.88rem; color: var(--text-muted); line-height: 1.5;">
+                            Це пряма доставка персональних сповіщень <strong>зареєстрованим користувачам</strong> у внутрішній <strong>дзвіночок на сайті (In-App)</strong> та прямо в їхній особистий <strong>Telegram-бот</strong>. Використовуйте для важливих системних новин, безпекових попереджень та інструкцій.
+                        </div>
+                    </div>
                 </div>
 
-                <form onsubmit="handleSetInfoBanner(event)" style="max-width: 900px;">
-                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px;">
-                        <div class="admin-form-group">
-                            <label>Тип та терміновість інфо-банера *</label>
-                            <select id="infoBannerTypeSelect" class="admin-form-select">
-                                <option value="info" selected>Інформаційне (Синій фон — оновлення, інструкції)</option>
-                                <option value="warning">Попередження (Жовтий фон — техроботи, регламент)</option>
-                                <option value="danger">Термінове / Антифрод (Червоний фон — критична безпека)</option>
-                                <option value="promo">Святкове / Промоція (Зелений фон)</option>
-                            </select>
-                        </div>
-                        <div class="admin-form-group">
-                            <label>Формат відображення *</label>
-                            <select id="infoBannerPlacementSelect" class="admin-form-select">
-                                <option value="top" selected>Плашка у самій шапці сайту (Header bar)</option>
-                                <option value="modal">Повноекранне модальне вікно (Popup modal)</option>
-                            </select>
+                <div class="admin-card" style="padding: 24px; border-radius: 16px; border: 1px solid var(--border-color); background: var(--surface);">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; flex-wrap: wrap; gap: 10px;">
+                        <div>
+                            <div style="font-weight: 800; font-size: 1.12rem; color: var(--text-main); display: inline-flex; align-items: center; gap: 8px;">
+                                <svg class="loop-svg-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2"><path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg>
+                                Налаштування масової розсилки
+                            </div>
+                            <div style="font-size: 0.82rem; color: var(--text-muted); margin-top: 2px;">Оберіть цільову аудиторію, канали зв'язку та текст розсилки</div>
                         </div>
                     </div>
 
-                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px;">
-                        <div class="admin-form-group">
-                            <label>Цільова сторінка</label>
-                            <select id="infoBannerTargetPageSelect" class="admin-form-select">
-                                <option value="all" selected>Всі сторінки сайту (Global)</option>
-                                <option value="home">Каталог / Головна сторінка</option>
-                                <option value="details">Картки товарів (Details)</option>
-                                <option value="services">Послуги майстрів</option>
-                            </select>
-                        </div>
-                        <div class="admin-form-group">
-                            <label>Термін дії</label>
-                            <select id="infoBannerDurationSelect" class="admin-form-select">
-                                <option value="forever" selected>Безстроково (до зняття адміном)</option>
-                                <option value="24h">24 години</option>
-                                <option value="3d">3 дні</option>
-                                <option value="7d">7 днів</option>
-                                <option value="30d">30 днів</option>
-                            </select>
+                    <!-- QUICK TEMPLATES BUTTONS FOR BROADCAST -->
+                    <div style="margin-bottom: 20px; padding: 14px 16px; border-radius: 12px; background: var(--bg-color); border: 1px solid var(--border-color);">
+                        <div style="font-size: 0.8rem; font-weight: 800; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 10px;">⚡ Готові шаблони повідомлень:</div>
+                        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                            <button type="button" class="btn-action" onclick="applyBroadcastTemplate('security')" style="padding: 7px 14px; font-size: 0.82rem; font-weight: 700; background: rgba(239,68,68,0.12); color: #dc2626; border: 1px solid rgba(239,68,68,0.3);">
+                                🛡️ Попередження про безпеку
+                            </button>
+                            <button type="button" class="btn-action" onclick="applyBroadcastTemplate('features')" style="padding: 7px 14px; font-size: 0.82rem; font-weight: 700; background: rgba(37,99,235,0.12); color: #2563eb; border: 1px solid rgba(37,99,235,0.3);">
+                                🚀 Нові можливості LoopMarket
+                            </button>
+                            <button type="button" class="btn-action" onclick="applyBroadcastTemplate('sellers')" style="padding: 7px 14px; font-size: 0.82rem; font-weight: 700; background: rgba(16,185,129,0.12); color: #059669; border: 1px solid rgba(16,185,129,0.3);">
+                                💼 Порада для активних продавців
+                            </button>
                         </div>
                     </div>
 
-                    <div class="admin-form-group">
-                        <label>Заголовок повідомлення</label>
-                        <div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 4px; flex-wrap: wrap; gap: 6px;">
-                            <label style="margin: 0;">Заголовок інфо-банера *</label>
-                            <div style="display: flex; gap: 4px; flex-wrap: wrap;">
-                                <span style="font-size: 0.75rem; color: var(--text-muted); font-weight: 700;"><svg class="loop-svg-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg> Шаблони:</span>
-                                <button type="button" onclick="applyInfoBannerTemplate('maintenance')" style="background: rgba(217,119,6,0.12); color: #d97706; border: 1px solid rgba(217,119,6,0.25); border-radius: 6px; padding: 2px 6px; font-size: 0.72rem; font-weight: 700; cursor: pointer;"><svg class="loop-svg-icon" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg> Техроботи</button>
-                                <button type="button" onclick="applyInfoBannerTemplate('fraud_alert')" style="display: inline-flex; align-items: center; gap: 4px; background: rgba(220,38,38,0.12); color: #dc2626; border: 1px solid rgba(220,38,38,0.25); border-radius: 6px; padding: 2px 6px; font-size: 0.72rem; font-weight: 700; cursor: pointer;"><svg class="loop-svg-icon" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#dc2626" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg> Антифішинг</button>
-                                <button type="button" onclick="applyInfoBannerTemplate('release')" style="display: inline-flex; align-items: center; gap: 4px; background: rgba(37,99,235,0.1); color: #2563eb; border: 1px solid rgba(37,99,235,0.25); border-radius: 6px; padding: 2px 6px; font-size: 0.72rem; font-weight: 700; cursor: pointer;"><svg class="loop-svg-icon" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/><path d="M20 3v4"/><path d="M22 5h-4"/></svg> Оновлення 5.0</button>
+                    <form onsubmit="handleSendBroadcast(event)" novalidate>
+                        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; margin-bottom: 16px;">
+                            <div>
+                                <label style="display: block; font-size: 0.84rem; font-weight: 700; margin-bottom: 6px; color: var(--text-main);">👥 Цільова аудиторія</label>
+                                <select id="broadcastAudienceSelect" class="form-input" style="width: 100%; font-weight: 700;">
+                                    <option value="all" selected>🌐 Всі користувачі платформи</option>
+                                    <option value="sellers">💼 Тільки продавці (хто має оголошення)</option>
+                                    <option value="buyers">🛒 Тільки покупці</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label style="display: block; font-size: 0.84rem; font-weight: 700; margin-bottom: 6px; color: var(--text-main);">📡 Канали доставки</label>
+                                <div style="display: flex; gap: 16px; align-items: center; padding-top: 8px; flex-wrap: wrap;">
+                                    <label style="display: inline-flex; align-items: center; gap: 6px; font-size: 0.86rem; cursor: pointer;">
+                                        <input type="checkbox" id="broadcastInAppCheckbox" checked style="accent-color: #2563eb;">
+                                        <span>🔔 Дзвіночок на сайті</span>
+                                    </label>
+                                    <label style="display: inline-flex; align-items: center; gap: 6px; font-size: 0.86rem; cursor: pointer;">
+                                        <input type="checkbox" id="broadcastToastCheckbox" checked style="accent-color: #2563eb;">
+                                        <span>⚡ Live-тост (якщо онлайн)</span>
+                                    </label>
+                                    <label style="display: inline-flex; align-items: center; gap: 6px; font-size: 0.86rem; cursor: pointer;">
+                                        <input type="checkbox" id="broadcastTgCheckbox" checked style="accent-color: #0284c7;">
+                                        <span>✈️ Telegram-бот</span>
+                                    </label>
+                                </div>
                             </div>
                         </div>
-                        <input type="text" id="infoBannerTitleInput" class="admin-form-input" placeholder="Наприклад: Оновлення платформи 2.0 або Технічні роботи">
-                    </div>
 
-                    <div class="admin-form-group">
-                        <label>Текст інформаційного оголошення *</label>
-                        <textarea id="infoBannerMessageInput" class="admin-form-textarea" rows="3" required placeholder="Введіть текст повідомлення для користувачів..."></textarea>
-                    </div>
-
-                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px;">
-                        <div class="admin-form-group">
-                            <label>Текст кнопки (опціонально)</label>
-                            <input type="text" id="infoBannerActionTextInput" class="admin-form-input" placeholder="Дізнатися більше">
+                        <div style="margin-bottom: 14px;">
+                            <label style="display: block; font-size: 0.84rem; font-weight: 700; margin-bottom: 6px; color: var(--text-main);">Тема сповіщення (Заголовок)</label>
+                            <input type="text" id="broadcastTitleInput" class="form-input" placeholder="Наприклад: Офіційне повідомлення адміністрації LoopMarket" oninput="updateBroadcastLivePreview()" style="width: 100%;">
                         </div>
-                        <div class="admin-form-group">
-                            <label>Посилання кнопки URL (опціонально)</label>
-                            <input type="text" id="infoBannerActionUrlInput" class="admin-form-input" placeholder="https://... або /about.html">
+
+                        <div style="margin-bottom: 18px;">
+                            <label style="display: block; font-size: 0.84rem; font-weight: 700; margin-bottom: 6px; color: var(--text-main);">Текст повідомлення <span style="color:#ef4444;">*</span></label>
+                            <textarea id="broadcastMessageInput" class="form-input" rows="4" placeholder="Введіть текст розсилки..." oninput="updateBroadcastLivePreview()" required style="width: 100%; resize: vertical;"></textarea>
                         </div>
-                    </div>
 
-                    <button type="submit" class="btn-action primary" style="padding: 11px 22px; font-weight: 800; font-size: 0.92rem; margin-top: 10px;">
-                        <svg class="loop-svg-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/><path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0"/><path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"/></svg> Опублікувати інформаційний банер
-                    </button>
-                </form>
-            </div>
+                        <!-- DUAL LIVE PREVIEW FOR BROADCAST -->
+                        <div style="margin-bottom: 22px;">
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                                <label style="font-size: 0.82rem; font-weight: 800; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px;">
+                                    👁️ Як це побачать користувачі:
+                                </label>
+                                <span style="font-size: 0.75rem; color: #2563eb; font-weight: 700;">● Живе прев'ю обох каналів</span>
+                            </div>
 
-            <!-- SECTION 3: МАСОВА РОЗСИЛКА (BROADCAST) -->
-            <div id="subtabPanelBroadcast" class="admin-card" style="padding: 26px; margin-bottom: 24px; display: none;">
-                <div style="margin-bottom: 18px;">
-                    <h3 style="margin: 0; font-size: 1.25rem; font-weight: 800; display: flex; align-items: center; gap: 8px; color: var(--text-main);">
-                        <span style="display:inline-flex;align-items:center;"><svg class="loop-svg-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8b5cf6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg></span> Масова розсилка повідомлень користувачам
-                    </h3>
-                    <p style="font-size: 0.85rem; color: var(--text-muted); margin: 4px 0 0;">
-                        Надішле персональне системне сповіщення кожному користувачу у внутрішній дзвіночок сайту та у прив'язаний Telegram-бот.
-                    </p>
+                            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px;">
+                                <!-- IN-APP BELL PREVIEW -->
+                                <div style="background: var(--bg-color); border: 1px solid var(--border-color); border-radius: 12px; padding: 14px;">
+                                    <div style="font-size: 0.75rem; font-weight: 800; color: var(--text-muted); margin-bottom: 8px; display: flex; align-items: center; gap: 6px;">
+                                        <span>🔔</span> Сповіщення у дзвіночку на сайті:
+                                    </div>
+                                    <div id="broadcastPreviewBellCard" style="background: var(--surface); border: 1px solid var(--border-color); border-radius: 10px; padding: 12px; display: flex; gap: 10px; align-items: flex-start;">
+                                        <div style="width: 32px; height: 32px; border-radius: 50%; background: rgba(37,99,235,0.12); display: flex; align-items: center; justify-content: center; flex-shrink: 0; color: #2563eb;">
+                                            <svg class="loop-svg-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+                                        </div>
+                                        <div style="flex: 1; min-width: 0;">
+                                            <div id="broadcastPreviewBellTitle" style="font-weight: 800; font-size: 0.88rem; color: var(--text-main); margin-bottom: 2px;">Офіційне сповіщення</div>
+                                            <div id="broadcastPreviewBellText" style="font-size: 0.82rem; color: var(--text-muted); line-height: 1.4; word-break: break-word;">Введіть текст вище, щоб побачити сповіщення...</div>
+                                            <div style="font-size: 0.72rem; color: var(--text-muted); margin-top: 4px;">Щойно • Платформа LoopMarket</div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- TELEGRAM BOT PREVIEW -->
+                                <div style="background: var(--bg-color); border: 1px solid var(--border-color); border-radius: 12px; padding: 14px;">
+                                    <div style="font-size: 0.75rem; font-weight: 800; color: var(--text-muted); margin-bottom: 8px; display: flex; align-items: center; gap: 6px;">
+                                        <span>✈️</span> Повідомлення в Telegram:
+                                    </div>
+                                    <div style="background: #18222d; border-radius: 10px; padding: 12px; color: #f1f5f9; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;">
+                                        <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px; border-bottom: 1px solid rgba(255,255,255,0.08); padding-bottom: 6px;">
+                                            <div style="width: 24px; height: 24px; border-radius: 50%; background: linear-gradient(135deg, #10b981, #06b6d4); display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 900; color: #fff;">L</div>
+                                            <span style="font-weight: 700; font-size: 0.84rem; color: #38bdf8;">LoopMarket Bot</span>
+                                            <span style="font-size: 0.68rem; background: rgba(56,189,248,0.2); color: #38bdf8; padding: 1px 5px; border-radius: 4px;">bot</span>
+                                        </div>
+                                        <div id="broadcastPreviewTgTitle" style="font-weight: 800; font-size: 0.88rem; color: #f8fafc; margin-bottom: 4px;">📢 Офіційне повідомлення</div>
+                                        <div id="broadcastPreviewTgText" style="font-size: 0.82rem; color: #cbd5e1; line-height: 1.45; word-break: break-word;">Текст розсилки з'явиться тут...</div>
+                                        <div style="text-align: right; font-size: 0.7rem; color: #64748b; margin-top: 6px;">15:25 ✓✓</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- RESULT STATUS BOX -->
+                        <div id="broadcastStatusBox" style="display:none; padding:14px; border-radius:10px; margin-bottom:16px;"></div>
+
+                        <div style="display: flex; gap: 12px; align-items: center; justify-content: flex-end;">
+                            <button type="submit" id="btnSubmitBroadcast" class="btn-action primary" style="padding: 12px 28px; font-size: 0.95rem; font-weight: 800; border-radius: 10px; display: inline-flex; align-items: center; gap: 8px; background: #2563eb; box-shadow: 0 4px 14px rgba(37,99,235,0.3);">
+                                <svg class="loop-svg-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
+                                📤 Надіслати розсилку користувачам
+                            </button>
+                        </div>
+                    </form>
                 </div>
-
-                <form onsubmit="handleSendBroadcast(event)" style="max-width: 800px;">
-                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px;">
-                        <div class="admin-form-group">
-                            <div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 4px; flex-wrap: wrap; gap: 6px;">
-                            <label style="margin: 0;">Тема розсилки *</label>
-                            <div style="display: flex; gap: 4px; flex-wrap: wrap;">
-                                <span style="font-size: 0.75rem; color: var(--text-muted); font-weight: 700;"><svg class="loop-svg-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg> Шаблони:</span>
-                                <button type="button" onclick="applyBroadcastTemplate('security')" style="display: inline-flex; align-items: center; gap: 4px; background: rgba(220,38,38,0.12); color: #dc2626; border: 1px solid rgba(220,38,38,0.25); border-radius: 6px; padding: 2px 6px; font-size: 0.72rem; font-weight: 700; cursor: pointer;"><svg class="loop-svg-icon" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#dc2626" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg> Кібербезпека</button>
-                                <button type="button" onclick="applyBroadcastTemplate('features')" style="display: inline-flex; align-items: center; gap: 4px; background: rgba(37,99,235,0.1); color: #2563eb; border: 1px solid rgba(37,99,235,0.25); border-radius: 6px; padding: 2px 6px; font-size: 0.72rem; font-weight: 700; cursor: pointer;"><svg class="loop-svg-icon" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/><path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0"/><path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"/></svg> Новий функціонал</button>
-                                <button type="button" onclick="applyBroadcastTemplate('sellers')" style="display: inline-flex; align-items: center; gap: 4px; background: rgba(16,185,129,0.12); color: #059669; border: 1px solid rgba(16,185,129,0.3); border-radius: 6px; padding: 2px 6px; font-size: 0.72rem; font-weight: 700; cursor: pointer;"><svg class="loop-svg-icon" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg> Для продавців</button>
-                            </div>
-                        </div>
-                            <input type="text" id="broadcastTitleInput" class="admin-form-input" required placeholder="Важливе оновлення безпеки угод LoopMarket">
-                        </div>
-                        <div class="admin-form-group">
-                            <label>Цільова аудиторія</label>
-                            <select id="broadcastAudienceSelect" class="admin-form-select">
-                                <option value="all" selected>Всі зареєстровані користувачі</option>
-                                <option value="sellers">Тільки продавці (і майстри послуг)</option>
-                                <option value="buyers">Тільки покупці</option>
-                            </select>
-                        </div>
-                    </div>
-                    <div class="admin-form-group">
-                        <label>Текст розсилки *</label>
-                        <textarea id="broadcastMessageInput" class="admin-form-textarea" rows="4" required placeholder="Шановні користувачі, для вашої безпеки запущено оновлені правила..."></textarea>
-                    </div>
-                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; margin-bottom: 14px;">
-                        <div class="admin-form-group" style="margin: 0; display: flex; align-items: center; gap: 10px; padding: 12px 14px; background: var(--bg-color); border: 1.5px solid var(--border-color); border-radius: 12px;">
-                            <input type="checkbox" id="broadcastInAppCheckbox" checked style="width: 18px; height: 18px; accent-color: #10b981; cursor: pointer;">
-                            <label for="broadcastInAppCheckbox" style="margin: 0; font-weight: 700; font-size: 0.85rem; cursor: pointer;">
-                                <svg class="loop-svg-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg> Внутрішнє сповіщення (дзвіночок)
-                            </label>
-                        </div>
-                        <div class="admin-form-group" style="margin: 0; display: flex; align-items: center; gap: 10px; padding: 12px 14px; background: var(--bg-color); border: 1.5px solid var(--border-color); border-radius: 12px;">
-                            <input type="checkbox" id="broadcastToastCheckbox" checked style="width: 18px; height: 18px; accent-color: #2563eb; cursor: pointer;">
-                            <label for="broadcastToastCheckbox" style="margin: 0; font-weight: 700; font-size: 0.85rem; cursor: pointer;">
-                                <svg class="loop-svg-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/></svg> Live Toast (хто зараз онлайн)
-                            </label>
-                        </div>
-                        <div class="admin-form-group" style="margin: 0; display: flex; align-items: center; gap: 10px; padding: 12px 14px; background: var(--bg-color); border: 1.5px solid var(--border-color); border-radius: 12px;">
-                            <input type="checkbox" id="broadcastTgCheckbox" checked style="width: 18px; height: 18px; accent-color: #06b6d4; cursor: pointer;">
-                            <label for="broadcastTgCheckbox" style="margin: 0; font-weight: 700; font-size: 0.85rem; cursor: pointer;">
-                                <svg class="loop-svg-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/><path d="M2 14h2"/><path d="M20 14h2"/><path d="M15 13v2"/><path d="M9 13v2"/></svg> Telegram-боти користувачів
-                            </label>
-                        </div>
-                    </div>
-                    <button type="submit" id="btnSubmitBroadcast" class="btn-action success" style="padding: 12px 24px; font-weight: 800; font-size: 0.95rem; margin-top: 12px; background: linear-gradient(135deg, #10b981 0%, #059669 100%); color: white; border: none; box-shadow: 0 4px 14px rgba(16,185,129,0.35);">
-                        <svg class="loop-svg-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/><path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0"/><path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"/></svg> Відправити всім користувачам
-                    </button>
-                    <div id="broadcastStatusBox" style="display: none; margin-top: 14px; padding: 12px 16px; border-radius: 10px; font-weight: 700; font-size: 0.88rem;"></div>
-                </form>
             </div>
-<!-- LIVE ANNOUNCEMENTS TABLE -->
-            <div class="admin-card">
-                <div style="padding: 18px 24px; border-bottom: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
+
+            <!-- ========================================== -->
+            <!-- SUBTAB 3: HISTORY & ARCHIVE OF BANNERS -->
+            <!-- ========================================== -->
+            <div id="subtabPanelHistory" class="marketing-subpanel" style="display: none;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; flex-wrap: wrap; gap: 10px;">
                     <div>
-                        <h3 style="margin: 0; font-size: 1.15rem; font-weight: 800; display: flex; align-items: center; gap: 8px;">
-                            <span style="display:inline-flex;align-items:center;gap:8px;"><svg class="loop-svg-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/></svg> Оголошення та активні банери платформи</span>
-                            <span id="announcementsCountBadge" class="status-badge" style="background: rgba(37,99,235,0.12); color: #2563eb; font-weight: 800;">0</span>
-                        </h3>
-                        <div style="font-size: 0.8rem; color: var(--text-muted); margin-top: 3px;">
-                            Якщо користувач закриває оголошення хрестиком на сайті, воно більше йому не показується, але залишається видимим для нових та інших користувачів.
+                        <div style="font-weight: 800; font-size: 1.15rem; color: var(--text-main); display: inline-flex; align-items: center; gap: 8px;">
+                            <svg class="loop-svg-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                            Всі створені банери та історія
+                            <span id="announcementsCountBadge" class="badge" style="background: rgba(245,158,11,0.15); color: #d97706; font-size: 0.8rem; padding: 2px 8px; border-radius: 12px;">0</span>
                         </div>
+                        <div style="font-size: 0.82rem; color: var(--text-muted); margin-top: 2px;">Будь-який створений раніше банер можна знову активувати або зняти в 1 клік</div>
                     </div>
-                    <button type="button" class="btn-action primary" onclick="loadAnnouncementsList()" style="display:inline-flex;align-items:center;gap:6px;"><svg class="loop-svg-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg> Оновити список</button>
+                    <div style="display: flex; gap: 8px; align-items: center;">
+                        <button type="button" class="btn-action" onclick="loadAnnouncementsList()" style="display:inline-flex; align-items:center; gap:6px; padding: 8px 14px; font-weight: 700;">
+                            <svg class="loop-svg-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 21h5v-5"/></svg>
+                            Оновити список
+                        </button>
+                    </div>
                 </div>
 
-                <div class="table-responsive">
-                    <table class="admin-table">
-                        <thead>
-                            <tr>
-                                <th style="width: 60px;">ID</th>
-                                <th>Тип</th>
-                                <th>Заголовок та повідомлення</th>
-                                <th>Сторінка</th>
-                                <th>Місце</th>
-                                <th>Термін дії</th>
-                                <th>Статус</th>
-                                <th style="text-align: right;">Дії</th>
-                            </tr>
-                        </thead>
-                        <tbody id="announcementsTableBody">
-                            <tr><td colspan="8" style="text-align: center; padding: 24px; color: var(--text-muted);">Завантаження списку оголошень...</td></tr>
-                        </tbody>
-                    </table>
+                <!-- FILTER TABS -->
+                <div style="display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap;">
+                    <button type="button" class="btn-action active" id="btnFilterAnnAll" onclick="setAnnouncementsFilter('all')" style="padding: 6px 14px; font-size: 0.82rem; font-weight: 700;">
+                        Всі (<span id="countAnnAll">0</span>)
+                    </button>
+                    <button type="button" class="btn-action" id="btnFilterAnnActive" onclick="setAnnouncementsFilter('active')" style="padding: 6px 14px; font-size: 0.82rem; font-weight: 700;">
+                        🟢 Тільки активні (<span id="countAnnActive">0</span>)
+                    </button>
+                </div>
+
+                <div class="admin-card" style="padding: 0; overflow: hidden; border-radius: 14px; border: 1px solid var(--border-color); background: var(--surface);">
+                    <div class="table-responsive">
+                        <table class="admin-table" style="width: 100%; border-collapse: collapse;">
+                            <thead>
+                                <tr>
+                                    <th style="width: 50px;">ID</th>
+                                    <th style="width: 120px;">Тип</th>
+                                    <th>Зміст банера</th>
+                                    <th style="width: 130px;">Сторінки</th>
+                                    <th style="width: 150px;">Розміщення</th>
+                                    <th style="width: 130px;">Термін дії</th>
+                                    <th style="width: 130px;">Статус</th>
+                                    <th style="width: 120px; text-align: right;">Дії</th>
+                                </tr>
+                            </thead>
+                            <tbody id="announcementsTableBody">
+                                <tr>
+                                    <td colspan="8" style="text-align: center; padding: 28px; color: var(--text-muted);">Завантаження списку оголошень...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
                 </div>
             </div>
 
-            <!-- SECTION 4: EMAIL DIAGNOSTICS & TEST -->
-            <div id="subtabPanelEmail" class="admin-card" style="padding: 26px; margin-bottom: 24px; display: none;">
-                <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 18px; flex-wrap: wrap; gap: 12px;">
+            <!-- ========================================== -->
+            <!-- SUBTAB 4: EMAIL DIAGNOSTICS & TEST -->
+            <!-- ========================================== -->
+            <div id="subtabPanelEmail" class="marketing-subpanel" style="display: none;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; flex-wrap: wrap; gap: 10px;">
                     <div>
-                        <h3 style="margin: 0; font-size: 1.25rem; font-weight: 800; display: flex; align-items: center; gap: 8px; color: var(--text-main);">
-                            <svg class="loop-svg-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg> Діагностика поштового сервісу (Gmail / Render HTTPS)
-                        </h3>
-                        <p style="font-size: 0.85rem; color: var(--text-muted); margin: 4px 0 0;">
-                            Перевіряє, які змінні середовища бачить сервер Render та показує точну причину, якщо листи не доходять.
-                        </p>
+                        <div style="font-weight: 800; font-size: 1.15rem; color: var(--text-main); display: inline-flex; align-items: center; gap: 8px;">
+                            <svg class="loop-svg-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#8b5cf6" stroke-width="2"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+                            Діагностика та тестування пошти
+                        </div>
+                        <div style="font-size: 0.82rem; color: var(--text-muted); margin-top: 2px;">Перевірка стану провайдерів (Brevo, Resend, Gmail Webhook, OAuth, SMTP) та відправка тестового листа</div>
                     </div>
-                    <button type="button" class="btn-action neutral" onclick="loadEmailDiagnostics()" style="padding: 8px 14px;">Оновити статус</button>
+                    <button type="button" class="btn-action" onclick="loadEmailDiagnostics()" style="display:inline-flex; align-items:center; gap:6px; padding: 8px 14px; font-weight: 700;">
+                        <svg class="loop-svg-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 21h5v-5"/></svg>
+                        Оновити стан
+                    </button>
                 </div>
 
-                <div id="emailDiagnosticsGrid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin-bottom: 18px;">
-                    <div style="padding: 12px; border-radius: 10px; border: 1px solid var(--border-color); color: var(--text-muted); font-size: 0.85rem;">Натисніть «Оновити статус»...</div>
+                <div class="admin-card" style="padding: 20px; border-radius: 14px; border: 1px solid var(--border-color); background: var(--surface); margin-bottom: 18px;">
+                    <div style="font-weight: 800; font-size: 0.95rem; margin-bottom: 12px; color: var(--text-main);">Статус поштових провайдерів:</div>
+                    <div id="emailDiagnosticsGrid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px;">
+                        <div style="padding: 16px; text-align: center; color: var(--text-muted);">Завантаження діагностики...</div>
+                    </div>
+                    <div id="emailLastAttemptBox" style="display: none; margin-top: 14px; padding: 12px 14px; border-radius: 10px; font-size: 0.85rem;"></div>
                 </div>
 
-                <div id="emailLastAttemptBox" style="display: none; padding: 14px 16px; border-radius: 12px; margin-bottom: 18px; font-size: 0.85rem; line-height: 1.5; word-break: break-word;"></div>
-
-                <form onsubmit="handleAdminEmailTest(event)" style="display: flex; gap: 10px; flex-wrap: wrap; align-items: flex-end; max-width: 680px;">
-                    <div style="flex: 1; min-width: 240px;">
-                        <label style="display: block; font-size: 0.8rem; font-weight: 700; margin-bottom: 5px; color: var(--text-secondary);">Адреса для тестового листа (порожньо = пошта поточного адміна)</label>
-                        <input type="email" id="adminTestEmailInput" class="admin-form-input" placeholder="loopmarketua@gmail.com">
-                    </div>
-                    <button type="submit" id="btnRunEmailTest" class="btn-action primary" style="padding: 10px 18px;">Надіслати тестовий лист</button>
-                </form>
+                <div class="admin-card" style="padding: 20px; border-radius: 14px; border: 1px solid var(--border-color); background: var(--surface);">
+                    <div style="font-weight: 800; font-size: 0.95rem; margin-bottom: 6px; color: var(--text-main);">Надіслати тестовий лист</div>
+                    <div style="font-size: 0.82rem; color: var(--text-muted); margin-bottom: 14px;">Система спробує відправити реальний лист через налаштований ланцюг провайдерів.</div>
+                    <form onsubmit="handleSendTestEmail(event)" style="display: flex; gap: 10px; flex-wrap: wrap;">
+                        <input type="email" id="adminTestEmailInput" class="form-input" placeholder="Введіть email (наприклад: yourname@gmail.com)" required style="flex: 1; min-width: 260px;">
+                        <button type="submit" id="btnRunEmailTest" class="btn-action primary" style="padding: 10px 20px; font-weight: 800;">
+                            Надіслати тестовий лист
+                        </button>
+                    </form>
+                </div>
             </div>
+
+            <!-- BACKWARDS COMPATIBILITY DUMMIES TO PREVENT ANY JS NULL ERRORS -->
+            <div id="subtabPanelAd" style="display: none !important;">
+                <input type="hidden" id="adBannerTitleInput">
+                <input type="hidden" id="adBannerMessageInput">
+                <input type="hidden" id="adBannerImageInput">
+                <input type="hidden" id="adBannerPlacementSelect" value="top">
+                <input type="hidden" id="adBannerDurationSelect" value="always">
+                <input type="hidden" id="adBannerActionTextInput">
+                <input type="hidden" id="adBannerActionUrlInput">
+                <input type="file" id="adBannerFileInput" style="display:none;">
+            </div>
+            <div id="subtabPanelInfo" style="display: none !important;"></div>
         </section>
 
         <!-- TAB 6: CATEGORIES MANAGER -->
@@ -3446,55 +3499,56 @@
         };
 
         window.applyAdBannerTemplate = function(type) {
-            if (type === 'official') {
-                document.getElementById('adBannerTitleInput').value = 'Тут могла бути ваша реклама!';
-                document.getElementById('adBannerMessageInput').value = 'Залучайте тисячі покупців щодня на LoopMarket. Розміщуйте товари вашого бренду, банери чи акційні пропозиції.';
-                document.getElementById('adBannerImageInput').value = '/images/loop-ad-banner.svg';
-                document.getElementById('adBannerActionTextInput').value = 'Розмістити рекламу';
-                document.getElementById('adBannerActionUrlInput').value = 'https://t.me/LoopMarketSupport';
-                document.getElementById('adBannerPlacementSelect').value = 'sidebar_both';
-            } else if (type === 'pro') {
-                document.getElementById('adBannerTitleInput').value = 'Підвищуйте продажі з PRO-акаунтом!';
-                document.getElementById('adBannerMessageInput').value = 'Отримуйте в 5 разів більше переглядів, пріоритет у пошуку каталогу та довіру покупців з бейджем «Надійний продавець».';
-                document.getElementById('adBannerImageInput').value = '/images/loop-ad-banner.svg';
-                document.getElementById('adBannerActionTextInput').value = 'Підключити PRO';
-                document.getElementById('adBannerActionUrlInput').value = '/profile.html?tab=settings';
-                document.getElementById('adBannerPlacementSelect').value = 'catalog';
-            } else if (type === 'safety') {
-                document.getElementById('adBannerTitleInput').value = 'Купуйте безпечно на LoopMarket!';
-                document.getElementById('adBannerMessageInput').value = 'Накладений платіж та перевірка товару у відділенні Нової Пошти. Жодних сумнівних передоплат стороннім особам.';
-                document.getElementById('adBannerImageInput').value = '/images/loop-ad-banner.svg';
-                document.getElementById('adBannerActionTextInput').value = 'Правила безпеки';
-                document.getElementById('adBannerActionUrlInput').value = '/safety.html';
-                document.getElementById('adBannerPlacementSelect').value = 'sidebar_both';
-            }
-            updateAdBannerLivePreview();
-            LoopToast.info("Шаблон реклами застосовано!");
+            const title = document.getElementById('infoBannerTitleInput');
+            const msg = document.getElementById('infoBannerMessageInput');
+            const typeSel = document.getElementById('infoBannerTypeSelect');
+            const placeSel = document.getElementById('infoBannerPlacementSelect');
+            const actText = document.getElementById('infoBannerActionTextInput');
+            const actUrl = document.getElementById('infoBannerActionUrlInput');
+
+            if (title) title.value = 'Підвищуйте продажі з PRO-акаунтом!';
+            if (msg) msg.value = 'Отримуйте в 5 разів більше переглядів, пріоритет у пошуку каталогу та довіру покупців з бейджем «Надійний продавець».';
+            if (typeSel) typeSel.value = 'promo';
+            if (placeSel) placeSel.value = 'catalog';
+            if (actText) actText.value = 'Підключити PRO';
+            if (actUrl) actUrl.value = '/profile.html?tab=settings';
+
+            updateBannerLivePreview();
+            LoopToast.info("Шаблон промо-блоку застосовано!");
         };
 
         window.applyInfoBannerTemplate = function(type) {
+            const title = document.getElementById('infoBannerTitleInput');
+            const msg = document.getElementById('infoBannerMessageInput');
+            const typeSel = document.getElementById('infoBannerTypeSelect');
+            const placeSel = document.getElementById('infoBannerPlacementSelect');
+            const actText = document.getElementById('infoBannerActionTextInput');
+            const actUrl = document.getElementById('infoBannerActionUrlInput');
+
             if (type === 'maintenance') {
-                document.getElementById('infoBannerTitleInput').value = 'Технічне обслуговування';
-                document.getElementById('infoBannerMessageInput').value = 'Сьогодні з 02:00 до 04:00 на платформі триватимуть планові роботи для оптимізації серверів. Деякі функції можуть бути тимчасово недоступні.';
-                document.getElementById('infoBannerTypeSelect').value = 'warning';
-                document.getElementById('infoBannerPlacementSelect').value = 'top';
-                document.getElementById('infoBannerActionTextInput').value = 'Дізнатися більше';
-                document.getElementById('infoBannerActionUrlInput').value = '/about.html';
+                if (title) title.value = 'Технічне обслуговування';
+                if (msg) msg.value = 'Сьогодні з 02:00 до 04:00 на платформі триватимуть планові роботи для оптимізації серверів. Деякі функції можуть бути тимчасово недоступні.';
+                if (typeSel) typeSel.value = 'warning';
+                if (placeSel) placeSel.value = 'top';
+                if (actText) actText.value = 'Детальніше';
+                if (actUrl) actUrl.value = '/about.html';
             } else if (type === 'fraud_alert') {
-                document.getElementById('infoBannerTitleInput').value = 'Увага: Правила кібербезпеки!';
-                document.getElementById('infoBannerMessageInput').value = 'Ніколи не пересилайте паролі, SMS-коди та не вводьте реквізити карти на невідомих сторонніх сайтах. Усі безпечні розрахунки здійснюються виключно всередині LoopMarket.';
-                document.getElementById('infoBannerTypeSelect').value = 'danger';
-                document.getElementById('infoBannerPlacementSelect').value = 'top';
-                document.getElementById('infoBannerActionTextInput').value = 'Правила безпеки';
-                document.getElementById('infoBannerActionUrlInput').value = '/safety.html';
+                if (title) title.value = 'Увага: Правила кібербезпеки!';
+                if (msg) msg.value = 'Ніколи не пересилайте паролі, SMS-коди та не вводьте реквізити карти на невідомих сторонніх сайтах. Усі безпечні розрахунки здійснюються виключно всередині LoopMarket.';
+                if (typeSel) typeSel.value = 'danger';
+                if (placeSel) placeSel.value = 'top';
+                if (actText) actText.value = 'Правила безпеки';
+                if (actUrl) actUrl.value = '/safety.html';
             } else if (type === 'release') {
-                document.getElementById('infoBannerTitleInput').value = 'Зустрічайте оновлення LoopMarket 5.0!';
-                document.getElementById('infoBannerMessageInput').value = 'Ми повністю оновили інтерфейс платформи, додали шрифти Inter + Manrope та багаторівневий захист від навантаження. Приємного користування!';
-                document.getElementById('infoBannerTypeSelect').value = 'info';
-                document.getElementById('infoBannerPlacementSelect').value = 'top';
-                document.getElementById('infoBannerActionTextInput').value = 'Переглянути каталог';
-                document.getElementById('infoBannerActionUrlInput').value = '/index.html';
+                if (title) title.value = 'Зустрічайте оновлення LoopMarket!';
+                if (msg) msg.value = 'Ми повністю оновили інтерфейс платформи, додали розумний пошук та швидкі сповіщення. Приємного користування!';
+                if (typeSel) typeSel.value = 'info';
+                if (placeSel) placeSel.value = 'top';
+                if (actText) actText.value = 'Переглянути каталог';
+                if (actUrl) actUrl.value = '/index.html';
             }
+
+            updateBannerLivePreview();
             LoopToast.info("Шаблон інфо-банера застосовано!");
         };
 
@@ -3511,19 +3565,21 @@
                 const aud = document.getElementById('broadcastAudienceSelect');
                 if (aud) aud.value = 'sellers';
             }
+            updateBroadcastLivePreview();
             LoopToast.info("Шаблон розсилки застосовано!");
         };
 
         let currentAnnFilter = 'all';
 
-        window.filterAnnouncementsTable = function(filter) {
+        window.setAnnouncementsFilter = function(filter) {
             currentAnnFilter = filter;
+            document.getElementById('btnFilterAnnAll')?.classList.toggle('active', filter === 'all');
+            document.getElementById('btnFilterAnnActive')?.classList.toggle('active', filter === 'active');
             document.getElementById('annFilterBtnAll')?.classList.toggle('active', filter === 'all');
             document.getElementById('annFilterBtnActive')?.classList.toggle('active', filter === 'active');
-            document.getElementById('annFilterBtnAd')?.classList.toggle('active', filter === 'ad');
-            document.getElementById('annFilterBtnInfo')?.classList.toggle('active', filter === 'info');
             renderAnnouncementsTable(allAnnouncementsList);
         };
+        window.filterAnnouncementsTable = window.setAnnouncementsFilter;
 
 async function loadAnnouncementsList() {
             const tbody = document.getElementById('announcementsTableBody');
@@ -3706,18 +3762,171 @@ async function loadAnnouncementsList() {
 
         // ==================== MARKETING SUB-TABS & AD BANNER CONTROLLER ====================
         window.switchMarketingSubTab = function(subtab) {
-            document.getElementById('subtabBtnAd')?.classList.toggle('active', subtab === 'ad');
-            document.getElementById('subtabBtnInfo')?.classList.toggle('active', subtab === 'info');
+            if (subtab === 'ad' || subtab === 'info') subtab = 'banner';
+
+            document.getElementById('subtabBtnBanner')?.classList.toggle('active', subtab === 'banner');
             document.getElementById('subtabBtnBroadcast')?.classList.toggle('active', subtab === 'broadcast');
+            document.getElementById('subtabBtnHistory')?.classList.toggle('active', subtab === 'history');
             document.getElementById('subtabBtnEmail')?.classList.toggle('active', subtab === 'email');
 
-            document.getElementById('subtabPanelAd').style.display = (subtab === 'ad') ? 'block' : 'none';
-            document.getElementById('subtabPanelInfo').style.display = (subtab === 'info') ? 'block' : 'none';
-            document.getElementById('subtabPanelBroadcast').style.display = (subtab === 'broadcast') ? 'block' : 'none';
-            const emailPanel = document.getElementById('subtabPanelEmail');
-            if (emailPanel) emailPanel.style.display = (subtab === 'email') ? 'block' : 'none';
+            const pBanner = document.getElementById('subtabPanelBanner');
+            const pBroadcast = document.getElementById('subtabPanelBroadcast');
+            const pHistory = document.getElementById('subtabPanelHistory');
+            const pEmail = document.getElementById('subtabPanelEmail');
+
+            if (pBanner) pBanner.style.display = (subtab === 'banner') ? 'block' : 'none';
+            if (pBroadcast) pBroadcast.style.display = (subtab === 'broadcast') ? 'block' : 'none';
+            if (pHistory) pHistory.style.display = (subtab === 'history') ? 'block' : 'none';
+            if (pEmail) pEmail.style.display = (subtab === 'email') ? 'block' : 'none';
+
             if (subtab === 'email') loadEmailDiagnostics();
+            if (subtab === 'banner' || subtab === 'history') loadAnnouncementsList();
         };
+
+        function updateLiveActiveBannerCard(active) {
+            const card = document.getElementById('activeBannerStatusCard');
+            if (!card) return;
+
+            if (active) {
+                const typeColor = active.type === 'danger' ? '#ef4444' : (active.type === 'warning' ? '#f59e0b' : (active.type === 'promo' ? '#10b981' : '#2563eb'));
+                const typeBg = active.type === 'danger' ? 'rgba(239,68,68,0.1)' : (active.type === 'warning' ? 'rgba(245,158,11,0.1)' : (active.type === 'promo' ? 'rgba(16,185,129,0.1)' : 'rgba(37,99,235,0.1)'));
+                const typeLabel = active.type === 'danger' ? '🔴 Безпека / Критичне' : (active.type === 'warning' ? '🟡 Техроботи / Увага' : (active.type === 'promo' ? '🟢 Акція / Промо' : '🔵 Інформаційне'));
+                
+                const placeLabel = active.placement === 'catalog' ? '🖼️ Промо-блок над каталогом' : (active.placement === 'modal' ? '💬 Попап (модальне вікно)' : '📌 Шапка вгорі всіх сторінок');
+                const expiresText = active.expiresAt ? new Date(active.expiresAt).toLocaleString('uk-UA', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : 'Безстроково';
+
+                card.style.background = 'linear-gradient(135deg, rgba(16,185,129,0.06), rgba(6,182,212,0.04))';
+                card.style.border = '1px solid rgba(16,185,129,0.35)';
+                card.innerHTML = `
+                    <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap;">
+                        <div style="flex: 1; min-width: 260px;">
+                            <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 6px; flex-wrap: wrap;">
+                                <span style="display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: #10b981; box-shadow: 0 0 8px #10b981;"></span>
+                                <span style="font-weight: 800; font-size: 0.95rem; color: #059669;">Банер ЗАРАЗ АКТИВНИЙ на сайті</span>
+                                <span style="font-size: 0.75rem; font-weight: 700; padding: 2px 8px; border-radius: 6px; background: ${typeBg}; color: ${typeColor}; border: 1px solid ${typeColor}40;">${typeLabel}</span>
+                                <span style="font-size: 0.75rem; font-weight: 700; padding: 2px 8px; border-radius: 6px; background: var(--bg-color); color: var(--text-muted);">${placeLabel}</span>
+                            </div>
+                            ${active.title ? `<div style="font-weight: 800; font-size: 0.95rem; color: var(--text-main); margin-bottom: 2px;">${escapeHtml(active.title)}</div>` : ''}
+                            <div style="font-size: 0.88rem; color: var(--text-muted); line-height: 1.45; word-break: break-word;">${escapeHtml(active.message)}</div>
+                            <div style="font-size: 0.76rem; color: var(--text-muted); margin-top: 6px;">Термін дії: <strong>${expiresText}</strong> (ID: #${active.id})</div>
+                        </div>
+                        <div style="display: flex; gap: 8px; align-items: center;">
+                            <button type="button" class="btn-action danger" onclick="handleDeactivateAnnouncement(${active.id})" style="padding: 9px 18px; font-weight: 800; font-size: 0.88rem; border-radius: 10px; display: inline-flex; align-items: center; gap: 6px; box-shadow: 0 2px 8px rgba(239,68,68,0.25);">
+                                <svg class="loop-svg-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="m4.93 4.93 14.14 14.14"/></svg>
+                                🔴 Зняти з сайту (Вимкнути в 1 клік)
+                            </button>
+                        </div>
+                    </div>
+                `;
+            } else {
+                card.style.background = 'var(--surface)';
+                card.style.border = '1px dashed var(--border-color)';
+                card.innerHTML = `
+                    <div style="display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;">
+                        <div style="display: flex; align-items: center; gap: 12px;">
+                            <div style="width: 36px; height: 36px; border-radius: 50%; background: var(--bg-color); border: 1px solid var(--border-color); display: flex; align-items: center; justify-content: center; font-size: 1.1rem;">⚪</div>
+                            <div>
+                                <div style="font-weight: 800; font-size: 0.95rem; color: var(--text-main);">Зараз на сайті немає активних банерів</div>
+                                <div style="font-size: 0.82rem; color: var(--text-muted); margin-top: 1px;">Сайт працює у стандартному режимі без попереджень. Створіть новий банер у формі нижче.</div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+        }
+        window.updateLiveActiveBannerCard = updateLiveActiveBannerCard;
+
+        function updateBannerLivePreview() {
+            const box = document.getElementById('bannerLivePreviewBox');
+            if (!box) return;
+
+            const type = document.getElementById('infoBannerTypeSelect')?.value || 'warning';
+            const placement = document.getElementById('infoBannerPlacementSelect')?.value || 'top';
+            const title = document.getElementById('infoBannerTitleInput')?.value?.trim() || '';
+            const message = document.getElementById('infoBannerMessageInput')?.value?.trim() || '';
+            const actionText = document.getElementById('infoBannerActionTextInput')?.value?.trim() || '';
+            const actionUrl = document.getElementById('infoBannerActionUrlInput')?.value?.trim() || '#';
+
+            if (!title && !message) {
+                box.innerHTML = '<div style="color: var(--text-muted); font-size: 0.85rem;">Почніть вводити текст вище для відображення живого прев\'ю...</div>';
+                return;
+            }
+
+            const typeConfig = {
+                warning: { bg: 'linear-gradient(90deg, #f59e0b, #d97706)', icon: '⚠️' },
+                danger: { bg: 'linear-gradient(90deg, #ef4444, #dc2626)', icon: '🛡️' },
+                info: { bg: 'linear-gradient(90deg, #2563eb, #1d4ed8)', icon: '📢' },
+                promo: { bg: 'linear-gradient(90deg, #10b981, #059669)', icon: '🎉' }
+            }[type] || { bg: '#2563eb', icon: 'ℹ️' };
+
+            if (placement === 'modal') {
+                box.innerHTML = `
+                    <div style="width: 100%; max-width: 480px; background: var(--surface); border-radius: 16px; box-shadow: 0 10px 25px -5px rgba(0,0,0,0.3); border: 1px solid var(--border-color); overflow: hidden; margin: 0 auto;">
+                        <div style="background: ${typeConfig.bg}; padding: 14px 18px; color: #fff; font-weight: 800; display: flex; align-items: center; justify-content: space-between;">
+                            <div style="display: flex; align-items: center; gap: 8px;">
+                                <span>${typeConfig.icon}</span>
+                                <span>${escapeHtml(title || 'Офіційне повідомлення')}</span>
+                            </div>
+                            <span style="opacity: 0.8; font-size: 0.9rem;">✕</span>
+                        </div>
+                        <div style="padding: 18px;">
+                            <div style="font-size: 0.9rem; color: var(--text-main); line-height: 1.5; margin-bottom: 16px; word-break: break-word;">${escapeHtml(message || 'Текст повідомлення...')}</div>
+                            ${actionText ? `
+                                <div style="text-align: right;">
+                                    <a href="${escapeHtml(actionUrl)}" onclick="return false;" style="display: inline-block; padding: 8px 18px; background: ${typeConfig.bg}; color: #fff; text-decoration: none; border-radius: 8px; font-weight: 800; font-size: 0.85rem;">${escapeHtml(actionText)}</a>
+                                </div>
+                            ` : ''}
+                        </div>
+                    </div>
+                `;
+            } else if (placement === 'catalog') {
+                box.innerHTML = `
+                    <div style="width: 100%; background: ${typeConfig.bg}; border-radius: 14px; padding: 18px 22px; color: #fff; box-shadow: 0 4px 12px rgba(0,0,0,0.1); display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;">
+                        <div style="flex: 1; min-width: 240px;">
+                            <div style="font-size: 0.74rem; font-weight: 800; opacity: 0.9; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 2px;">Промо-блок каталогу</div>
+                            ${title ? `<div style="font-size: 1.1rem; font-weight: 800; margin-bottom: 4px;">${escapeHtml(title)}</div>` : ''}
+                            <div style="font-size: 0.9rem; opacity: 0.95; line-height: 1.4; word-break: break-word;">${escapeHtml(message || 'Текст промо-банера...')}</div>
+                        </div>
+                        ${actionText ? `
+                            <a href="${escapeHtml(actionUrl)}" onclick="return false;" style="padding: 9px 18px; background: #fff; color: #0f172a; text-decoration: none; border-radius: 10px; font-weight: 800; font-size: 0.88rem; white-space: nowrap; box-shadow: 0 2px 8px rgba(0,0,0,0.15);">${escapeHtml(actionText)} →</a>
+                        ` : ''}
+                    </div>
+                `;
+            } else {
+                box.innerHTML = `
+                    <div style="width: 100%; background: ${typeConfig.bg}; border-radius: 10px; padding: 10px 18px; color: #fff; display: flex; align-items: center; justify-content: space-between; gap: 14px; font-size: 0.88rem; box-shadow: 0 2px 8px rgba(0,0,0,0.08); flex-wrap: wrap;">
+                        <div style="display: flex; align-items: center; gap: 10px; flex: 1; min-width: 240px;">
+                            <span style="font-size: 1.1rem;">${typeConfig.icon}</span>
+                            <div style="line-height: 1.35; word-break: break-word;">
+                                ${title ? `<strong>${escapeHtml(title)}:</strong> ` : ''}
+                                <span>${escapeHtml(message || 'Текст банера...')}</span>
+                            </div>
+                        </div>
+                        ${actionText ? `
+                            <a href="${escapeHtml(actionUrl)}" onclick="return false;" style="padding: 5px 12px; background: rgba(255,255,255,0.22); color: #fff; text-decoration: none; border-radius: 6px; font-weight: 700; font-size: 0.8rem; white-space: nowrap; border: 1px solid rgba(255,255,255,0.3);">${escapeHtml(actionText)}</a>
+                        ` : ''}
+                    </div>
+                `;
+            }
+        }
+        window.updateBannerLivePreview = updateBannerLivePreview;
+
+        function updateBroadcastLivePreview() {
+            const title = document.getElementById('broadcastTitleInput')?.value?.trim() || '';
+            const msg = document.getElementById('broadcastMessageInput')?.value?.trim() || '';
+
+            const bellTitle = document.getElementById('broadcastPreviewBellTitle');
+            const bellText = document.getElementById('broadcastPreviewBellText');
+            const tgTitle = document.getElementById('broadcastPreviewTgTitle');
+            const tgText = document.getElementById('broadcastPreviewTgText');
+
+            if (bellTitle) bellTitle.innerText = title || 'Офіційне сповіщення';
+            if (bellText) bellText.innerText = msg || 'Введіть текст вище, щоб побачити сповіщення...';
+
+            if (tgTitle) tgTitle.innerText = title ? `📢 ${title}` : '📢 Офіційне повідомлення';
+            if (tgText) tgText.innerText = msg || "Текст розсилки з'явиться тут...";
+        }
+        window.updateBroadcastLivePreview = updateBroadcastLivePreview;
 
         function renderEmailDiagnostics(d) {
             const grid = document.getElementById('emailDiagnosticsGrid');
@@ -4034,33 +4243,30 @@ async function loadAnnouncementsList() {
 
         function renderAnnouncementsTable(rawList) {
             const tbody = document.getElementById('announcementsTableBody');
-            if (!tbody) return;
-
             const list = rawList || [];
             const now = new Date();
 
+            // Update Live Active Banner card on Subtab 1
+            const activeBanner = list.find(a => a.isActive && (!a.expiresAt || new Date(a.expiresAt) > now));
+            updateLiveActiveBannerCard(activeBanner);
+
+            if (!tbody) return;
+
             const totalCount = list.length;
             const activeCount = list.filter(a => a.isActive && (!a.expiresAt || new Date(a.expiresAt) > now)).length;
-            const adCount = list.filter(a => a.type === 'promo' || (a.placement && a.placement.startsWith('sidebar')) || a.placement === 'catalog').length;
-            const infoCount = list.filter(a => a.type !== 'promo' && (!a.placement || a.placement === 'top' || a.placement === 'header' || a.placement === 'modal')).length;
 
             const cAll = document.getElementById('countAnnAll'); if (cAll) cAll.innerText = totalCount;
             const cActive = document.getElementById('countAnnActive'); if (cActive) cActive.innerText = activeCount;
-            const cAd = document.getElementById('countAnnAd'); if (cAd) cAd.innerText = adCount;
-            const cInfo = document.getElementById('countAnnInfo'); if (cInfo) cInfo.innerText = infoCount;
+            const badge = document.getElementById('announcementsCountBadge'); if (badge) badge.innerText = totalCount;
 
             let filtered = list;
             if (currentAnnFilter === 'active') {
                 filtered = list.filter(a => a.isActive && (!a.expiresAt || new Date(a.expiresAt) > now));
-            } else if (currentAnnFilter === 'ad') {
-                filtered = list.filter(a => a.type === 'promo' || (a.placement && a.placement.startsWith('sidebar')) || a.placement === 'catalog');
-            } else if (currentAnnFilter === 'info') {
-                filtered = list.filter(a => a.type !== 'promo' && (!a.placement || a.placement === 'top' || a.placement === 'header' || a.placement === 'modal'));
             }
 
             if (filtered.length === 0) {
                 tbody.innerHTML = `<tr><td colspan="8" style="text-align: center; padding: 32px; color: var(--text-muted);">
-                    ${list.length === 0 ? 'На платформі немає створених банерів чи оголошень. Створіть перший у формі вище!' : 'За обраним фільтром не знайдено банерів.'}
+                    ${list.length === 0 ? 'На платформі немає створених банерів. Створіть перший у вкладці «1. Інфо-банер на сайті»!' : 'За обраним фільтром не знайдено банерів.'}
                 </td></tr>`;
                 return;
             }
@@ -4070,25 +4276,24 @@ async function loadAnnouncementsList() {
                 const isActive = a.isActive && !isExpired;
 
                 const typeBadge = a.type === 'danger' 
-                    ? '<span class="status-badge banned">' + LoopIcons.svg('ban', { size: 12, color: '#ef4444' }) + ' Критичне</span>' 
+                    ? '<span class="status-badge banned">' + LoopIcons.svg('ban', { size: 12, color: '#ef4444' }) + ' Безпека</span>' 
                     : (a.type === 'promo' 
-                        ? '<span class="status-badge" style="background: rgba(16,185,129,0.15); color: #059669; font-weight: 800;">' + LoopIcons.svg('tag', { size: 12, color: '#059669' }) + ' Реклама</span>' 
+                        ? '<span class="status-badge" style="background: rgba(16,185,129,0.15); color: #059669; font-weight: 800;">' + LoopIcons.svg('tag', { size: 12, color: '#059669' }) + ' Промо</span>' 
                         : (a.type === 'info' 
                             ? '<span class="status-badge" style="background: rgba(37,99,235,0.12); color: #2563eb; font-weight: 800;">' + LoopIcons.svg('info', { size: 12, color: '#2563eb' }) + ' Інфо</span>' 
-                            : '<span class="status-badge warning">' + LoopIcons.svg('alertTriangle', { size: 12, color: '#f59e0b' }) + ' Попередження</span>'));
+                            : '<span class="status-badge warning">' + LoopIcons.svg('alertTriangle', { size: 12, color: '#f59e0b' }) + ' Техроботи</span>'));
 
                 const statusBadge = isActive 
-                    ? '<span class="status-badge active">' + LoopIcons.svg('checkCircle', { size: 12, color: '#10b981' }) + ' Активне на сайті</span>' 
+                    ? '<span class="status-badge active">' + LoopIcons.svg('checkCircle', { size: 12, color: '#10b981' }) + ' Активний</span>' 
                     : (isExpired 
                         ? '<span class="status-badge muted">' + LoopIcons.svg('clock', { size: 12, color: '#94a3b8' }) + ' Термін сплив</span>' 
-                        : '<span class="status-badge" style="background: rgba(100,116,139,0.15); color: #64748b;">' + LoopIcons.svg('ban', { size: 12, color: '#64748b' }) + ' Знято адміном</span>');
+                        : '<span class="status-badge" style="background: rgba(100,116,139,0.15); color: #64748b;">' + LoopIcons.svg('ban', { size: 12, color: '#64748b' }) + ' Знято</span>');
 
-                const pageLabel = a.targetPage === 'home' ? LoopIcons.svg('home', { size: 13 }) + ' Каталог / Головна' : (a.targetPage === 'details' ? LoopIcons.svg('package', { size: 13 }) + ' Товар' : (a.targetPage === 'services' ? LoopIcons.svg('wrench', { size: 13 }) + ' Послуги' : LoopIcons.svg('globe', { size: 13 }) + ' Всі сторінки'));
-                const placeLabel = a.placement === 'sidebar_both' ? LoopIcons.svg('sliders', { size: 13 }) + ' Оба боки (Симетричний Skyscraper)' : (a.placement === 'sidebar_right' ? LoopIcons.svg('arrowRight', { size: 13 }) + ' Справа (Skyscraper)' : (a.placement === 'sidebar_left' ? '<span style="display:inline-flex;transform:rotate(180deg);">' + LoopIcons.svg('arrowRight', { size: 13 }) + '</span> Зліва (Skyscraper)' : (a.placement === 'catalog' ? LoopIcons.svg('tag', { size: 13 }) + ' У каталозі' : (a.placement === 'modal' ? LoopIcons.svg('sparkles', { size: 13 }) + ' Модальне вікно' : LoopIcons.svg('megaphone', { size: 13 }) + ' Верхній банер'))));
+                const placeLabel = a.placement === 'catalog' ? '🖼️ Каталог' : (a.placement === 'modal' ? '💬 Попап' : '📌 Шапка сайту');
 
                 const expiresLabel = a.expiresAt 
                     ? new Date(a.expiresAt).toLocaleString('uk-UA', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' })
-                    : LoopIcons.svg('clock', { size: 13 }) + ' Безстроково';
+                    : '♾️ Безстроково';
 
                 return `
                     <tr style="${!isActive ? 'opacity: 0.65;' : ''}">
@@ -4099,16 +4304,20 @@ async function loadAnnouncementsList() {
                             <div style="font-size: 0.85rem; color: var(--text-muted); max-width: 380px; word-break: break-word;">${escapeHtml(a.message)}</div>
                             ${a.actionUrl ? `<div style="font-size: 0.75rem; margin-top: 4px;"><a href="${escapeHtml(a.actionUrl)}" target="_blank" style="color: #2563eb; font-weight: 700; display:inline-flex; align-items:center; gap:4px;">${LoopIcons.svg('link', { size: 12, color: '#2563eb' })} ${escapeHtml(a.actionText || 'Перейти')}</a></div>` : ''}
                         </td>
-                        <td><span style="font-weight: 700; font-size: 0.82rem;">${pageLabel}</span></td>
+                        <td><span style="font-weight: 700; font-size: 0.82rem;">Всі сторінки</span></td>
                         <td><span style="font-weight: 700; font-size: 0.82rem;">${placeLabel}</span></td>
                         <td><span style="font-size: 0.8rem; color: var(--text-muted);">${expiresLabel}</span></td>
                         <td>${statusBadge}</td>
                         <td style="text-align: right; white-space: nowrap;">
                             ${isActive ? `
-                                <button type="button" class="btn-action warning" onclick="handleDeactivateAnnouncement(${a.id})" title="Зняти з показу на сайті" style="padding: 4px 10px; font-weight: 700; font-size: 0.78rem;">
+                                <button type="button" class="btn-action warning" onclick="handleDeactivateAnnouncement(${a.id})" title="Зняти з показу на сайті" style="padding: 4px 10px; font-weight: 700; font-size: 0.78rem; margin-right: 4px;">
                                     ${LoopIcons.svg('ban', { size: 13 })} Зняти
                                 </button>
-                            ` : ''}
+                            ` : `
+                                <button type="button" class="btn-action primary" onclick="handleActivateAnnouncement(${a.id})" title="Увімкнути знову на сайті" style="padding: 4px 10px; font-weight: 700; font-size: 0.78rem; margin-right: 4px;">
+                                    ${LoopIcons.svg('checkCircle', { size: 13 })} Увімкнути
+                                </button>
+                            `}
                             <button type="button" class="btn-action danger" onclick="handleDeleteAnnouncementPermanent(${a.id})" title="Видалити назавжди" style="padding: 4px 8px; font-weight: 700; font-size: 0.78rem;">
                                 ${LoopIcons.svg('trash', { size: 14 })}
                             </button>
@@ -4169,24 +4378,45 @@ async function loadAnnouncementsList() {
         window.handleSetAnnouncement = handleSetAnnouncement;
 
         async function handleDeactivateAnnouncement(id) {
-            const confirmed = await LoopDialog.confirm(`Зняти оголошення #${id} з показу на сайті?`, "Деактивація");
+            const confirmed = await LoopDialog.confirm(id ? `Зняти оголошення #${id} з показу на сайті?` : "Зняти активний банер з сайту?", "Деактивація банера");
             if (!confirmed) return;
 
             try {
-                const res = await adminFetch(`/api/admin/announcement/${id}`, {
+                const res = await adminFetch(`/api/admin/announcement/${id || 0}`, {
                     method: 'DELETE'
                 });
                 if (res.ok) {
-                    LoopToast.info(`Оголошення #${id} деактивовано`);
+                    LoopToast.info(`Банер ${id ? '#' + id : ''} знято з сайту`);
                     loadAnnouncementsList();
                 } else {
-                    LoopToast.error("Не вдалося деактивувати");
+                    LoopToast.error("Не вдалося деактивувати банер");
                 }
             } catch(e) {
                 LoopToast.error("Помилка сервера");
             }
         }
         window.handleDeactivateAnnouncement = handleDeactivateAnnouncement;
+
+        async function handleActivateAnnouncement(id) {
+            const confirmed = await LoopDialog.confirm(`Активувати та показати банер #${id} на сайті?`, "Активація банера");
+            if (!confirmed) return;
+
+            try {
+                const res = await adminFetch(`/api/admin/announcement/${id}/activate`, {
+                    method: 'POST'
+                });
+                if (res.ok) {
+                    LoopToast.success(`Банер #${id} успішно активовано на сайті!`);
+                    loadAnnouncementsList();
+                } else {
+                    const err = await res.json().catch(() => ({}));
+                    LoopToast.error(err.error || "Не вдалося активувати банер");
+                }
+            } catch(e) {
+                LoopToast.error("Помилка сервера");
+            }
+        }
+        window.handleActivateAnnouncement = handleActivateAnnouncement;
 
         async function handleDeleteAnnouncementPermanent(id) {
             const confirmed = await LoopDialog.confirm(`Видалити оголошення #${id} назавжди з бази даних?`, "Видалення");

@@ -2074,7 +2074,7 @@
                             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
                             <span id="btnCallSellerText">Показати номер</span>
                         </a>
-                        <button type="button" class="btn-header-action" onclick="openReviewModal()" title="Оцінити роботу автора">
+                        <button type="button" id="btnRateSellerChat" class="btn-header-action" onclick="openReviewModal()" title="Оцінити роботу автора">
                             <svg width="15" height="15" viewBox="0 0 24 24" fill="#f59e0b" stroke="#f59e0b" stroke-width="1.5"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
                             <span>Оцінити</span>
                         </button>
@@ -2950,6 +2950,8 @@
                 if (statusTextEl) statusTextEl.innerText = "Офіційний зв'язок • Захист угод та допомога";
                 const profileBtn = document.getElementById('btnSellerProfile');
                 if (profileBtn) profileBtn.style.display = 'none';
+                const rateBtn = document.getElementById('btnRateSellerChat');
+                if (rateBtn) rateBtn.style.display = 'none';
                 if (nameLink) {
                     nameLink.removeAttribute('href');
                     nameLink.style.cursor = 'default';
@@ -2961,6 +2963,8 @@
                     profileBtn.style.display = 'inline-flex';
                     profileBtn.href = `/seller.html?id=${partnerId}`;
                 }
+                const rateBtn = document.getElementById('btnRateSellerChat');
+                if (rateBtn) rateBtn.style.display = 'inline-flex';
             }
             document.getElementById('headerActions').style.display = 'flex';
 
@@ -4006,6 +4010,12 @@
         // ВІДГУКИ ТА МОДАЛКА
         function openReviewModal() {
             if (!activeReceiverId) return;
+            if (Number(activeReceiverId) === 1) {
+                if (typeof LoopToast !== 'undefined') {
+                    LoopToast.info("Служба підтримки є офіційним сервісним каналом платформи та не підлягає оцінюванню через відгуки продавців.");
+                }
+                return;
+            }
             document.getElementById('reviewModal').style.display = 'flex';
         }
 

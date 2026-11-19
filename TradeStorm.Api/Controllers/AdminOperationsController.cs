@@ -392,6 +392,37 @@ public class AdminOperationsController : ControllerBase
         return Ok(new { message = "Оголошення видалено" });
     }
 
+    // 3.2 ПОВТОРНО АКТИВУВАТИ ОГОЛОШЕННЯ
+    [HttpPost("announcement/{id}/activate")]
+    [Authorize(Roles = UserRoles.Admin)]
+    public async Task<IActionResult> ActivateAnnouncement(int id)
+    {
+        var banner = await _context.SiteAnnouncements.FindAsync(id);
+        if (banner == null) return NotFound(new { error = "Оголошення не знайдено" });
+
+        bool isAd = banner.Type == "promo" || (banner.Placement != null && (banner.Placement.StartsWith("sidebar") || banner.Placement == "catalog"));
+        if (isAd)
+        {
+            var oldAds = await _context.SiteAnnouncements
+                .Where(a => a.IsActive && (a.Type == "promo" || (a.Placement != null && a.Placement.StartsWith("sidebar")) || a.Placement == "catalog"))
+                .ToListAsync();
+            foreach (var old in oldAds) old.IsActive = false;
+        }
+        else
+        {
+            var oldInfo = await _context.SiteAnnouncements
+                .Where(a => a.IsActive && a.Type != "promo" && (a.Placement == null || (!a.Placement.StartsWith("sidebar") && a.Placement != "catalog")))
+                .ToListAsync();
+            foreach (var old in oldInfo) old.IsActive = false;
+        }
+
+        banner.IsActive = true;
+        await _context.SaveChangesAsync();
+        InvalidateAnnouncementCache();
+        await LogAuditAsync("ActivateAnnouncement", "Announcement", id, $"Оголошення #{id} повторно активовано на сайті");
+        return Ok(new { message = $"Оголошення #{id} активовано на сайті", id });
+    }
+
     // 4. МАСОВА СИСТЕМНА РОЗСИЛКА (BROADCAST)
     [HttpPost("broadcast")]
     [Authorize(Roles = UserRoles.Admin)]
