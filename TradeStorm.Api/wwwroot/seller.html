@@ -1201,6 +1201,11 @@
             }
             targetSellerId = parseInt(sellerIdParam);
 
+            if (targetSellerId === 1) {
+                window.location.href = '/messages.html';
+                return;
+            }
+
             // Якщо це власний профіль — перенаправляємо на Мій профіль
             if (token) {
                 const userData = parseJwt(token);

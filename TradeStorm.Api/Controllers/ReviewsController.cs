@@ -23,6 +23,17 @@ public class ReviewsController : ControllerBase
     [AllowAnonymous]
     public async Task<IActionResult> GetUserReviews(int userId)
     {
+        if (userId == 1)
+        {
+            return Ok(new
+            {
+                averageRating = 0.0,
+                totalReviews = 0,
+                verifiedReviewsCount = 0,
+                reviews = new List<object>()
+            });
+        }
+
         try
         {
             var reviews = await _context.Reviews
@@ -132,6 +143,11 @@ public class ReviewsController : ControllerBase
             if (targetUser == null)
             {
                 return NotFound(new { error = "Користувача не знайдено" });
+            }
+
+            if (targetUser.Role == UserRoles.Admin || targetUser.Id == 1)
+            {
+                return BadRequest(new { error = "Служба підтримки є офіційним сервісним каналом платформи та не підлягає оцінюванню через відгуки продавців." });
             }
 
             if (dto.Rating < 1 || dto.Rating > 5)

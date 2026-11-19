@@ -771,14 +771,14 @@ using (var scope = app.Services.CreateScope())
 
     if (!isTestingApp)
     {
-        // Автоматичне забезпечення системних акаунтів (Єдиний головний суперадміністратор ID 30)
+        // Автоматичне забезпечення системних акаунтів (Єдиний головний суперадміністратор ID 1)
         try
         {
             var passwordHasher = new Microsoft.AspNetCore.Identity.PasswordHasher<TradeStorm.Api.Models.User>();
 
-            // 1. ЄДИНИЙ ГОЛОВНИЙ СИСТЕМНИЙ СУПЕРАДМІНІСТРАТОР (ID 30)
+            // 1. ЄДИНИЙ ГОЛОВНИЙ СИСТЕМНИЙ СУПЕРАДМІНІСТРАТОР (ID 1: admin.root@loopmarket.internal)
             var adminEmail = "admin.root@loopmarket.internal";
-            var rootAdmin = db.Users.FirstOrDefault(u => u.Id == 30) ?? db.Users.FirstOrDefault(u => u.Email.ToLower() == adminEmail);
+            var rootAdmin = db.Users.FirstOrDefault(u => u.Id == 1) ?? db.Users.FirstOrDefault(u => u.Email.ToLower() == adminEmail);
             if (rootAdmin != null)
             {
                 bool modified = false;
@@ -801,13 +801,13 @@ using (var scope = app.Services.CreateScope())
                 if (modified)
                 {
                     db.SaveChanges();
-                    Console.WriteLine("👑 Оновлено та закріплено єдиного головного суперадміністратора (ID 30: admin.root@loopmarket.internal).");
+                    Console.WriteLine("👑 Оновлено та закріплено єдиного головного суперадміністратора (ID 1: admin.root@loopmarket.internal).");
                 }
             }
 
-            // 2. Нікіта Жиденко (ID 1 — Продавець із закріпленими оголошеннями)
+            // 2. Нікіта Жиденко (ID 30 — Продавець із закріпленими оголошеннями)
             var nikitaEmail = "nikitazhidenko@gmail.com";
-            var nikitaUser = db.Users.FirstOrDefault(u => u.Id == 1) ?? db.Users.FirstOrDefault(u => u.Email.ToLower() == nikitaEmail);
+            var nikitaUser = db.Users.FirstOrDefault(u => u.Id == 30) ?? db.Users.FirstOrDefault(u => u.Email.ToLower() == nikitaEmail);
             if (nikitaUser != null)
             {
                 bool modNikita = false;
@@ -821,12 +821,12 @@ using (var scope = app.Services.CreateScope())
                 if (modNikita)
                 {
                     db.SaveChanges();
-                    Console.WriteLine("👤 Оновлено акаунт автора оголошень Нікіти Жиденка (ID 1: nikitazhidenko@gmail.com).");
+                    Console.WriteLine("👤 Оновлено акаунт автора оголошень Нікіти Жиденка (ID 30: nikitazhidenko@gmail.com).");
                 }
             }
 
-            // 3. Гарантія: В системі рівно один Admin (тільки ID 30)
-            var otherAdmins = db.Users.Where(u => u.Role == TradeStorm.Api.Models.UserRoles.Admin && u.Id != 30).ToList();
+            // 3. Гарантія: В системі рівно один Admin (тільки ID 1)
+            var otherAdmins = db.Users.Where(u => u.Role == TradeStorm.Api.Models.UserRoles.Admin && u.Id != 1).ToList();
             if (otherAdmins.Any())
             {
                 foreach (var oa in otherAdmins)
@@ -834,7 +834,7 @@ using (var scope = app.Services.CreateScope())
                     oa.Role = TradeStorm.Api.Models.UserRoles.Seller;
                 }
                 db.SaveChanges();
-                Console.WriteLine($"🛡️ Скинуто ролі зайвих адміністраторів: єдиним залишається лише ID 30.");
+                Console.WriteLine($"🛡️ Скинуто ролі зайвих адміністраторів: єдиним залишається лише ID 1.");
             }
         }
         catch (Exception ex)

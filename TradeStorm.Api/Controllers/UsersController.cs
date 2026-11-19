@@ -2376,25 +2376,23 @@ public class UsersController : ControllerBase
         var bannedUsersCount = await _context.Users.CountAsync(u => u.IsBanned);
 
         var totalTurnover = await _context.Orders.Where(o => o.Status == "Completed").SumAsync(o => (decimal?)o.TotalPrice) ?? 0;
-
-
+        var escrowHold = await _context.Orders.Where(o => o.Status == "Paid" || o.Status == "Processing" || o.Status == "Shipped").SumAsync(o => (decimal?)o.TotalPrice) ?? 0;
+        var disputeOrdersCount = await _context.Orders.CountAsync(o => o.Status == "Disputed" || o.Status == "Refunded");
+        var draftListingsCount = await _context.Listings.CountAsync(l => l.Status == "Draft");
+        var activeListingsCount = await _context.Listings.CountAsync(l => l.Status == "Active");
 
         return Ok(new AdminStatsDto
-
         {
-
             TotalUsers = totalUsers,
-
             TotalListings = totalListings,
-
             TotalOrders = totalOrders,
-
             PendingComplaints = pendingComplaints,
-
             BannedUsersCount = bannedUsersCount,
-
-            TotalTurnover = totalTurnover
-
+            TotalTurnover = totalTurnover,
+            EscrowHold = escrowHold,
+            DisputeOrdersCount = disputeOrdersCount,
+            DraftListingsCount = draftListingsCount,
+            ActiveListingsCount = activeListingsCount
         });
 
     }
@@ -2431,12 +2429,12 @@ public class UsersController : ControllerBase
 
         if (user == null) return NotFound(new { error = "Користувача не знайдено" });
 
-        if (user.Id == 30 || string.Equals(user.Email, "admin.root@loopmarket.internal", StringComparison.OrdinalIgnoreCase))
+        if (user.Id == 1 || string.Equals(user.Email, "admin.root@loopmarket.internal", StringComparison.OrdinalIgnoreCase))
         {
             return BadRequest(new { error = "Роль головного адміністратора (ID 30) неможливо змінити. Він закріплений назавжди." });
         }
 
-        if (dto.Role == UserRoles.Admin && user.Id != 30)
+        if (dto.Role == UserRoles.Admin && user.Id != 1)
         {
             return BadRequest(new { error = "В системі може бути лише один головний адміністратор (ID 30)." });
         }
@@ -3252,55 +3250,51 @@ public class UsersController : ControllerBase
 
 
     [HttpGet("public/{id}")]
-
     [AllowAnonymous]
-
     public async Task<IActionResult> GetPublicProfile(int id)
-
     {
-
         var user = await _context.Users.AsNoTracking().FirstOrDefaultAsync(u => u.Id == id);
-
         if (user == null) return NotFound(new { error = "Користувача не знайдено" });
 
+        var callerIdStr = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        bool isCallerAdmin = User.IsInRole(UserRoles.Admin) || (int.TryParse(callerIdStr, out int cId) && cId == 1);
 
+        if ((user.Id == 1 || user.Role == UserRoles.Admin) && !isCallerAdmin)
+        {
+            return Ok(new
+            {
+                id = user.Id,
+                firstName = "Служба підтримки",
+                lastName = "LoopMarket",
+                role = "Support",
+                avatarUrl = "/images/logo-badge.png",
+                bio = "Офіційна служба підтримки та безпеки платформи LoopMarket. З усіх питань звертайтесь у чат підтримки.",
+                phoneNumber = (string?)null,
+                isPhoneVerified = true,
+                completedServicesCount = 0,
+                isPremium = false,
+                premiumPlan = (string?)null
+            });
+        }
 
         var completedServices = await _context.Orders
-
             .AsNoTracking()
-
             .CountAsync(o => o.SellerId == id && o.Status == "Completed");
 
-
-
         return Ok(new
-
         {
-
             id = user.Id,
-
             firstName = user.FirstName,
-
             lastName = user.LastName,
-
             role = user.Role,
-
             avatarUrl = user.AvatarUrl,
-
             bio = user.Bio,
-
             phoneNumber = PhoneNumberHelper.Normalize(user.PhoneNumber),
-
             isPhoneVerified = user.IsPhoneVerified,
-
             completedServicesCount = completedServices,
-
             isPremium = user.Role == UserRoles.Admin || (user.IsPremium && (!user.PremiumUntil.HasValue || user.PremiumUntil.Value > DateTime.UtcNow)),
-
             premiumPlan = user.PremiumPlan
-
         });
-
     }
 
 
@@ -3626,43 +3620,43 @@ public class UsersController : ControllerBase
 
 
     [HttpGet("{id}")]
-
     [Authorize]
-
     public async Task<IActionResult> GetUserById(int id)
-
     {
-
         var user = await _context.Users.FindAsync(id);
-
         if (user == null) return NotFound();
 
+        var callerIdStr = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        bool isCallerAdmin = User.IsInRole(UserRoles.Admin) || (int.TryParse(callerIdStr, out int cId) && cId == 1);
 
+        if ((user.Id == 1 || user.Role == UserRoles.Admin) && !isCallerAdmin)
+        {
+            return Ok(new
+            {
+                id = user.Id,
+                firstName = "Служба підтримки",
+                lastName = "LoopMarket",
+                email = "support@loopmarket.internal",
+                role = "Support",
+                avatarUrl = "/images/logo-badge.png",
+                bio = "Офіційна служба підтримки платформи LoopMarket.",
+                telegramChatId = (long?)null,
+                receiveTelegramNotifications = false
+            });
+        }
 
         return Ok(new
-
         {
-
             id = user.Id,
-
             firstName = user.FirstName,
-
             lastName = user.LastName,
-
             email = user.Email,
-
             role = user.Role,
-
             avatarUrl = user.AvatarUrl,
-
             bio = user.Bio,
-
             telegramChatId = user.TelegramChatId,
-
             receiveTelegramNotifications = user.ReceiveTelegramNotifications
-
         });
-
     }
 
 
