@@ -55,13 +55,18 @@
             transition: background-color 0.4s ease, color 0.4s ease, border-color 0.4s ease, box-shadow 0.4s ease;
         }
 
+        html {
+            overflow-x: hidden;
+            width: 100%;
+            max-width: 100vw;
+        }
+
         body {
             background-color: var(--bg-color);
             background-image: 
                 radial-gradient(ellipse 80% 50% at 50% -10%, rgba(37, 99, 235, 0.08), transparent 70%),
                 radial-gradient(ellipse 60% 50% at 100% 100%, rgba(16, 185, 129, 0.06), transparent 60%),
-                radial-gradient(ellipse 50% 40% at 0% 50%, rgba(99, 102, 241, 0.04), transparent 60%),
-                
+                radial-gradient(ellipse 50% 40% at 0% 50%, rgba(99, 102, 241, 0.04), transparent 60%);
             background-repeat: no-repeat;
             background-size: cover;
             background-attachment: fixed;
@@ -69,6 +74,9 @@
             min-height: 100vh;
             display: flex;
             flex-direction: column;
+            overflow-x: hidden;
+            width: 100%;
+            max-width: 100vw;
             transition: background-color 0.3s ease, color 0.3s ease;
         }
 
@@ -77,19 +85,21 @@
             background-image: 
                 radial-gradient(ellipse 80% 50% at 50% -10%, rgba(37, 99, 235, 0.14), transparent 70%),
                 radial-gradient(ellipse 60% 50% at 100% 100%, rgba(16, 185, 129, 0.08), transparent 60%),
-                radial-gradient(ellipse 50% 40% at 0% 50%, rgba(99, 102, 241, 0.06), transparent 60%),
-                
+                radial-gradient(ellipse 50% 40% at 0% 50%, rgba(99, 102, 241, 0.06), transparent 60%);
             background-repeat: no-repeat;
             background-size: cover;
-            background-attachment: fixed;
-            background-image: 
-            background-repeat: repeat;
-            background-size: 800px auto;
             background-attachment: fixed;
             color: var(--text-main);
             min-height: 100vh;
             display: flex;
             flex-direction: column;
+        }
+
+        .profile-content {
+            min-width: 0;
+            width: 100%;
+            max-width: 100%;
+            box-sizing: border-box;
         }
 
         header {
@@ -1025,13 +1035,56 @@
 
                 /* SMARTPHONES & MOBILE SCREENS (<= 768px) */
         @media (max-width: 768px) {
+            html, body {
+                overflow-x: hidden !important;
+                max-width: 100vw !important;
+                width: 100% !important;
+            }
+
             body {
                 padding-bottom: 96px !important;
             }
 
             header {
-                padding: 0 14px !important;
-                height: 60px !important;
+                padding: 0 12px !important;
+                height: 58px !important;
+                width: 100% !important;
+                max-width: 100vw !important;
+                box-sizing: border-box !important;
+            }
+
+            .header-content {
+                gap: 8px !important;
+                width: 100% !important;
+                max-width: 100% !important;
+                box-sizing: border-box !important;
+            }
+
+            .logo {
+                font-size: 1.18rem !important;
+                gap: 6px !important;
+            }
+
+            .logo span {
+                font-size: 1.18rem !important;
+            }
+
+            .logo-circle {
+                width: 32px !important;
+                height: 32px !important;
+                min-width: 32px !important;
+                min-height: 32px !important;
+                font-size: 0.95rem !important;
+            }
+
+            .loop-logo-sub-badge {
+                padding: 2px 6px !important;
+                font-size: 0.62rem !important;
+                margin-left: 4px !important;
+            }
+
+            .nav-actions {
+                gap: 6px !important;
             }
 
             .nav-actions .nav-link,
@@ -1040,16 +1093,47 @@
                 display: none !important;
             }
 
+            .btn-icon {
+                width: 34px !important;
+                height: 34px !important;
+                min-width: 34px !important;
+                padding: 0 !important;
+            }
+
+            /* Notification Dropdown Mobile Overlay */
+            .notif-dropdown, .notifications-dropdown {
+                position: fixed !important;
+                top: 62px !important;
+                left: 10px !important;
+                right: 10px !important;
+                width: auto !important;
+                max-width: calc(100vw - 20px) !important;
+                border-radius: 14px !important;
+                z-index: 9999 !important;
+                box-shadow: 0 16px 40px rgba(0, 0, 0, 0.4) !important;
+            }
+
+            /* Main Layout Stack */
             main {
-                grid-template-columns: 1fr !important;
-                margin: 12px auto 20px !important;
+                display: flex !important;
+                flex-direction: column !important;
+                width: 100% !important;
+                max-width: 100vw !important;
+                margin: 10px 0 20px 0 !important;
                 padding: 0 12px 30px !important;
                 gap: 16px !important;
+                box-sizing: border-box !important;
+                min-width: 0 !important;
+                overflow-x: hidden !important;
             }
 
             /* COMPACT MOBILE HERO CARD FOR PROFILE */
             .profile-sidebar {
                 position: static !important;
+                width: 100% !important;
+                max-width: 100% !important;
+                min-width: 0 !important;
+                box-sizing: border-box !important;
                 padding: 16px 14px !important;
                 border-radius: 18px !important;
                 margin-bottom: 0 !important;
@@ -1062,6 +1146,9 @@
                 align-items: center !important;
                 gap: 14px !important;
                 margin-bottom: 6px !important;
+                width: 100% !important;
+                min-width: 0 !important;
+                box-sizing: border-box !important;
             }
 
             .avatar-wrapper {
@@ -1114,6 +1201,7 @@
             .profile-info {
                 flex: 1 !important;
                 min-width: 0 !important;
+                overflow: hidden !important;
             }
 
             .profile-info h1 {
@@ -1138,11 +1226,16 @@
                 grid-template-columns: repeat(4, 1fr) !important;
                 gap: 6px !important;
                 margin: 10px 0 !important;
+                width: 100% !important;
+                box-sizing: border-box !important;
             }
 
             .stat-pill {
-                padding: 7px 3px !important;
+                padding: 7px 2px !important;
                 border-radius: 10px !important;
+                min-width: 0 !important;
+                box-sizing: border-box !important;
+                text-align: center !important;
             }
 
             .stat-num {
@@ -1151,32 +1244,154 @@
 
             .stat-lbl {
                 font-size: 0.62rem !important;
+                white-space: nowrap !important;
+                overflow: hidden !important;
+                text-overflow: ellipsis !important;
+            }
+
+            .profile-actions-row {
+                display: flex !important;
+                gap: 8px !important;
+                width: 100% !important;
+                box-sizing: border-box !important;
+            }
+
+            .btn-profile-settings, .btn-profile-logout {
+                min-width: 0 !important;
+                box-sizing: border-box !important;
+                padding: 9px 8px !important;
+                font-size: 0.82rem !important;
+            }
+
+            /* PROFILE CONTENT CONTAINER */
+            .profile-content {
+                width: 100% !important;
+                max-width: 100% !important;
+                min-width: 0 !important;
+                box-sizing: border-box !important;
             }
 
             /* TABS ON MOBILE */
             .tabs {
                 margin-bottom: 14px !important;
-                padding-bottom: 10px !important;
-                gap: 6px !important;
+                padding: 4px 2px 10px 2px !important;
+                gap: 8px !important;
                 display: flex !important;
-                flex-wrap: wrap !important;
+                flex-wrap: nowrap !important;
+                overflow-x: auto !important;
+                -webkit-overflow-scrolling: touch !important;
+                scrollbar-width: none !important;
+                width: 100% !important;
+                max-width: 100% !important;
+                min-width: 0 !important;
+                box-sizing: border-box !important;
+            }
+            .tabs::-webkit-scrollbar {
+                display: none !important;
             }
 
             .tab {
                 padding: 8px 14px !important;
                 font-size: 0.84rem !important;
                 white-space: nowrap !important;
-                flex-shrink: 0 !important;
+                flex: 0 0 auto !important;
+            }
+
+            /* SUBSCRIPTION TAB ON MOBILE */
+            .sub-header-box {
+                padding: 16px 14px !important;
+                border-radius: 16px !important;
+                margin-bottom: 16px !important;
+                box-sizing: border-box !important;
+                width: 100% !important;
+            }
+            .sub-header-box h2 {
+                font-size: 1.25rem !important;
+                line-height: 1.3 !important;
+            }
+            .sub-live-pill {
+                width: 100% !important;
+                min-width: 100% !important;
+                margin-top: 10px !important;
+                padding: 12px 14px !important;
+                box-sizing: border-box !important;
+            }
+            .sub-card-box, .sub-help-box {
+                padding: 16px 14px !important;
+                border-radius: 16px !important;
+                margin-bottom: 16px !important;
+                box-sizing: border-box !important;
+                width: 100% !important;
+            }
+            .sub-pillars-grid {
+                grid-template-columns: 1fr !important;
+                gap: 12px !important;
+                margin-bottom: 14px !important;
+                width: 100% !important;
+                box-sizing: border-box !important;
+            }
+            .sub-roi-box {
+                padding: 12px 14px !important;
+                border-radius: 12px !important;
+                gap: 10px !important;
+                box-sizing: border-box !important;
+                width: 100% !important;
+            }
+            .sub-pricing-grid {
+                grid-template-columns: 1fr !important;
+                gap: 14px !important;
+                width: 100% !important;
+                box-sizing: border-box !important;
+            }
+            .sub-pricing-grid > div {
+                padding: 18px 14px !important;
+                border-radius: 16px !important;
+                box-sizing: border-box !important;
+                width: 100% !important;
+            }
+            .sub-pricing-grid ul {
+                gap: 8px !important;
+                margin-bottom: 16px !important;
+            }
+            .sub-pricing-grid ul li {
+                font-size: 0.8rem !important;
+                line-height: 1.35 !important;
+            }
+            .sub-pricing-grid a {
+                width: 100% !important;
+                box-sizing: border-box !important;
+                text-align: center !important;
+                justify-content: center !important;
+                font-size: 0.82rem !important;
+                padding: 11px 10px !important;
+            }
+            .sub-action-btn-row {
+                flex-direction: column !important;
+                gap: 8px !important;
+                width: 100% !important;
+                box-sizing: border-box !important;
+            }
+            .sub-action-btn-row a {
+                width: 100% !important;
+                justify-content: center !important;
+                text-align: center !important;
+                box-sizing: border-box !important;
+                font-size: 0.82rem !important;
+                padding: 11px 12px !important;
             }
 
             /* COMMERCE GRID ON MOBILE */
             .listings-grid {
-                grid-template-columns: repeat(2, 1fr) !important;
+                grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
                 gap: 10px !important;
+                width: 100% !important;
+                box-sizing: border-box !important;
             }
 
             .card {
                 border-radius: 14px !important;
+                min-width: 0 !important;
+                box-sizing: border-box !important;
             }
 
             .card-img-wrapper {
@@ -1185,10 +1400,11 @@
 
             .card-info, .card-content {
                 padding: 10px 8px !important;
+                box-sizing: border-box !important;
             }
 
             .card-title {
-                font-size: 0.88rem !important;
+                font-size: 0.86rem !important;
                 line-height: 1.35 !important;
                 min-height: 2.7em !important;
                 max-height: 2.85em !important;
@@ -1203,70 +1419,213 @@
             }
 
             .card-price {
-                font-size: 1rem !important;
+                font-size: 0.98rem !important;
                 margin-bottom: 6px !important;
             }
 
             .card-actions {
                 display: flex !important;
-                gap: 6px !important;
+                gap: 5px !important;
                 width: 100% !important;
-                flex-direction: row !important;
+                flex-direction: column !important;
+                box-sizing: border-box !important;
             }
 
             .btn-edit, .btn-delete {
-                flex: 1 1 0 !important;
+                width: 100% !important;
                 padding: 7px 4px !important;
-                font-size: 0.78rem !important;
+                font-size: 0.76rem !important;
                 white-space: nowrap !important;
                 min-width: 0 !important;
+                text-align: center !important;
+                justify-content: center !important;
+                box-sizing: border-box !important;
             }
 
             /* SETTINGS TAB ADAPTIVE */
             .settings-box {
-                padding: 18px 16px !important;
+                padding: 16px 14px !important;
                 border-radius: 16px !important;
+                width: 100% !important;
+                box-sizing: border-box !important;
             }
 
             .settings-header-box {
-                padding-bottom: 14px !important;
-                margin-bottom: 18px !important;
+                padding-bottom: 12px !important;
+                margin-bottom: 16px !important;
             }
 
             .settings-header-box h2 {
-                font-size: 1.25rem !important;
+                font-size: 1.2rem !important;
             }
 
             .settings-grid-row {
                 grid-template-columns: 1fr !important;
-                gap: 14px !important;
+                gap: 12px !important;
+                width: 100% !important;
             }
 
             .settings-security-cards {
                 grid-template-columns: 1fr !important;
-                gap: 14px !important;
+                gap: 12px !important;
+                width: 100% !important;
+            }
+
+            .tg-notif-card {
+                padding: 12px 14px !important;
+                gap: 10px !important;
+                border-radius: 12px !important;
+                box-sizing: border-box !important;
+                width: 100% !important;
+            }
+
+            .tg-notif-title {
+                font-size: 0.88rem !important;
+            }
+
+            .tg-notif-desc {
+                font-size: 0.78rem !important;
             }
 
             .btn-submit {
                 width: 100% !important;
                 min-width: 0 !important;
+                box-sizing: border-box !important;
             }
 
             .row {
                 grid-template-columns: 1fr !important;
                 gap: 12px !important;
+                width: 100% !important;
             }
 
             .form-group {
                 margin-bottom: 14px !important;
+                width: 100% !important;
+                box-sizing: border-box !important;
             }
 
-/* Stats and analytics grids handled by dedicated responsive classes */
+            .modern-input {
+                width: 100% !important;
+                box-sizing: border-box !important;
+            }
+
+            /* ORDERS TAB ADAPTIVE */
+            .order-content-grid {
+                grid-template-columns: 70px minmax(0, 1fr) !important;
+                gap: 10px !important;
+            }
+
+            .order-card-price-box {
+                grid-column: 1 / -1 !important;
+                text-align: left !important;
+                display: flex !important;
+                justify-content: space-between !important;
+                align-items: center !important;
+                padding: 10px 12px !important;
+                box-sizing: border-box !important;
+            }
+
+            .order-subtabs-row {
+                gap: 8px !important;
+                margin-bottom: 14px !important;
+                width: 100% !important;
+            }
+
+            .btn-order-subtab {
+                padding: 8px 12px !important;
+                font-size: 0.8rem !important;
+                flex: 1 1 calc(50% - 8px) !important;
+                text-align: center !important;
+                box-sizing: border-box !important;
+            }
+
+            .order-actions-row {
+                flex-direction: column !important;
+                gap: 8px !important;
+                width: 100% !important;
+            }
+
+            .order-actions-row button, .order-actions-row a {
+                width: 100% !important;
+                text-align: center !important;
+                justify-content: center !important;
+                box-sizing: border-box !important;
+            }
+
+            .settings-gdpr-box {
+                padding: 16px 14px !important;
+            }
+
+            .settings-gdpr-box button {
+                width: 100% !important;
+                justify-content: center !important;
+            }
+
+            .modal-box {
+                width: calc(100vw - 24px) !important;
+                max-width: calc(100vw - 24px) !important;
+                padding: 20px 14px !important;
+                box-sizing: border-box !important;
+                margin: 12px auto !important;
+            }
+
+            .modal-actions {
+                flex-direction: column !important;
+                gap: 8px !important;
+                width: 100% !important;
+            }
+
+            .modal-actions button, .modal-actions a {
+                width: 100% !important;
+                box-sizing: border-box !important;
+                text-align: center !important;
+                justify-content: center !important;
+            }
+
+            /* SERVICES & ANALYTICS STATS GRIDS */
+            .services-stats-grid, .analytics-stats-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+                gap: 8px !important;
+                margin-bottom: 16px !important;
+                width: 100% !important;
+                box-sizing: border-box !important;
+            }
+
+            .services-stat-card, .analytics-stat-card {
+                padding: 12px 10px !important;
+                border-radius: 12px !important;
+                min-width: 0 !important;
+                box-sizing: border-box !important;
+            }
+
+            .services-header-row {
+                flex-direction: column !important;
+                align-items: stretch !important;
+                gap: 10px !important;
+                width: 100% !important;
+            }
+
+            .btn-add-service {
+                width: 100% !important;
+                text-align: center !important;
+                justify-content: center !important;
+                box-sizing: border-box !important;
+            }
+
+            .analytics-top-card, .reviews-container {
+                padding: 16px 12px !important;
+                border-radius: 14px !important;
+                box-sizing: border-box !important;
+                width: 100% !important;
+            }
 
             /* FOOTER ON MOBILE */
             footer {
                 padding: 24px 14px !important;
                 margin-bottom: 60px !important;
+                width: 100% !important;
+                box-sizing: border-box !important;
             }
 
             .footer-content {
@@ -1276,10 +1635,48 @@
             }
         }
 
+        /* EXTRA NARROW MOBILE (<= 480px) */
+        @media (max-width: 480px) {
+            .profile-sidebar-top-row {
+                gap: 10px !important;
+            }
+            .avatar-wrapper {
+                width: 68px !important;
+                height: 68px !important;
+                min-width: 68px !important;
+                min-height: 68px !important;
+            }
+            .avatar {
+                font-size: 1.6rem !important;
+            }
+            .profile-info h1 {
+                font-size: 1.15rem !important;
+            }
+            .profile-stats-grid {
+                grid-template-columns: repeat(4, 1fr) !important;
+                gap: 4px !important;
+            }
+            .stat-num {
+                font-size: 0.88rem !important;
+            }
+            .stat-lbl {
+                font-size: 0.58rem !important;
+            }
+        }
+
         /* EXTRA NARROW MOBILE (<= 360px - iPhone SE 1st gen, Galaxy Fold cover) */
         @media (max-width: 360px) {
             main {
-                padding: 0 8px !important;
+                padding: 0 8px 30px !important;
+            }
+
+            .profile-sidebar {
+                padding: 14px 10px !important;
+            }
+
+            .profile-stats-grid {
+                grid-template-columns: repeat(2, 1fr) !important;
+                gap: 6px !important;
             }
 
             .listings-grid {
@@ -1287,10 +1684,16 @@
             }
 
             .card-img-wrapper {
-                height: 170px !important;
+                height: 160px !important;
             }
 
-/* Extra-narrow grids handled by responsive classes */
+            .card-actions {
+                flex-direction: row !important;
+            }
+
+            .services-stats-grid, .analytics-stats-grid {
+                grid-template-columns: 1fr !important;
+            }
 
             .header-center {
                 display: none;
@@ -2970,9 +3373,9 @@
             </div>
 
             <div id="ordersContainer" style="display: none; margin-top: 10px;">
-                <div style="display: flex; gap: 10px; margin-bottom: 20px;">
-                    <button type="button" id="btnOrderPurchases" onclick="switchOrderSubTab('purchases')" style="padding: 8px 18px; border-radius: 20px; border: none; background: var(--primary-light); color: white; font-weight: 700; cursor: pointer; transition: 0.2s;">Мої покупки</button>
-                    <button type="button" id="btnOrderSales" onclick="switchOrderSubTab('sales')" style="padding: 8px 18px; border-radius: 20px; border: 1px solid var(--border-color); background: transparent; color: var(--text-muted); font-weight: 700; cursor: pointer; transition: 0.2s;">Продажі та замовлені послуги</button>
+                <div class="order-subtabs-row" style="display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap;">
+                    <button type="button" id="btnOrderPurchases" class="btn-order-subtab" onclick="switchOrderSubTab('purchases')" style="padding: 8px 16px; border-radius: 20px; border: none; background: var(--primary-light); color: white; font-weight: 700; cursor: pointer; transition: 0.2s; font-size: 0.85rem;">Мої покупки</button>
+                    <button type="button" id="btnOrderSales" class="btn-order-subtab" onclick="switchOrderSubTab('sales')" style="padding: 8px 16px; border-radius: 20px; border: 1px solid var(--border-color); background: transparent; color: var(--text-muted); font-weight: 700; cursor: pointer; transition: 0.2s; font-size: 0.85rem;">Продажі та замовлені послуги</button>
                 </div>
                 <div id="ordersList">
                     <p style="color: var(--text-muted);">Завантаження замовлень...</p>
@@ -3158,9 +3561,9 @@
             <!-- ==================== ВКЛАДКА: ПІДПИСКА PRO & VIP ==================== -->
             <div id="subscriptionContainer" style="display: none;">
                 <!-- Header Box -->
-                <div style="background: linear-gradient(135deg, rgba(245, 158, 11, 0.1) 0%, rgba(139, 92, 246, 0.08) 50%, rgba(16, 185, 129, 0.1) 100%); border: 1.5px solid rgba(245, 158, 11, 0.35); border-radius: 20px; padding: 26px 24px; margin-bottom: 24px; position: relative; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.06);">
-                    <div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; flex-wrap: wrap;">
-                        <div style="flex: 1; min-width: 280px;">
+                <div class="sub-header-box" style="background: linear-gradient(135deg, rgba(245, 158, 11, 0.1) 0%, rgba(139, 92, 246, 0.08) 50%, rgba(16, 185, 129, 0.1) 100%); border: 1.5px solid rgba(245, 158, 11, 0.35); border-radius: 20px; padding: 24px 22px; margin-bottom: 22px; position: relative; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.06);">
+                    <div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 18px; flex-wrap: wrap;">
+                        <div style="flex: 1 1 280px; min-width: 0;">
                             <div style="display: inline-flex; align-items: center; gap: 8px; padding: 4px 12px; border-radius: 20px; background: rgba(245, 158, 11, 0.2); border: 1px solid rgba(245, 158, 11, 0.4); color: #d97706; font-size: 0.78rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 12px;">
                                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M11.562 3.266a.5.5 0 0 1 .876 0L15.39 8.87a1 1 0 0 0 1.516.294L21.183 5.5a.5.5 0 0 1 .798.519l-2.834 10.246a1 1 0 0 1-.956.734H5.81a1 1 0 0 1-.957-.734L2.02 6.02a.5.5 0 0 1 .798-.519l4.276 3.664a1 1 0 0 0 1.516-.294z"/><path d="M5 21h14"/></svg>
                                 Преміальні можливості LoopMarket
@@ -3172,7 +3575,7 @@
                                 Збільшуйте свої продажі в 5 разів, отримуйте найвищий рівень довіри від покупців, живі відеоогляди товарів та закріплення ваших пропозицій у ТОП-блоках каталогу.
                             </p>
                         </div>
-                        <div id="subLiveStatusPill" style="flex-shrink: 0; background: var(--surface); border: 1.5px solid var(--border-color); border-radius: 16px; padding: 14px 18px; text-align: center; min-width: 190px; box-shadow: var(--shadow-sm);">
+                        <div id="subLiveStatusPill" class="sub-live-pill" style="flex-shrink: 0; background: var(--surface); border: 1.5px solid var(--border-color); border-radius: 16px; padding: 14px 18px; text-align: center; min-width: 190px; box-shadow: var(--shadow-sm);">
                             <div style="font-size: 0.72rem; color: var(--text-muted); text-transform: uppercase; font-weight: 700; margin-bottom: 4px;">Ваш поточний статус</div>
                             <div id="subCurrentTierName" style="font-size: 1.05rem; font-weight: 800; color: var(--text-main);">Базовий акаунт</div>
                             <div id="subCurrentExpiry" style="font-size: 0.76rem; color: var(--text-muted); margin-top: 2px;">Безкоштовний тариф</div>
@@ -3181,21 +3584,24 @@
                 </div>
 
                 <!-- VALUE PROPOSITION: З якою метою та чому є сенс купувати PRO? -->
-                <div style="background: var(--surface); border: 1.5px solid var(--border-color); border-radius: 18px; padding: 24px; margin-bottom: 24px; box-shadow: var(--shadow-sm);">
+                <div class="sub-card-box" style="background: var(--surface); border: 1.5px solid var(--border-color); border-radius: 18px; padding: 24px; margin-bottom: 24px; box-shadow: var(--shadow-sm);">
                     <div style="margin-bottom: 18px;">
-                        <h3 style="font-size: 1.2rem; font-weight: 800; color: var(--text-main); margin: 0 0 6px 0; display: flex; align-items: center; gap: 8px;">
-                            <span style="font-size: 1.3rem;">💡</span> З якою метою та чи є сенс купувати підписку?
+                        <h3 style="font-size: 1.2rem; font-weight: 800; color: var(--text-main); margin: 0 0 6px 0; display: flex; align-items: center; gap: 10px;">
+                            <span style="display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; border-radius: 10px; background: rgba(245, 158, 11, 0.15); color: #f59e0b; flex-shrink: 0;">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg>
+                            </span>
+                            <span>З якою метою та чи є сенс купувати підписку?</span>
                         </h3>
                         <p style="font-size: 0.86rem; color: var(--text-muted); margin: 0; line-height: 1.45;">
                             Кожен продавець стикається з конкуренцією серед тисяч оголошень. Преміум-підписка вирішує ключові завдання:
                         </p>
                     </div>
 
-                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px; margin-bottom: 18px;">
+                    <div class="sub-pillars-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px; margin-bottom: 18px;">
                         <!-- Pillar 1 -->
                         <div style="padding: 16px; border-radius: 14px; background: var(--bg-color); border: 1px solid var(--border-color);">
-                            <div style="width: 40px; height: 40px; border-radius: 10px; background: rgba(37, 99, 235, 0.12); color: #2563eb; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; margin-bottom: 10px;">
-                                🚀
+                            <div style="width: 40px; height: 40px; border-radius: 10px; background: rgba(37, 99, 235, 0.12); color: #2563eb; display: flex; align-items: center; justify-content: center; margin-bottom: 10px;">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/><path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0"/><path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"/></svg>
                             </div>
                             <div style="font-weight: 800; font-size: 0.95rem; color: var(--text-main); margin-bottom: 6px;">У 5 разів більше переглядів</div>
                             <div style="font-size: 0.8rem; color: var(--text-muted); line-height: 1.4;">
@@ -3205,8 +3611,8 @@
 
                         <!-- Pillar 2 -->
                         <div style="padding: 16px; border-radius: 14px; background: var(--bg-color); border: 1px solid var(--border-color);">
-                            <div style="width: 40px; height: 40px; border-radius: 10px; background: rgba(245, 158, 11, 0.12); color: #f59e0b; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; margin-bottom: 10px;">
-                                👑
+                            <div style="width: 40px; height: 40px; border-radius: 10px; background: rgba(245, 158, 11, 0.12); color: #f59e0b; display: flex; align-items: center; justify-content: center; margin-bottom: 10px;">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11.562 3.266a.5.5 0 0 1 .876 0L15.39 8.87a1 1 0 0 0 1.516.294L21.183 5.5a.5.5 0 0 1 .798.519l-2.834 10.246a1 1 0 0 1-.956.734H5.81a1 1 0 0 1-.957-.734L2.02 6.02a.5.5 0 0 1 .798-.519l4.276 3.664a1 1 0 0 0 1.516-.294z"/><path d="M5 21h14"/></svg>
                             </div>
                             <div style="font-weight: 800; font-size: 0.95rem; color: var(--text-main); margin-bottom: 6px;">Золотий бейдж надійності</div>
                             <div style="font-size: 0.8rem; color: var(--text-muted); line-height: 1.4;">
@@ -3216,8 +3622,8 @@
 
                         <!-- Pillar 3 -->
                         <div style="padding: 16px; border-radius: 14px; background: var(--bg-color); border: 1px solid var(--border-color);">
-                            <div style="width: 40px; height: 40px; border-radius: 10px; background: rgba(16, 185, 129, 0.12); color: #10b981; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; margin-bottom: 10px;">
-                                🎬
+                            <div style="width: 40px; height: 40px; border-radius: 10px; background: rgba(16, 185, 129, 0.12); color: #10b981; display: flex; align-items: center; justify-content: center; margin-bottom: 10px;">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m22 8-6 4 6 4V8Z"/><rect width="14" height="12" x="2" y="6" rx="2" ry="2"/></svg>
                             </div>
                             <div style="font-weight: 800; font-size: 0.95rem; color: var(--text-main); margin-bottom: 6px;">Живі відеоогляди (Безліміт)</div>
                             <div style="font-size: 0.8rem; color: var(--text-muted); line-height: 1.4;">
@@ -3227,8 +3633,8 @@
 
                         <!-- Pillar 4 -->
                         <div style="padding: 16px; border-radius: 14px; background: var(--bg-color); border: 1px solid var(--border-color);">
-                            <div style="width: 40px; height: 40px; border-radius: 10px; background: rgba(139, 92, 246, 0.12); color: #8b5cf6; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; margin-bottom: 10px;">
-                                📌
+                            <div style="width: 40px; height: 40px; border-radius: 10px; background: rgba(139, 92, 246, 0.12); color: #8b5cf6; display: flex; align-items: center; justify-content: center; margin-bottom: 10px;">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg>
                             </div>
                             <div style="font-weight: 800; font-size: 0.95rem; color: var(--text-main); margin-bottom: 6px;">ТОП-карусель та до 15 фото</div>
                             <div style="font-size: 0.8rem; color: var(--text-muted); line-height: 1.4;">
@@ -3238,23 +3644,27 @@
                     </div>
 
                     <!-- ROI Explanation -->
-                    <div style="background: rgba(16, 185, 129, 0.08); border: 1px solid rgba(16, 185, 129, 0.25); border-radius: 12px; padding: 12px 16px; font-size: 0.82rem; color: var(--text-main); display: flex; align-items: center; gap: 10px;">
-                        <span style="font-size: 1.3rem; flex-shrink: 0;">💰</span>
-                        <div>
-                            <strong>Економічна вигода:</strong> Якщо завдяки PRO ви продасте товар (телефон, куртку чи диван) хоча б на 300–1000 ₴ дорожче або на 2–3 тижні швидше — вартість підписки (199 ₴) повністю окупається в перший же тиждень.
+                    <div class="sub-roi-box" style="background: rgba(16, 185, 129, 0.08); border: 1px solid rgba(16, 185, 129, 0.25); border-radius: 14px; padding: 14px 18px; font-size: 0.84rem; color: var(--text-main); display: flex; align-items: center; gap: 14px;">
+                        <div style="width: 40px; height: 40px; border-radius: 10px; background: rgba(16, 185, 129, 0.15); color: #10b981; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" x2="12" y1="2" y2="22"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+                        </div>
+                        <div style="line-height: 1.45;">
+                            <strong style="color: #10b981;">Економічна вигода:</strong> Якщо завдяки PRO ви продасте товар (телефон, куртку чи меблі) хоча б на 300–1000 ₴ дорожче або на 2–3 тижні швидше — вартість підписки (199 ₴) повністю окупається в перший же тиждень.
                         </div>
                     </div>
                 </div>
 
                 <!-- COMPARISON PRICING CARDS -->
-                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 18px; margin-bottom: 24px;">
+                <div class="sub-pricing-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 18px; margin-bottom: 24px;">
                     <!-- CARD 1: LoopMarket PRO -->
                     <div style="background: var(--surface); border: 2px solid #2563eb; border-radius: 18px; padding: 22px; position: relative; box-shadow: 0 8px 24px rgba(37,99,235,0.12); display: flex; flex-direction: column;">
                         <div style="position: absolute; top: -11px; right: 18px; background: linear-gradient(135deg, #2563eb, #1d4ed8); color: #fff; font-size: 0.68rem; font-weight: 800; padding: 3px 10px; border-radius: 8px; text-transform: uppercase; letter-spacing: 0.5px;">Найпопулярніший</div>
                         <div style="font-size: 0.78rem; font-weight: 800; color: #2563eb; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px;">Для активних продавців</div>
-                        <h4 style="font-size: 1.35rem; font-weight: 800; color: var(--text-main); margin: 0 0 8px 0; display: flex; align-items: center; gap: 6px;">
+                        <h4 style="font-size: 1.35rem; font-weight: 800; color: var(--text-main); margin: 0 0 8px 0; display: flex; align-items: center; gap: 8px;">
                             <span>LoopMarket PRO</span>
-                            <span style="color: #f59e0b;">✨</span>
+                            <span style="display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 6px; background: rgba(245, 158, 11, 0.15); color: #f59e0b;">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="#f59e0b" stroke="#f59e0b"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                            </span>
                         </h4>
                         <div style="display: flex; align-items: baseline; gap: 4px; margin-bottom: 16px;">
                             <span style="font-size: 2rem; font-weight: 900; color: var(--text-main);">199 ₴</span>
@@ -3272,7 +3682,7 @@
                                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
                                 <span>Підключити через Чат підтримки</span>
                             </a>
-                            <a href="https://t.me/LoopMarketSupport" target="_blank" style="display: flex; align-items: center; justify-content: center; gap: 8px; padding: 10px 16px; border-radius: 12px; background: rgba(56, 189, 248, 0.1); border: 1.5px solid rgba(56, 189, 248, 0.4); color: #0284c7; text-decoration: none; font-weight: 800; font-size: 0.84rem;">
+                            <a href="https://t.me/LoopMarketSupport" target="_blank" rel="noopener noreferrer" style="display: flex; align-items: center; justify-content: center; gap: 8px; padding: 10px 16px; border-radius: 12px; background: rgba(56, 189, 248, 0.1); border: 1.5px solid rgba(56, 189, 248, 0.4); color: #0284c7; text-decoration: none; font-weight: 800; font-size: 0.84rem;">
                                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
                                 <span>Підключити через Telegram</span>
                             </a>
@@ -3283,9 +3693,11 @@
                     <div style="background: var(--surface); border: 2px solid #8b5cf6; border-radius: 18px; padding: 22px; position: relative; box-shadow: 0 8px 24px rgba(139,92,246,0.12); display: flex; flex-direction: column;">
                         <div style="position: absolute; top: -11px; right: 18px; background: linear-gradient(135deg, #8b5cf6, #ec4899); color: #fff; font-size: 0.68rem; font-weight: 800; padding: 3px 10px; border-radius: 8px; text-transform: uppercase; letter-spacing: 0.5px;">Економія 40%</div>
                         <div style="font-size: 0.78rem; font-weight: 800; color: #8b5cf6; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px;">Для магазинів, брендів та лідерів</div>
-                        <h4 style="font-size: 1.35rem; font-weight: 800; color: var(--text-main); margin: 0 0 8px 0; display: flex; align-items: center; gap: 6px;">
+                        <h4 style="font-size: 1.35rem; font-weight: 800; color: var(--text-main); margin: 0 0 8px 0; display: flex; align-items: center; gap: 8px;">
                             <span>VIP Партнер</span>
-                            <span style="color: #ec4899;">👑</span>
+                            <span style="display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 6px; background: rgba(139, 92, 246, 0.15); color: #8b5cf6;">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M11.562 3.266a.5.5 0 0 1 .876 0L15.39 8.87a1 1 0 0 0 1.516.294L21.183 5.5a.5.5 0 0 1 .798.519l-2.834 10.246a1 1 0 0 1-.956.734H5.81a1 1 0 0 1-.957-.734L2.02 6.02a.5.5 0 0 1 .798-.519l4.276 3.664a1 1 0 0 0 1.516-.294z"/><path d="M5 21h14"/></svg>
+                            </span>
                         </h4>
                         <div style="display: flex; align-items: baseline; gap: 4px; margin-bottom: 16px;">
                             <span style="font-size: 2rem; font-weight: 900; color: var(--text-main);">1 490 ₴</span>
@@ -3304,7 +3716,7 @@
                                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
                                 <span>Оформити VIP через Чат підтримки</span>
                             </a>
-                            <a href="https://t.me/LoopMarketSupport" target="_blank" style="display: flex; align-items: center; justify-content: center; gap: 8px; padding: 10px 16px; border-radius: 12px; background: rgba(56, 189, 248, 0.1); border: 1.5px solid rgba(56, 189, 248, 0.4); color: #0284c7; text-decoration: none; font-weight: 800; font-size: 0.84rem;">
+                            <a href="https://t.me/LoopMarketSupport" target="_blank" rel="noopener noreferrer" style="display: flex; align-items: center; justify-content: center; gap: 8px; padding: 10px 16px; border-radius: 12px; background: rgba(56, 189, 248, 0.1); border: 1.5px solid rgba(56, 189, 248, 0.4); color: #0284c7; text-decoration: none; font-weight: 800; font-size: 0.84rem;">
                                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
                                 <span>Оформити VIP через Telegram</span>
                             </a>
@@ -3313,9 +3725,12 @@
                 </div>
 
                 <!-- HOW TO CONNECT NOTICE & SUPPORT CONTACTS -->
-                <div style="background: var(--surface); border: 1.5px solid var(--border-color); border-radius: 18px; padding: 22px; box-shadow: var(--shadow-sm);">
+                <div class="sub-help-box" style="background: var(--surface); border: 1.5px solid var(--border-color); border-radius: 18px; padding: 22px; box-shadow: var(--shadow-sm);">
                     <h3 style="font-size: 1.05rem; font-weight: 800; color: var(--text-main); margin: 0 0 10px 0; display: flex; align-items: center; gap: 8px;">
-                        <span>ℹ️</span> Як підключити та активувати підписку?
+                        <span style="display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; border-radius: 8px; background: rgba(37, 99, 235, 0.12); color: #2563eb;">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+                        </span>
+                        <span>Як підключити та активувати підписку?</span>
                     </h3>
                     <p style="font-size: 0.86rem; color: var(--text-muted); line-height: 1.5; margin: 0 0 14px 0;">
                         Автоматичний банківський еквайринг (LiqPay / Monobank) наразі перебуває на фінальній стадії реєстрації рахунків ФОП. Зараз активація підписки виконується за 2 хвилини через нашу офіційну службу підтримки:
@@ -3325,18 +3740,21 @@
                         <li>Вкажіть ваш логін або email та обраний тариф (PRO або VIP Партнер).</li>
                         <li>Здійсніть переказ за офіційними реквізитами (картка будь-якого банку України або IBAN) — і оператор миттєво активує статус у системі!</li>
                     </ol>
-                    <div style="display: flex; gap: 12px; flex-wrap: wrap;">
-                        <a href="/messages.html?partnerId=1&topic=pro" style="display: inline-flex; align-items: center; gap: 8px; padding: 12px 20px; border-radius: 12px; background: #2563eb; color: #fff; text-decoration: none; font-weight: 800; font-size: 0.88rem;">
+                    <div class="sub-action-btn-row" style="display: flex; gap: 12px; flex-wrap: wrap;">
+                        <a href="/messages.html?partnerId=1&topic=pro" style="display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 12px 20px; border-radius: 12px; background: #2563eb; color: #fff; text-decoration: none; font-weight: 800; font-size: 0.88rem; flex: 1 1 220px;">
                             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
                             <span>Відкрити чат підтримки на сайті</span>
                         </a>
-                        <a href="https://t.me/LoopMarketSupport" target="_blank" style="display: inline-flex; align-items: center; gap: 8px; padding: 12px 20px; border-radius: 12px; background: #0284c7; color: #fff; text-decoration: none; font-weight: 800; font-size: 0.88rem;">
+                        <a href="https://t.me/LoopMarketSupport" target="_blank" rel="noopener noreferrer" style="display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 12px 20px; border-radius: 12px; background: #0284c7; color: #fff; text-decoration: none; font-weight: 800; font-size: 0.88rem; flex: 1 1 220px;">
                             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
                             <span>Написати в Telegram (@LoopMarketSupport)</span>
                         </a>
                     </div>
                 </div>
             </div>
+
+            <!-- ==================== ВКЛАДКА: НАЛАШТУВАННЯ ==================== -->
+            <div id="settingsContainer" style="display: none;">
                 <div class="settings-box">
                     <div class="settings-header-box">
                         <h2>
@@ -3400,7 +3818,7 @@
                             </div>
                             <div style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 14px;">Підтвердження пошти та Telegram-бота здійснюється під час реєстрації або входу в акаунт.</div>
 
-                            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px;">
+                            <div class="settings-security-cards" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px;">
                                 <div style="background: var(--surface); border: 1px solid var(--border-color); border-radius: 10px; padding: 12px 14px; display: flex; justify-content: space-between; align-items: center;">
                                     <div>
                                         <div style="font-size: 0.75rem; color: var(--text-muted); font-weight: 700; text-transform: uppercase;">Електронна пошта</div>
@@ -3523,7 +3941,7 @@
                 </div>
 
                 <!-- РОЗДІЛ: ПРАВО НА ЗАБУТТЯ ТА ВИДАЛЕННЯ АКАУНТА (GDPR / СТ. 8 ЗУ №2297-VI) -->
-                <div style="background: rgba(239, 68, 68, 0.04); border: 1.5px solid rgba(239, 68, 68, 0.22); border-radius: 16px; padding: 22px; margin-top: 24px;">
+                <div class="settings-gdpr-box" style="background: rgba(239, 68, 68, 0.04); border: 1.5px solid rgba(239, 68, 68, 0.22); border-radius: 16px; padding: 22px; margin-top: 24px;">
                     <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px;">
                         <div>
                             <div style="font-size: 1.05rem; font-weight: 800; color: #ef4444; display: flex; align-items: center; gap: 8px;">
@@ -4543,12 +4961,19 @@
                             const userSubBadge = document.getElementById('userSubscriptionBadge');
                             if (userSubBadge) {
                                 if (isBrandUser) {
-                                    userSubBadge.innerHTML = `<span style="display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:12px;background:linear-gradient(135deg,rgba(139,92,246,0.2),rgba(59,130,246,0.15));border:1px solid rgba(139,92,246,0.4);color:#8b5cf6;font-size:0.75rem;font-weight:800;"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg> VIP Партнер 👑</span>`;
+                                    userSubBadge.innerHTML = `<span style="display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:12px;background:linear-gradient(135deg,rgba(139,92,246,0.2),rgba(59,130,246,0.15));border:1px solid rgba(139,92,246,0.4);color:#8b5cf6;font-size:0.75rem;font-weight:800;"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M11.562 3.266a.5.5 0 0 1 .876 0L15.39 8.87a1 1 0 0 0 1.516.294L21.183 5.5a.5.5 0 0 1 .798.519l-2.834 10.246a1 1 0 0 1-.956.734H5.81a1 1 0 0 1-.957-.734L2.02 6.02a.5.5 0 0 1 .798-.519l4.276 3.664a1 1 0 0 0 1.516-.294z"/><path d="M5 21h14"/></svg> VIP Партнер</span>`;
                                 } else if (meData.isPremium) {
-                                    userSubBadge.innerHTML = `<span style="display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:12px;background:rgba(245,158,11,0.15);border:1px solid rgba(245,158,11,0.4);color:#f59e0b;font-size:0.75rem;font-weight:800;"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M11.562 3.266a.5.5 0 0 1 .876 0L15.39 8.87a1 1 0 0 0 1.516.294L21.183 5.5a.5.5 0 0 1 .798.519l-2.834 10.246a1 1 0 0 1-.956.734H5.81a1 1 0 0 1-.957-.734L2.02 6.02a.5.5 0 0 1 .798-.519l4.276 3.664a1 1 0 0 0 1.516-.294z"/></svg> LoopMarket PRO ✨</span>`;
+                                    userSubBadge.innerHTML = `<span style="display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:12px;background:rgba(245,158,11,0.15);border:1px solid rgba(245,158,11,0.4);color:#f59e0b;font-size:0.75rem;font-weight:800;"><svg width="12" height="12" viewBox="0 0 24 24" fill="#f59e0b" stroke="#f59e0b"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg> LoopMarket PRO</span>`;
                                 } else {
-                                    userSubBadge.innerHTML = `<a href="javascript:void(0)" onclick="switchTab('subscription')" style="display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:12px;background:rgba(255,255,255,0.05);border:1px dashed var(--border-color);color:var(--text-muted);font-size:0.75rem;font-weight:700;text-decoration:none;"><span style="color:#f59e0b;">✨</span> Базовий тариф · <span style="color:var(--primary-light);">Отримати PRO</span></a>`;
+                                    userSubBadge.innerHTML = `<a href="javascript:void(0)" onclick="switchTab('subscription')" style="display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:12px;background:rgba(255,255,255,0.05);border:1px dashed var(--border-color);color:var(--text-muted);font-size:0.75rem;font-weight:700;text-decoration:none;"><svg width="12" height="12" viewBox="0 0 24 24" fill="#f59e0b" stroke="#f59e0b"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg> Базовий тариф · <span style="color:var(--primary-light);">Отримати PRO</span></a>`;
                                 }
+                            }
+
+                            localStorage.setItem('loopIsPremium', meData.isPremium ? 'true' : 'false');
+                            localStorage.setItem('loopPremiumPlan', meData.premiumPlan || '');
+                            if (typeof window.renderSubscriptionLogoBadges === 'function') {
+                                if (meData.isPremium) window.renderSubscriptionLogoBadges(meData.premiumPlan);
+                                else document.querySelectorAll('.loop-logo-sub-badge').forEach(el => el.remove());
                             }
 
                             if (typeof window.renderSubscriptionTab === 'function') {
@@ -4822,7 +5247,7 @@
                     }
                 }
 
-                window.renderSubscriptionTab = function(data) {
+                function renderSubscriptionTab(data) {
                     const meData = data || window.currentMeData;
                     const tierNameEl = document.getElementById('subCurrentTierName');
                     const expiryEl = document.getElementById('subCurrentExpiry');
@@ -4831,11 +5256,11 @@
                     const isBrand = meData.isPremium && (meData.premiumPlan === 'brand_annual' || meData.premiumPlan === 'brand' || meData.premiumPlan === 'vip_lifetime');
                     const isPro = meData.isPremium && !isBrand;
                     if (isBrand) {
-                        if (tierNameEl) tierNameEl.innerHTML = '<span style="color: #8b5cf6;">VIP Партнер 👑</span>';
+                        if (tierNameEl) tierNameEl.innerHTML = '<span style="color: #8b5cf6; display: inline-flex; align-items: center; gap: 6px;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#8b5cf6" stroke-width="2.2"><path d="M11.562 3.266a.5.5 0 0 1 .876 0L15.39 8.87a1 1 0 0 0 1.516.294L21.183 5.5a.5.5 0 0 1 .798.519l-2.834 10.246a1 1 0 0 1-.956.734H5.81a1 1 0 0 1-.957-.734L2.02 6.02a.5.5 0 0 1 .798-.519l4.276 3.664a1 1 0 0 0 1.516-.294z"/><path d="M5 21h14"/></svg> VIP Партнер</span>';
                         if (expiryEl) expiryEl.innerText = meData.premiumUntil ? `Активний до: ${new Date(meData.premiumUntil).toLocaleDateString('uk-UA')}` : 'Безлімітний доступ';
                         if (statusPill) statusPill.style.borderColor = 'rgba(139, 92, 246, 0.4)';
                     } else if (isPro) {
-                        if (tierNameEl) tierNameEl.innerHTML = '<span style="color: #f59e0b;">LoopMarket PRO ✨</span>';
+                        if (tierNameEl) tierNameEl.innerHTML = '<span style="color: #f59e0b; display: inline-flex; align-items: center; gap: 6px;"><svg width="14" height="14" viewBox="0 0 24 24" fill="#f59e0b" stroke="#f59e0b"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg> LoopMarket PRO</span>';
                         if (expiryEl) expiryEl.innerText = meData.premiumUntil ? `Активний до: ${new Date(meData.premiumUntil).toLocaleDateString('uk-UA')}` : 'Активний статус';
                         if (statusPill) statusPill.style.borderColor = 'rgba(245, 158, 11, 0.4)';
                     } else {
@@ -4843,58 +5268,77 @@
                         if (expiryEl) expiryEl.innerText = 'Стандартні ліміти розміщення';
                         if (statusPill) statusPill.style.borderColor = 'var(--border-color)';
                     }
-                };
+                }
+                window.renderSubscriptionTab = renderSubscriptionTab;
 
-                window.switchTab = function (tabName) {
+                function switchTab(tabName) {
                     document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
-                    document.getElementById('myListingsContainer').style.display = 'none';
-                    document.getElementById('favoritesContainer').style.display = 'none';
-                    if (document.getElementById('myListingsPagination')) document.getElementById('myListingsPagination').style.display = 'none';
-                    if (document.getElementById('favoritesPagination')) document.getElementById('favoritesPagination').style.display = 'none';
-                    document.getElementById('reviewsContainerTab').style.display = 'none';
-                    document.getElementById('settingsContainer').style.display = 'none';
-                    if (document.getElementById('ordersContainer')) document.getElementById('ordersContainer').style.display = 'none';
-                    if (document.getElementById('servicesContainer')) document.getElementById('servicesContainer').style.display = 'none';
-                    if (document.getElementById('analyticsContainerTab')) document.getElementById('analyticsContainerTab').style.display = 'none';
-                    if (document.getElementById('subscriptionContainer')) document.getElementById('subscriptionContainer').style.display = 'none';
+                    const hide = id => {
+                        const el = document.getElementById(id);
+                        if (el) el.style.display = 'none';
+                    };
+                    hide('myListingsContainer');
+                    hide('favoritesContainer');
+                    hide('myListingsPagination');
+                    hide('favoritesPagination');
+                    hide('reviewsContainerTab');
+                    hide('settingsContainer');
+                    hide('ordersContainer');
+                    hide('servicesContainer');
+                    hide('analyticsContainerTab');
+                    hide('subscriptionContainer');
 
                     if (tabName === 'myListings') {
-                        document.getElementById('tabMyListings').classList.add('active');
-                        document.getElementById('myListingsContainer').style.display = 'grid';
+                        document.getElementById('tabMyListings')?.classList.add('active');
+                        const el = document.getElementById('myListingsContainer');
+                        if (el) el.style.display = 'grid';
                         renderMyListings();
                     } else if (tabName === 'favorites') {
-                        document.getElementById('tabFavorites').classList.add('active');
-                        document.getElementById('favoritesContainer').style.display = 'grid';
+                        document.getElementById('tabFavorites')?.classList.add('active');
+                        const el = document.getElementById('favoritesContainer');
+                        if (el) el.style.display = 'grid';
                         loadUserFavorites();
                     } else if (tabName === 'orders') {
-                        document.getElementById('tabOrders').classList.add('active');
-                        document.getElementById('ordersContainer').style.display = 'block';
+                        document.getElementById('tabOrders')?.classList.add('active');
+                        const el = document.getElementById('ordersContainer');
+                        if (el) el.style.display = 'block';
                         loadUserOrders('purchases');
                     } else if (tabName === 'services') {
-                        document.getElementById('tabServices').classList.add('active');
-                        document.getElementById('servicesContainer').style.display = 'block';
+                        document.getElementById('tabServices')?.classList.add('active');
+                        const el = document.getElementById('servicesContainer');
+                        if (el) el.style.display = 'block';
                         loadMyServicesStats();
                     } else if (tabName === 'analytics') {
                         document.getElementById('tabAnalytics')?.classList.add('active');
-                        document.getElementById('analyticsContainerTab').style.display = 'block';
+                        const el = document.getElementById('analyticsContainerTab');
+                        if (el) el.style.display = 'block';
                         loadSellerAnalytics();
                     } else if (tabName === 'reviews') {
-                        document.getElementById('tabReviews').classList.add('active');
-                        document.getElementById('reviewsContainerTab').style.display = 'block';
+                        document.getElementById('tabReviews')?.classList.add('active');
+                        const el = document.getElementById('reviewsContainerTab');
+                        if (el) el.style.display = 'block';
                         loadUserReviewsForProfile(currentUserId);
                     } else if (tabName === 'subscription') {
                         document.getElementById('tabSubscription')?.classList.add('active');
-                        if (document.getElementById('subscriptionContainer')) {
-                            document.getElementById('subscriptionContainer').style.display = 'block';
-                        }
-                        if (typeof window.renderSubscriptionTab === 'function') {
-                            window.renderSubscriptionTab();
+                        const el = document.getElementById('subscriptionContainer');
+                        if (el) el.style.display = 'block';
+                        if (typeof renderSubscriptionTab === 'function') {
+                            renderSubscriptionTab();
                         }
                     } else {
-                        document.getElementById('tabSettings').classList.add('active');
-                        document.getElementById('settingsContainer').style.display = 'block';
+                        document.getElementById('tabSettings')?.classList.add('active');
+                        const el = document.getElementById('settingsContainer');
+                        if (el) el.style.display = 'block';
                     }
-                };
+
+                    const activeTabEl = document.querySelector('.tab.active');
+                    if (activeTabEl && typeof activeTabEl.scrollIntoView === 'function') {
+                        try {
+                            activeTabEl.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+                        } catch(e) {}
+                    }
+                }
+                window.switchTab = switchTab;
 
                 async function loadAllListings() {
                     try {
@@ -5420,7 +5864,7 @@
                         </div>
 
                         <!-- Кнопки дій -->
-                        <div style="display: flex; gap: 10px; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--border-color); flex-wrap: wrap; justify-content: flex-end;">
+                        <div class="order-actions-row" style="display: flex; gap: 10px; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--border-color); flex-wrap: wrap; justify-content: flex-end;">
                             ${subTab === 'sales' ? `
                                 ${(o.status === 'Pending' || o.status === 'PendingConfirmation') ? `
                                     <button type="button" onclick="openGeneralStatusConfirm(${o.id}, 'Confirmed', '${o.orderCode || ""}')" style="padding: 8px 16px; background: var(--primary-light); color: white; border: none; border-radius: 8px; font-weight: 700; font-size: 0.86rem; cursor: pointer; transition: 0.2s;">
@@ -6300,16 +6744,30 @@
             }
         };
 
-        // Перевірка хешу при завантаженні сторінки (наприклад /profile.html#orders)
-        if (window.location.hash === '#orders') {
-            setTimeout(() => switchTab('orders'), 100);
+        // Перевірка хешу та query параметрів при завантаженні сторінки
+        function checkUrlTab() {
+            const hash = (window.location.hash || '').toLowerCase();
+            const search = (window.location.search || '').toLowerCase();
+            if (hash === '#subscription' || hash === '#pro' || hash === '#vip' || 
+                search.includes('tab=subscription') || search.includes('tab=pro') || search.includes('tab=vip') || 
+                search.includes('tab=settings')) {
+                setTimeout(() => switchTab('subscription'), 50);
+            } else if (hash === '#orders' || search.includes('tab=orders')) {
+                setTimeout(() => switchTab('orders'), 50);
+            } else if (hash === '#settings') {
+                setTimeout(() => switchTab('settings'), 50);
+            } else if (hash === '#analytics' || search.includes('tab=analytics')) {
+                setTimeout(() => switchTab('analytics'), 50);
+            } else if (hash === '#favorites' || search.includes('tab=favorites')) {
+                setTimeout(() => switchTab('favorites'), 50);
+            } else if (hash === '#reviews' || search.includes('tab=reviews')) {
+                setTimeout(() => switchTab('reviews'), 50);
+            } else if (hash === '#services' || search.includes('tab=services')) {
+                setTimeout(() => switchTab('services'), 50);
+            }
         }
-        if (window.location.hash === '#settings') {
-            setTimeout(() => switchTab('settings'), 100);
-        }
-        if (window.location.hash === '#analytics') {
-            setTimeout(() => switchTab('analytics'), 100);
-        }
+        checkUrlTab();
+        window.addEventListener('hashchange', checkUrlTab);
         loadNotifications();
 
 

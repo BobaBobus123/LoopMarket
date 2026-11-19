@@ -26,6 +26,9 @@
         localStorage.removeItem('loopRefreshToken');
         localStorage.removeItem('loopUserRole');
         localStorage.removeItem('user');
+        localStorage.removeItem('loopIsPremium');
+        localStorage.removeItem('loopPremiumPlan');
+        document.querySelectorAll('.loop-logo-sub-badge').forEach(el => el.remove());
         sessionStorage.clear();
 
         // Перенаправлення з чистим станом
@@ -647,6 +650,132 @@
 
     
     // ==========================================
+    // 👑 SUBSCRIPTION HEADER LOGO BADGES (PRO & VIP)
+    // ==========================================
+    function injectSubscriptionBadgeStyles() {
+        if (document.getElementById('loopSubBadgeStyles')) return;
+        const style = document.createElement('style');
+        style.id = 'loopSubBadgeStyles';
+        style.textContent = `
+            .loop-logo-sub-badge {
+                display: inline-flex;
+                align-items: center;
+                gap: 4px;
+                padding: 2px 7px;
+                border-radius: 9999px;
+                font-size: 0.68rem;
+                font-weight: 900;
+                letter-spacing: 0.6px;
+                text-transform: uppercase;
+                vertical-align: middle;
+                margin-left: 7px;
+                line-height: 1.2;
+                box-shadow: 0 2px 8px rgba(0,0,0,0.18);
+                transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s ease;
+                cursor: pointer;
+                text-decoration: none !important;
+                user-select: none;
+                flex-shrink: 0;
+            }
+            .loop-logo-sub-badge:hover {
+                transform: translateY(-1px) scale(1.05);
+            }
+            .loop-logo-sub-badge.pro {
+                background: linear-gradient(135deg, rgba(245, 158, 11, 0.22) 0%, rgba(217, 119, 6, 0.35) 100%);
+                border: 1.5px solid rgba(245, 158, 11, 0.75);
+                color: #fbbf24;
+                box-shadow: 0 0 10px rgba(245, 158, 11, 0.25);
+            }
+            .loop-logo-sub-badge.vip {
+                background: linear-gradient(135deg, rgba(168, 85, 247, 0.22) 0%, rgba(139, 92, 246, 0.38) 100%);
+                border: 1.5px solid rgba(168, 85, 247, 0.75);
+                color: #e9d5ff;
+                box-shadow: 0 0 12px rgba(168, 85, 247, 0.3);
+            }
+        `;
+        document.head.appendChild(style);
+    }
+
+    function renderSubscriptionLogoBadges(plan) {
+        injectSubscriptionBadgeStyles();
+        const isPrem = localStorage.getItem('loopIsPremium') === 'true' || Boolean(plan);
+        if (!isPrem) {
+            document.querySelectorAll('.loop-logo-sub-badge').forEach(el => el.remove());
+            return;
+        }
+
+        const currentPlan = (plan || localStorage.getItem('loopPremiumPlan') || 'pro').toLowerCase();
+        const isVip = currentPlan.includes('vip') || currentPlan.includes('brand');
+        const badgeType = isVip ? 'vip' : 'pro';
+        const badgeText = isVip ? 'VIP' : 'PRO';
+        const badgeTitle = isVip ? 'Ваш статус: VIP Партнер (натисніть для перегляду підписки)' : 'Ваш статус: LoopMarket PRO (натисніть для перегляду підписки)';
+        const svgIcon = isVip
+            ? `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M11.562 3.266a.5.5 0 0 1 .876 0L15.39 8.87a1 1 0 0 0 1.516.294L21.183 5.5a.5.5 0 0 1 .798.519l-2.834 10.246a1 1 0 0 1-.956.734H5.81a1 1 0 0 1-.957-.734L2.02 6.02a.5.5 0 0 1 .798-.519l4.276 3.664a1 1 0 0 0 1.516-.294z"/><path d="M5 21h14"/></svg>`
+            : `<svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.5"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>`;
+
+        const targets = document.querySelectorAll('.logo, .brand-logo, a.logo, .drawer-header .logo');
+        targets.forEach(logo => {
+            let badge = logo.querySelector('.loop-logo-sub-badge');
+            if (!badge) {
+                badge = document.createElement('span');
+                badge.className = `loop-logo-sub-badge ${badgeType}`;
+                badge.title = badgeTitle;
+                badge.innerHTML = `${svgIcon}<span>${badgeText}</span>`;
+                badge.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    e.preventDefault();
+                    window.location.href = '/profile.html#subscription';
+                });
+                logo.appendChild(badge);
+            } else {
+                badge.className = `loop-logo-sub-badge ${badgeType}`;
+                badge.title = badgeTitle;
+                badge.innerHTML = `${svgIcon}<span>${badgeText}</span>`;
+            }
+        });
+    }
+
+    async function syncSubscriptionLogoBadges() {
+        if (localStorage.getItem('loopIsPremium') === 'true') {
+            renderSubscriptionLogoBadges(localStorage.getItem('loopPremiumPlan'));
+        }
+
+        const token = localStorage.getItem('loopToken') || localStorage.getItem('token');
+        if (!token) {
+            document.querySelectorAll('.loop-logo-sub-badge').forEach(el => el.remove());
+            return;
+        }
+
+        const lastCheck = sessionStorage.getItem('loop_last_sub_check');
+        const now = Date.now();
+        if (lastCheck && (now - parseInt(lastCheck, 10)) < 120000) {
+            return;
+        }
+        sessionStorage.setItem('loop_last_sub_check', now.toString());
+
+        try {
+            const res = await fetch('/api/users/me', {
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+            if (res.ok) {
+                const data = await res.json();
+                if (data && data.isPremium) {
+                    localStorage.setItem('loopIsPremium', 'true');
+                    localStorage.setItem('loopPremiumPlan', data.premiumPlan || '');
+                    renderSubscriptionLogoBadges(data.premiumPlan);
+                } else {
+                    localStorage.removeItem('loopIsPremium');
+                    localStorage.removeItem('loopPremiumPlan');
+                    document.querySelectorAll('.loop-logo-sub-badge').forEach(el => el.remove());
+                }
+            }
+        } catch (e) {}
+    }
+
+    window.renderSubscriptionLogoBadges = renderSubscriptionLogoBadges;
+    window.syncSubscriptionLogoBadges = syncSubscriptionLogoBadges;
+
+    // ==========================================
     // 📢 OLX-STYLE SKYSCRAPER & CATALOG AD BANNER
     // ==========================================
     function injectSkyscraperStyles() {
@@ -848,7 +977,7 @@
         const title = (item.title || 'Підвищуйте продажі з PRO & VIP!').replace(/</g, '&lt;').replace(/>/g, '&gt;');
         const desc = (item.message || 'Отримуйте в 5 разів більше переглядів та пріоритет у пошуку каталогу.').replace(/</g, '&lt;').replace(/>/g, '&gt;');
         let rawActionUrl = item.actionUrl || '/profile.html#subscription';
-        if (rawActionUrl === '/profile.html' || rawActionUrl === '/profile.html?tab=settings') {
+        if (rawActionUrl === '/profile.html' || rawActionUrl.includes('tab=settings')) {
             rawActionUrl = '/profile.html#subscription';
         }
         const actionUrl = rawActionUrl.replace(/"/g, '&quot;');
@@ -950,7 +1079,7 @@
         const title = (item.title || 'Підвищуйте продажі з PRO & VIP!').replace(/</g, '&lt;').replace(/>/g, '&gt;');
         const desc = (item.message || 'Отримуйте в 5 разів більше переглядів, пріоритет у каталозі та бейдж перевіреного продавця.').replace(/</g, '&lt;').replace(/>/g, '&gt;');
         let rawActionUrl = item.actionUrl || '/profile.html#subscription';
-        if (rawActionUrl === '/profile.html' || rawActionUrl === '/profile.html?tab=settings') {
+        if (rawActionUrl === '/profile.html' || rawActionUrl.includes('tab=settings')) {
             rawActionUrl = '/profile.html#subscription';
         }
         const actionUrl = rawActionUrl.replace(/"/g, '&quot;');
@@ -1050,8 +1179,14 @@
                             else if (info.type === 'info') { bg = 'linear-gradient(90deg, #1d4ed8 0%, #2563eb 100%)'; icon = '<svg class="loop-svg-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>'; }
 
                             banner.style.cssText = 'background: ' + bg + '; color: #ffffff; padding: 11px 18px; font-size: 0.88rem; font-weight: 600; text-align: center; display: flex; align-items: center; justify-content: center; gap: 10px; z-index: 1000; position: relative; box-shadow: 0 3px 12px rgba(0,0,0,0.18); flex-wrap: wrap;';
-                            const actionBtn = (info.actionUrl && info.actionText) 
-                                ? `<a href="${info.actionUrl}" target="_blank" style="margin-left: 8px; background: rgba(255,255,255,0.22); color: white; padding: 3px 12px; border-radius: 8px; text-decoration: none; font-weight: 800; font-size: 0.82rem; border: 1px solid rgba(255,255,255,0.4); display: inline-flex; align-items: center; gap: 4px;">${info.actionText} &rarr;</a>` 
+                            let rawInfoUrl = (info.actionUrl || '').trim();
+                            if (rawInfoUrl === '/profile.html' || rawInfoUrl.includes('tab=settings')) {
+                                rawInfoUrl = '/profile.html#subscription';
+                            }
+                            const isInfoExternal = rawInfoUrl.startsWith('http://') || rawInfoUrl.startsWith('https://');
+                            const targetInfoAttr = isInfoExternal ? 'target="_blank" rel="noopener noreferrer"' : '';
+                            const actionBtn = (rawInfoUrl && info.actionText) 
+                                ? `<a href="${rawInfoUrl}" ${targetInfoAttr} style="margin-left: 8px; background: rgba(255,255,255,0.22); color: white; padding: 3px 12px; border-radius: 8px; text-decoration: none; font-weight: 800; font-size: 0.82rem; border: 1px solid rgba(255,255,255,0.4); display: inline-flex; align-items: center; gap: 4px;">${info.actionText} &rarr;</a>` 
                                 : '';
                             const titleHtml = info.title ? `<strong style="font-weight: 800; letter-spacing: 0.3px;">${info.title}:</strong> ` : '';
                             banner.innerHTML = `<span>${icon} ${titleHtml}${info.message}</span>${actionBtn}<button class="close-ann-btn" title="Закрити оголошення" style="background: none; border: none; color: white; cursor: pointer; font-size: 1.35rem; line-height: 1; margin-left: 12px; opacity: 0.9; padding: 2px 6px; border-radius: 4px;">&times;</button>`;
@@ -1103,7 +1238,7 @@
                     banner.style.cssText = 'background: ' + bg + '; color: #ffffff; padding: 11px 18px; font-size: 0.88rem; font-weight: 600; text-align: center; display: flex; align-items: center; justify-content: center; gap: 10px; z-index: 1000; position: relative; box-shadow: 0 3px 12px rgba(0,0,0,0.18); flex-wrap: wrap;';
                     
                     let rawAnnUrl = (item.actionUrl || '').trim();
-                    if (rawAnnUrl === '/profile.html' || rawAnnUrl === '/profile.html?tab=settings') {
+                    if (rawAnnUrl === '/profile.html' || rawAnnUrl.includes('tab=settings')) {
                         rawAnnUrl = '/profile.html#subscription';
                     }
                     const isAnnExternal = rawAnnUrl.startsWith('http://') || rawAnnUrl.startsWith('https://');
@@ -1163,7 +1298,7 @@
                                 ${(() => {
                                     if (!item.actionUrl) return '';
                                     let rawModalUrl = item.actionUrl.trim();
-                                    if (rawModalUrl === '/profile.html' || rawModalUrl === '/profile.html?tab=settings') {
+                                    if (rawModalUrl === '/profile.html' || rawModalUrl.includes('tab=settings')) {
                                         rawModalUrl = '/profile.html#subscription';
                                     }
                                     const isModalExternal = rawModalUrl.startsWith('http://') || rawModalUrl.startsWith('https://');
@@ -1593,11 +1728,13 @@
             initResponsiveNav();
             checkSiteAnnouncement();
             setupNotificationCenter();
+            syncSubscriptionLogoBadges();
         });
     } else {
         initResponsiveNav();
         checkSiteAnnouncement();
         setupNotificationCenter();
+        syncSubscriptionLogoBadges();
     }
 
     // Глобальне перехоплення кліків на створення оголошень для незареєстрованих користувачів
