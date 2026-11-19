@@ -55,13 +55,18 @@
             transition: background-color 0.4s ease, color 0.4s ease, border-color 0.4s ease, box-shadow 0.4s ease;
         }
 
+        html {
+            overflow-x: hidden;
+            width: 100%;
+            max-width: 100vw;
+        }
+
         body {
             background-color: var(--bg-color);
             background-image: 
                 radial-gradient(ellipse 80% 50% at 50% -10%, rgba(37, 99, 235, 0.08), transparent 70%),
                 radial-gradient(ellipse 60% 50% at 100% 100%, rgba(16, 185, 129, 0.06), transparent 60%),
-                radial-gradient(ellipse 50% 40% at 0% 50%, rgba(99, 102, 241, 0.04), transparent 60%),
-                
+                radial-gradient(ellipse 50% 40% at 0% 50%, rgba(99, 102, 241, 0.04), transparent 60%);
             background-repeat: no-repeat;
             background-size: cover;
             background-attachment: fixed;
@@ -69,6 +74,9 @@
             min-height: 100vh;
             display: flex;
             flex-direction: column;
+            overflow-x: hidden;
+            width: 100%;
+            max-width: 100vw;
             transition: background-color 0.3s ease, color 0.3s ease;
         }
 
@@ -77,19 +85,21 @@
             background-image: 
                 radial-gradient(ellipse 80% 50% at 50% -10%, rgba(37, 99, 235, 0.14), transparent 70%),
                 radial-gradient(ellipse 60% 50% at 100% 100%, rgba(16, 185, 129, 0.08), transparent 60%),
-                radial-gradient(ellipse 50% 40% at 0% 50%, rgba(99, 102, 241, 0.06), transparent 60%),
-                
+                radial-gradient(ellipse 50% 40% at 0% 50%, rgba(99, 102, 241, 0.06), transparent 60%);
             background-repeat: no-repeat;
             background-size: cover;
-            background-attachment: fixed;
-            background-image: 
-            background-repeat: repeat;
-            background-size: 800px auto;
             background-attachment: fixed;
             color: var(--text-main);
             min-height: 100vh;
             display: flex;
             flex-direction: column;
+        }
+
+        .profile-content {
+            min-width: 0;
+            width: 100%;
+            max-width: 100%;
+            box-sizing: border-box;
         }
 
         header {
@@ -1025,13 +1035,56 @@
 
                 /* SMARTPHONES & MOBILE SCREENS (<= 768px) */
         @media (max-width: 768px) {
+            html, body {
+                overflow-x: hidden !important;
+                max-width: 100vw !important;
+                width: 100% !important;
+            }
+
             body {
                 padding-bottom: 96px !important;
             }
 
             header {
-                padding: 0 14px !important;
-                height: 60px !important;
+                padding: 0 12px !important;
+                height: 58px !important;
+                width: 100% !important;
+                max-width: 100vw !important;
+                box-sizing: border-box !important;
+            }
+
+            .header-content {
+                gap: 8px !important;
+                width: 100% !important;
+                max-width: 100% !important;
+                box-sizing: border-box !important;
+            }
+
+            .logo {
+                font-size: 1.18rem !important;
+                gap: 6px !important;
+            }
+
+            .logo span {
+                font-size: 1.18rem !important;
+            }
+
+            .logo-circle {
+                width: 32px !important;
+                height: 32px !important;
+                min-width: 32px !important;
+                min-height: 32px !important;
+                font-size: 0.95rem !important;
+            }
+
+            .loop-logo-sub-badge {
+                padding: 2px 6px !important;
+                font-size: 0.62rem !important;
+                margin-left: 4px !important;
+            }
+
+            .nav-actions {
+                gap: 6px !important;
             }
 
             .nav-actions .nav-link,
@@ -1040,16 +1093,47 @@
                 display: none !important;
             }
 
+            .btn-icon {
+                width: 34px !important;
+                height: 34px !important;
+                min-width: 34px !important;
+                padding: 0 !important;
+            }
+
+            /* Notification Dropdown Mobile Overlay */
+            .notif-dropdown, .notifications-dropdown {
+                position: fixed !important;
+                top: 62px !important;
+                left: 10px !important;
+                right: 10px !important;
+                width: auto !important;
+                max-width: calc(100vw - 20px) !important;
+                border-radius: 14px !important;
+                z-index: 9999 !important;
+                box-shadow: 0 16px 40px rgba(0, 0, 0, 0.4) !important;
+            }
+
+            /* Main Layout Stack */
             main {
-                grid-template-columns: 1fr !important;
-                margin: 12px auto 20px !important;
+                display: flex !important;
+                flex-direction: column !important;
+                width: 100% !important;
+                max-width: 100vw !important;
+                margin: 10px 0 20px 0 !important;
                 padding: 0 12px 30px !important;
                 gap: 16px !important;
+                box-sizing: border-box !important;
+                min-width: 0 !important;
+                overflow-x: hidden !important;
             }
 
             /* COMPACT MOBILE HERO CARD FOR PROFILE */
             .profile-sidebar {
                 position: static !important;
+                width: 100% !important;
+                max-width: 100% !important;
+                min-width: 0 !important;
+                box-sizing: border-box !important;
                 padding: 16px 14px !important;
                 border-radius: 18px !important;
                 margin-bottom: 0 !important;
@@ -1062,6 +1146,9 @@
                 align-items: center !important;
                 gap: 14px !important;
                 margin-bottom: 6px !important;
+                width: 100% !important;
+                min-width: 0 !important;
+                box-sizing: border-box !important;
             }
 
             .avatar-wrapper {
@@ -1114,6 +1201,7 @@
             .profile-info {
                 flex: 1 !important;
                 min-width: 0 !important;
+                overflow: hidden !important;
             }
 
             .profile-info h1 {
@@ -1138,11 +1226,16 @@
                 grid-template-columns: repeat(4, 1fr) !important;
                 gap: 6px !important;
                 margin: 10px 0 !important;
+                width: 100% !important;
+                box-sizing: border-box !important;
             }
 
             .stat-pill {
-                padding: 7px 3px !important;
+                padding: 7px 2px !important;
                 border-radius: 10px !important;
+                min-width: 0 !important;
+                box-sizing: border-box !important;
+                text-align: center !important;
             }
 
             .stat-num {
@@ -1151,6 +1244,31 @@
 
             .stat-lbl {
                 font-size: 0.62rem !important;
+                white-space: nowrap !important;
+                overflow: hidden !important;
+                text-overflow: ellipsis !important;
+            }
+
+            .profile-actions-row {
+                display: flex !important;
+                gap: 8px !important;
+                width: 100% !important;
+                box-sizing: border-box !important;
+            }
+
+            .btn-profile-settings, .btn-profile-logout {
+                min-width: 0 !important;
+                box-sizing: border-box !important;
+                padding: 9px 8px !important;
+                font-size: 0.82rem !important;
+            }
+
+            /* PROFILE CONTENT CONTAINER */
+            .profile-content {
+                width: 100% !important;
+                max-width: 100% !important;
+                min-width: 0 !important;
+                box-sizing: border-box !important;
             }
 
             /* TABS ON MOBILE */
@@ -1163,6 +1281,10 @@
                 overflow-x: auto !important;
                 -webkit-overflow-scrolling: touch !important;
                 scrollbar-width: none !important;
+                width: 100% !important;
+                max-width: 100% !important;
+                min-width: 0 !important;
+                box-sizing: border-box !important;
             }
             .tabs::-webkit-scrollbar {
                 display: none !important;
@@ -1177,33 +1299,99 @@
 
             /* SUBSCRIPTION TAB ON MOBILE */
             .sub-header-box {
-                padding: 18px 14px !important;
+                padding: 16px 14px !important;
+                border-radius: 16px !important;
+                margin-bottom: 16px !important;
+                box-sizing: border-box !important;
+                width: 100% !important;
+            }
+            .sub-header-box h2 {
+                font-size: 1.25rem !important;
+                line-height: 1.3 !important;
             }
             .sub-live-pill {
                 width: 100% !important;
                 min-width: 100% !important;
-                margin-top: 6px !important;
+                margin-top: 10px !important;
+                padding: 12px 14px !important;
+                box-sizing: border-box !important;
+            }
+            .sub-card-box, .sub-help-box {
+                padding: 16px 14px !important;
+                border-radius: 16px !important;
+                margin-bottom: 16px !important;
+                box-sizing: border-box !important;
+                width: 100% !important;
+            }
+            .sub-pillars-grid {
+                grid-template-columns: 1fr !important;
+                gap: 12px !important;
+                margin-bottom: 14px !important;
+                width: 100% !important;
+                box-sizing: border-box !important;
+            }
+            .sub-roi-box {
+                padding: 12px 14px !important;
+                border-radius: 12px !important;
+                gap: 10px !important;
+                box-sizing: border-box !important;
+                width: 100% !important;
             }
             .sub-pricing-grid {
                 grid-template-columns: 1fr !important;
                 gap: 14px !important;
+                width: 100% !important;
+                box-sizing: border-box !important;
+            }
+            .sub-pricing-grid > div {
+                padding: 18px 14px !important;
+                border-radius: 16px !important;
+                box-sizing: border-box !important;
+                width: 100% !important;
+            }
+            .sub-pricing-grid ul {
+                gap: 8px !important;
+                margin-bottom: 16px !important;
+            }
+            .sub-pricing-grid ul li {
+                font-size: 0.8rem !important;
+                line-height: 1.35 !important;
+            }
+            .sub-pricing-grid a {
+                width: 100% !important;
+                box-sizing: border-box !important;
+                text-align: center !important;
+                justify-content: center !important;
+                font-size: 0.82rem !important;
+                padding: 11px 10px !important;
             }
             .sub-action-btn-row {
                 flex-direction: column !important;
+                gap: 8px !important;
+                width: 100% !important;
+                box-sizing: border-box !important;
             }
             .sub-action-btn-row a {
                 width: 100% !important;
                 justify-content: center !important;
+                text-align: center !important;
+                box-sizing: border-box !important;
+                font-size: 0.82rem !important;
+                padding: 11px 12px !important;
             }
 
             /* COMMERCE GRID ON MOBILE */
             .listings-grid {
-                grid-template-columns: repeat(2, 1fr) !important;
+                grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
                 gap: 10px !important;
+                width: 100% !important;
+                box-sizing: border-box !important;
             }
 
             .card {
                 border-radius: 14px !important;
+                min-width: 0 !important;
+                box-sizing: border-box !important;
             }
 
             .card-img-wrapper {
@@ -1212,10 +1400,11 @@
 
             .card-info, .card-content {
                 padding: 10px 8px !important;
+                box-sizing: border-box !important;
             }
 
             .card-title {
-                font-size: 0.88rem !important;
+                font-size: 0.86rem !important;
                 line-height: 1.35 !important;
                 min-height: 2.7em !important;
                 max-height: 2.85em !important;
@@ -1230,70 +1419,213 @@
             }
 
             .card-price {
-                font-size: 1rem !important;
+                font-size: 0.98rem !important;
                 margin-bottom: 6px !important;
             }
 
             .card-actions {
                 display: flex !important;
-                gap: 6px !important;
+                gap: 5px !important;
                 width: 100% !important;
-                flex-direction: row !important;
+                flex-direction: column !important;
+                box-sizing: border-box !important;
             }
 
             .btn-edit, .btn-delete {
-                flex: 1 1 0 !important;
+                width: 100% !important;
                 padding: 7px 4px !important;
-                font-size: 0.78rem !important;
+                font-size: 0.76rem !important;
                 white-space: nowrap !important;
                 min-width: 0 !important;
+                text-align: center !important;
+                justify-content: center !important;
+                box-sizing: border-box !important;
             }
 
             /* SETTINGS TAB ADAPTIVE */
             .settings-box {
-                padding: 18px 16px !important;
+                padding: 16px 14px !important;
                 border-radius: 16px !important;
+                width: 100% !important;
+                box-sizing: border-box !important;
             }
 
             .settings-header-box {
-                padding-bottom: 14px !important;
-                margin-bottom: 18px !important;
+                padding-bottom: 12px !important;
+                margin-bottom: 16px !important;
             }
 
             .settings-header-box h2 {
-                font-size: 1.25rem !important;
+                font-size: 1.2rem !important;
             }
 
             .settings-grid-row {
                 grid-template-columns: 1fr !important;
-                gap: 14px !important;
+                gap: 12px !important;
+                width: 100% !important;
             }
 
             .settings-security-cards {
                 grid-template-columns: 1fr !important;
-                gap: 14px !important;
+                gap: 12px !important;
+                width: 100% !important;
+            }
+
+            .tg-notif-card {
+                padding: 12px 14px !important;
+                gap: 10px !important;
+                border-radius: 12px !important;
+                box-sizing: border-box !important;
+                width: 100% !important;
+            }
+
+            .tg-notif-title {
+                font-size: 0.88rem !important;
+            }
+
+            .tg-notif-desc {
+                font-size: 0.78rem !important;
             }
 
             .btn-submit {
                 width: 100% !important;
                 min-width: 0 !important;
+                box-sizing: border-box !important;
             }
 
             .row {
                 grid-template-columns: 1fr !important;
                 gap: 12px !important;
+                width: 100% !important;
             }
 
             .form-group {
                 margin-bottom: 14px !important;
+                width: 100% !important;
+                box-sizing: border-box !important;
             }
 
-/* Stats and analytics grids handled by dedicated responsive classes */
+            .modern-input {
+                width: 100% !important;
+                box-sizing: border-box !important;
+            }
+
+            /* ORDERS TAB ADAPTIVE */
+            .order-content-grid {
+                grid-template-columns: 70px minmax(0, 1fr) !important;
+                gap: 10px !important;
+            }
+
+            .order-card-price-box {
+                grid-column: 1 / -1 !important;
+                text-align: left !important;
+                display: flex !important;
+                justify-content: space-between !important;
+                align-items: center !important;
+                padding: 10px 12px !important;
+                box-sizing: border-box !important;
+            }
+
+            .order-subtabs-row {
+                gap: 8px !important;
+                margin-bottom: 14px !important;
+                width: 100% !important;
+            }
+
+            .btn-order-subtab {
+                padding: 8px 12px !important;
+                font-size: 0.8rem !important;
+                flex: 1 1 calc(50% - 8px) !important;
+                text-align: center !important;
+                box-sizing: border-box !important;
+            }
+
+            .order-actions-row {
+                flex-direction: column !important;
+                gap: 8px !important;
+                width: 100% !important;
+            }
+
+            .order-actions-row button, .order-actions-row a {
+                width: 100% !important;
+                text-align: center !important;
+                justify-content: center !important;
+                box-sizing: border-box !important;
+            }
+
+            .settings-gdpr-box {
+                padding: 16px 14px !important;
+            }
+
+            .settings-gdpr-box button {
+                width: 100% !important;
+                justify-content: center !important;
+            }
+
+            .modal-box {
+                width: calc(100vw - 24px) !important;
+                max-width: calc(100vw - 24px) !important;
+                padding: 20px 14px !important;
+                box-sizing: border-box !important;
+                margin: 12px auto !important;
+            }
+
+            .modal-actions {
+                flex-direction: column !important;
+                gap: 8px !important;
+                width: 100% !important;
+            }
+
+            .modal-actions button, .modal-actions a {
+                width: 100% !important;
+                box-sizing: border-box !important;
+                text-align: center !important;
+                justify-content: center !important;
+            }
+
+            /* SERVICES & ANALYTICS STATS GRIDS */
+            .services-stats-grid, .analytics-stats-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+                gap: 8px !important;
+                margin-bottom: 16px !important;
+                width: 100% !important;
+                box-sizing: border-box !important;
+            }
+
+            .services-stat-card, .analytics-stat-card {
+                padding: 12px 10px !important;
+                border-radius: 12px !important;
+                min-width: 0 !important;
+                box-sizing: border-box !important;
+            }
+
+            .services-header-row {
+                flex-direction: column !important;
+                align-items: stretch !important;
+                gap: 10px !important;
+                width: 100% !important;
+            }
+
+            .btn-add-service {
+                width: 100% !important;
+                text-align: center !important;
+                justify-content: center !important;
+                box-sizing: border-box !important;
+            }
+
+            .analytics-top-card, .reviews-container {
+                padding: 16px 12px !important;
+                border-radius: 14px !important;
+                box-sizing: border-box !important;
+                width: 100% !important;
+            }
 
             /* FOOTER ON MOBILE */
             footer {
                 padding: 24px 14px !important;
                 margin-bottom: 60px !important;
+                width: 100% !important;
+                box-sizing: border-box !important;
             }
 
             .footer-content {
@@ -1303,10 +1635,48 @@
             }
         }
 
+        /* EXTRA NARROW MOBILE (<= 480px) */
+        @media (max-width: 480px) {
+            .profile-sidebar-top-row {
+                gap: 10px !important;
+            }
+            .avatar-wrapper {
+                width: 68px !important;
+                height: 68px !important;
+                min-width: 68px !important;
+                min-height: 68px !important;
+            }
+            .avatar {
+                font-size: 1.6rem !important;
+            }
+            .profile-info h1 {
+                font-size: 1.15rem !important;
+            }
+            .profile-stats-grid {
+                grid-template-columns: repeat(4, 1fr) !important;
+                gap: 4px !important;
+            }
+            .stat-num {
+                font-size: 0.88rem !important;
+            }
+            .stat-lbl {
+                font-size: 0.58rem !important;
+            }
+        }
+
         /* EXTRA NARROW MOBILE (<= 360px - iPhone SE 1st gen, Galaxy Fold cover) */
         @media (max-width: 360px) {
             main {
-                padding: 0 8px !important;
+                padding: 0 8px 30px !important;
+            }
+
+            .profile-sidebar {
+                padding: 14px 10px !important;
+            }
+
+            .profile-stats-grid {
+                grid-template-columns: repeat(2, 1fr) !important;
+                gap: 6px !important;
             }
 
             .listings-grid {
@@ -1314,10 +1684,16 @@
             }
 
             .card-img-wrapper {
-                height: 170px !important;
+                height: 160px !important;
             }
 
-/* Extra-narrow grids handled by responsive classes */
+            .card-actions {
+                flex-direction: row !important;
+            }
+
+            .services-stats-grid, .analytics-stats-grid {
+                grid-template-columns: 1fr !important;
+            }
 
             .header-center {
                 display: none;
@@ -2997,9 +3373,9 @@
             </div>
 
             <div id="ordersContainer" style="display: none; margin-top: 10px;">
-                <div style="display: flex; gap: 10px; margin-bottom: 20px;">
-                    <button type="button" id="btnOrderPurchases" onclick="switchOrderSubTab('purchases')" style="padding: 8px 18px; border-radius: 20px; border: none; background: var(--primary-light); color: white; font-weight: 700; cursor: pointer; transition: 0.2s;">Мої покупки</button>
-                    <button type="button" id="btnOrderSales" onclick="switchOrderSubTab('sales')" style="padding: 8px 18px; border-radius: 20px; border: 1px solid var(--border-color); background: transparent; color: var(--text-muted); font-weight: 700; cursor: pointer; transition: 0.2s;">Продажі та замовлені послуги</button>
+                <div class="order-subtabs-row" style="display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap;">
+                    <button type="button" id="btnOrderPurchases" class="btn-order-subtab" onclick="switchOrderSubTab('purchases')" style="padding: 8px 16px; border-radius: 20px; border: none; background: var(--primary-light); color: white; font-weight: 700; cursor: pointer; transition: 0.2s; font-size: 0.85rem;">Мої покупки</button>
+                    <button type="button" id="btnOrderSales" class="btn-order-subtab" onclick="switchOrderSubTab('sales')" style="padding: 8px 16px; border-radius: 20px; border: 1px solid var(--border-color); background: transparent; color: var(--text-muted); font-weight: 700; cursor: pointer; transition: 0.2s; font-size: 0.85rem;">Продажі та замовлені послуги</button>
                 </div>
                 <div id="ordersList">
                     <p style="color: var(--text-muted);">Завантаження замовлень...</p>
@@ -3208,7 +3584,7 @@
                 </div>
 
                 <!-- VALUE PROPOSITION: З якою метою та чому є сенс купувати PRO? -->
-                <div style="background: var(--surface); border: 1.5px solid var(--border-color); border-radius: 18px; padding: 24px; margin-bottom: 24px; box-shadow: var(--shadow-sm);">
+                <div class="sub-card-box" style="background: var(--surface); border: 1.5px solid var(--border-color); border-radius: 18px; padding: 24px; margin-bottom: 24px; box-shadow: var(--shadow-sm);">
                     <div style="margin-bottom: 18px;">
                         <h3 style="font-size: 1.2rem; font-weight: 800; color: var(--text-main); margin: 0 0 6px 0; display: flex; align-items: center; gap: 10px;">
                             <span style="display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; border-radius: 10px; background: rgba(245, 158, 11, 0.15); color: #f59e0b; flex-shrink: 0;">
@@ -3221,7 +3597,7 @@
                         </p>
                     </div>
 
-                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px; margin-bottom: 18px;">
+                    <div class="sub-pillars-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px; margin-bottom: 18px;">
                         <!-- Pillar 1 -->
                         <div style="padding: 16px; border-radius: 14px; background: var(--bg-color); border: 1px solid var(--border-color);">
                             <div style="width: 40px; height: 40px; border-radius: 10px; background: rgba(37, 99, 235, 0.12); color: #2563eb; display: flex; align-items: center; justify-content: center; margin-bottom: 10px;">
@@ -3268,7 +3644,7 @@
                     </div>
 
                     <!-- ROI Explanation -->
-                    <div style="background: rgba(16, 185, 129, 0.08); border: 1px solid rgba(16, 185, 129, 0.25); border-radius: 14px; padding: 14px 18px; font-size: 0.84rem; color: var(--text-main); display: flex; align-items: center; gap: 14px;">
+                    <div class="sub-roi-box" style="background: rgba(16, 185, 129, 0.08); border: 1px solid rgba(16, 185, 129, 0.25); border-radius: 14px; padding: 14px 18px; font-size: 0.84rem; color: var(--text-main); display: flex; align-items: center; gap: 14px;">
                         <div style="width: 40px; height: 40px; border-radius: 10px; background: rgba(16, 185, 129, 0.15); color: #10b981; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
                             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" x2="12" y1="2" y2="22"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
                         </div>
@@ -3349,7 +3725,7 @@
                 </div>
 
                 <!-- HOW TO CONNECT NOTICE & SUPPORT CONTACTS -->
-                <div style="background: var(--surface); border: 1.5px solid var(--border-color); border-radius: 18px; padding: 22px; box-shadow: var(--shadow-sm);">
+                <div class="sub-help-box" style="background: var(--surface); border: 1.5px solid var(--border-color); border-radius: 18px; padding: 22px; box-shadow: var(--shadow-sm);">
                     <h3 style="font-size: 1.05rem; font-weight: 800; color: var(--text-main); margin: 0 0 10px 0; display: flex; align-items: center; gap: 8px;">
                         <span style="display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; border-radius: 8px; background: rgba(37, 99, 235, 0.12); color: #2563eb;">
                             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
@@ -3442,7 +3818,7 @@
                             </div>
                             <div style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 14px;">Підтвердження пошти та Telegram-бота здійснюється під час реєстрації або входу в акаунт.</div>
 
-                            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px;">
+                            <div class="settings-security-cards" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px;">
                                 <div style="background: var(--surface); border: 1px solid var(--border-color); border-radius: 10px; padding: 12px 14px; display: flex; justify-content: space-between; align-items: center;">
                                     <div>
                                         <div style="font-size: 0.75rem; color: var(--text-muted); font-weight: 700; text-transform: uppercase;">Електронна пошта</div>
@@ -3565,7 +3941,7 @@
                 </div>
 
                 <!-- РОЗДІЛ: ПРАВО НА ЗАБУТТЯ ТА ВИДАЛЕННЯ АКАУНТА (GDPR / СТ. 8 ЗУ №2297-VI) -->
-                <div style="background: rgba(239, 68, 68, 0.04); border: 1.5px solid rgba(239, 68, 68, 0.22); border-radius: 16px; padding: 22px; margin-top: 24px;">
+                <div class="settings-gdpr-box" style="background: rgba(239, 68, 68, 0.04); border: 1.5px solid rgba(239, 68, 68, 0.22); border-radius: 16px; padding: 22px; margin-top: 24px;">
                     <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px;">
                         <div>
                             <div style="font-size: 1.05rem; font-weight: 800; color: #ef4444; display: flex; align-items: center; gap: 8px;">
@@ -4954,6 +5330,13 @@
                         const el = document.getElementById('settingsContainer');
                         if (el) el.style.display = 'block';
                     }
+
+                    const activeTabEl = document.querySelector('.tab.active');
+                    if (activeTabEl && typeof activeTabEl.scrollIntoView === 'function') {
+                        try {
+                            activeTabEl.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+                        } catch(e) {}
+                    }
                 }
                 window.switchTab = switchTab;
 
@@ -5481,7 +5864,7 @@
                         </div>
 
                         <!-- Кнопки дій -->
-                        <div style="display: flex; gap: 10px; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--border-color); flex-wrap: wrap; justify-content: flex-end;">
+                        <div class="order-actions-row" style="display: flex; gap: 10px; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--border-color); flex-wrap: wrap; justify-content: flex-end;">
                             ${subTab === 'sales' ? `
                                 ${(o.status === 'Pending' || o.status === 'PendingConfirmation') ? `
                                     <button type="button" onclick="openGeneralStatusConfirm(${o.id}, 'Confirmed', '${o.orderCode || ""}')" style="padding: 8px 16px; background: var(--primary-light); color: white; border: none; border-radius: 8px; font-weight: 700; font-size: 0.86rem; cursor: pointer; transition: 0.2s;">
