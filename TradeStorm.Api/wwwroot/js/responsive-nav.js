@@ -417,8 +417,8 @@
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
                         <span>Чат</span>
                     </a>
-                    <a href="${token ? '/profile.html' : '/login.html'}" class="bottom-bar-item ${isProfile ? 'active' : ''}">
-                        ${(typeof savedLocalAvatar !== 'undefined' && savedLocalAvatar) || user?.avatarUrl ? `<img src="${(typeof savedLocalAvatar !== 'undefined' && savedLocalAvatar) || user?.avatarUrl}" style="width: 22px; height: 22px; border-radius: 50%; object-fit: cover; border: 1.5px solid #10b981; margin-bottom: 2px; display: block;" alt="Avatar">` : `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>`}
+                    <a href="${token ? '/profile.html' : '/login.html'}" class="bottom-bar-item ${isProfile ? 'active' : ''}" id="bnavProfile">
+                        ${(typeof savedLocalAvatar !== 'undefined' && savedLocalAvatar) || user?.avatarUrl ? `<img src="${(typeof savedLocalAvatar !== 'undefined' && savedLocalAvatar) || user?.avatarUrl}" class="bottom-nav-avatar" style="width: 22px; height: 22px; border-radius: 50%; object-fit: cover; border: 1.5px solid #10b981; margin-bottom: 2px; display: block;" alt="Avatar">` : `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>`}
                         <span>Профіль</span>
                     </a>
                 </div>
@@ -469,8 +469,39 @@
                 else if (typeof window.renderDrawerUserInfo === 'function') {
                     try { window.renderDrawerUserInfo(); } catch (err) {}
                 }
-                const bImg = document.querySelector('#mobileBottomBar a[href*="profile"] img, #mobileBottomAppBar a[href*="profile"] img');
-                if (bImg && newAv) bImg.src = newAv;
+                const bProf = document.getElementById('bnavProfile') || document.querySelector('#mobileBottomBar a[href*="profile"], #mobileBottomAppBar a[href*="profile"]');
+                if (bProf) {
+                    const existingImgs = bProf.querySelectorAll('img');
+                    if (newAv) {
+                        if (existingImgs.length > 0) {
+                            existingImgs[0].src = newAv;
+                            existingImgs[0].className = 'bottom-nav-avatar';
+                            for (let i = 1; i < existingImgs.length; i++) existingImgs[i].remove();
+                            const svg = bProf.querySelector('svg');
+                            if (svg) svg.remove();
+                        } else {
+                            const svg = bProf.querySelector('svg');
+                            const img = document.createElement('img');
+                            img.className = 'bottom-nav-avatar';
+                            img.style.cssText = 'width: 22px; height: 22px; border-radius: 50%; object-fit: cover; border: 1.5px solid #10b981; margin-bottom: 2px; display: block;';
+                            img.src = newAv;
+                            img.alt = 'Avatar';
+                            if (svg) svg.replaceWith(img);
+                            else bProf.prepend(img);
+                        }
+                    } else {
+                        existingImgs.forEach(img => img.remove());
+                        if (!bProf.querySelector('svg')) {
+                            const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+                            svg.setAttribute('viewBox', '0 0 24 24');
+                            svg.setAttribute('fill', 'none');
+                            svg.setAttribute('stroke', 'currentColor');
+                            svg.setAttribute('stroke-width', '2.2');
+                            svg.innerHTML = '<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>';
+                            bProf.prepend(svg);
+                        }
+                    }
+                }
             });
         }
 
@@ -814,16 +845,22 @@
         adWrap.id = side === 'left' ? 'loopOlxSkyscraperAdLeft' : 'loopOlxSkyscraperAdRight';
         adWrap.className = 'loop-olx-skyscraper ' + (side === 'left' ? 'pos-left' : 'pos-right');
 
-        const title = (item.title || 'Тут могла бути ваша реклама!').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-        const desc = (item.message || 'Залучайте тисячі покупців щодня на LoopMarket.').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-        const actionUrl = (item.actionUrl || 'https://t.me/LoopMarketSupport').replace(/"/g, '&quot;');
-        const actionText = (item.actionText || 'Розмістити рекламу').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        const title = (item.title || 'Підвищуйте продажі з PRO & VIP!').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        const desc = (item.message || 'Отримуйте в 5 разів більше переглядів та пріоритет у пошуку каталогу.').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        let rawActionUrl = item.actionUrl || '/profile.html#subscription';
+        if (rawActionUrl === '/profile.html' || rawActionUrl === '/profile.html?tab=settings') {
+            rawActionUrl = '/profile.html#subscription';
+        }
+        const actionUrl = rawActionUrl.replace(/"/g, '&quot;');
+        const isExternal = actionUrl.startsWith('http://') || actionUrl.startsWith('https://');
+        const targetAttr = isExternal ? 'target="_blank" rel="noopener noreferrer"' : '';
+        const actionText = (item.actionText || 'Дізнатися про PRO & VIP').replace(/</g, '&lt;').replace(/>/g, '&gt;');
         const imgUrl = (item.imageUrl && item.imageUrl.trim()) ? item.imageUrl.trim() : '/images/loop-ad-banner.svg';
 
         adWrap.innerHTML = `
             <div class="skyscraper-inner">
                 <div class="skyscraper-top-bar">
-                    <span class="skyscraper-ad-tag">Реклама <span class="ad-badge">AD</span></span>
+                    <span class="skyscraper-ad-tag">Реклама <span class="ad-badge">PRO</span></span>
                     <button type="button" class="skyscraper-close-btn" title="Закрити рекламу" aria-label="Закрити рекламу">&times;</button>
                 </div>
                 <div class="skyscraper-body">
@@ -840,10 +877,14 @@
                     <div class="skyscraper-title">${title}</div>
                     <div class="skyscraper-desc">${desc}</div>
                 </div>
-                <div class="skyscraper-footer">
-                    <a href="${actionUrl}" target="_blank" rel="noopener noreferrer" class="skyscraper-action-btn">
+                <div class="skyscraper-footer" style="display: flex; flex-direction: column; gap: 8px;">
+                    <a href="${actionUrl}" ${targetAttr} class="skyscraper-action-btn">
                         <span>${actionText}</span>
                     </a>
+                    <div style="display: flex; gap: 6px; width: 100%;">
+                        <a href="/messages.html?partnerId=1&topic=pro" style="flex: 1; text-align: center; padding: 6px 4px; font-size: 0.76rem; font-weight: 700; border-radius: 8px; background: rgba(37, 99, 235, 0.15); border: 1px solid rgba(37, 99, 235, 0.35); color: #3b82f6; text-decoration: none;" title="Написати у внутрішній чат підтримки">Чат</a>
+                        <a href="https://t.me/LoopMarketSupport" target="_blank" rel="noopener noreferrer" style="flex: 1; text-align: center; padding: 6px 4px; font-size: 0.76rem; font-weight: 700; border-radius: 8px; background: rgba(56, 189, 248, 0.15); border: 1px solid rgba(56, 189, 248, 0.35); color: #0284c7; text-decoration: none;" title="Написати в Telegram">Telegram</a>
+                    </div>
                 </div>
             </div>
         `;
@@ -906,11 +947,17 @@
         }
 
         slot.style.display = 'block';
-        const title = (item.title || 'Тут могла бути ваша реклама!').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-        const desc = (item.message || 'Залучайте тисячі покупців щодня на LoopMarket. Розміщуйте товари вашого бренду, банери чи акційні пропозиції.').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-        const actionUrl = (item.actionUrl || 'https://t.me/LoopMarketSupport').replace(/"/g, '&quot;');
-        const actionText = (item.actionText || 'Розмістити рекламу').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        const title = (item.title || 'Підвищуйте продажі з PRO & VIP!').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        const desc = (item.message || 'Отримуйте в 5 разів більше переглядів, пріоритет у каталозі та бейдж перевіреного продавця.').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        let rawActionUrl = item.actionUrl || '/profile.html#subscription';
+        if (rawActionUrl === '/profile.html' || rawActionUrl === '/profile.html?tab=settings') {
+            rawActionUrl = '/profile.html#subscription';
+        }
+        const actionUrl = rawActionUrl.replace(/"/g, '&quot;');
+        const actionText = (item.actionText || 'Дізнатися про PRO & VIP').replace(/</g, '&lt;').replace(/>/g, '&gt;');
         const imgUrl = item.imageUrl ? item.imageUrl.trim() : '';
+        const isExternal = actionUrl.startsWith('http://') || actionUrl.startsWith('https://');
+        const targetAttr = isExternal ? 'target="_blank" rel="noopener noreferrer"' : '';
 
         slot.innerHTML = `
             <div class="olx-promo-banner" id="olxPromoBanner" style="position: relative;">
@@ -919,18 +966,27 @@
                         <img src="${imgUrl}" style="width: 56px; height: 56px; border-radius: 12px; object-fit: cover; border: 1px solid var(--border-color);" alt="Promo">
                     ` : `
                         <div class="olx-promo-logo-box">
-                            <span class="olx-promo-logo">L</span>
-                            <span class="olx-promo-badge">ADS</span>
+                            <span class="olx-promo-logo">PRO</span>
+                            <span class="olx-promo-badge">VIP</span>
                         </div>
                     `}
                     <div class="olx-promo-text">
-                        <div class="olx-promo-title">${title}</div>
+                        <div class="olx-promo-title" style="display: flex; align-items: center; gap: 8px;">
+                            <svg class="loop-svg-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11.562 3.266a.5.5 0 0 1 .876 0L15.39 8.87a1 1 0 0 0 1.516.294L21.183 5.5a.5.5 0 0 1 .798.519l-2.834 10.246a1 1 0 0 1-.956.734H5.81a1 1 0 0 1-.957-.734L2.02 6.02a.5.5 0 0 1 .798-.519l4.276 3.664a1 1 0 0 0 1.516-.294z"/><path d="M5 21h14"/></svg>
+                            <span>${title}</span>
+                        </div>
                         <div class="olx-promo-sub">${desc}</div>
                     </div>
                 </div>
-                <div class="olx-promo-actions" style="display: flex; align-items: center; gap: 10px;">
-                    <a href="${actionUrl}" target="_blank" class="olx-promo-btn">
+                <div class="olx-promo-actions" style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+                    <a href="${actionUrl}" ${targetAttr} class="olx-promo-btn" style="background: linear-gradient(135deg, #f59e0b, #d97706); color: #fff;">
                         <span>${actionText}</span>
+                    </a>
+                    <a href="/messages.html?partnerId=1&topic=pro" class="olx-promo-btn" style="background: rgba(37, 99, 235, 0.15); border: 1.5px solid rgba(37, 99, 235, 0.4); color: #3b82f6;">
+                        <span>Чат</span>
+                    </a>
+                    <a href="https://t.me/LoopMarketSupport" target="_blank" rel="noopener noreferrer" class="olx-promo-btn" style="background: rgba(56, 189, 248, 0.15); border: 1.5px solid rgba(56, 189, 248, 0.4); color: #0284c7;">
+                        <span>Telegram</span>
                     </a>
                     <button type="button" class="olx-promo-close" onclick="dismissCustomCatalogPromo(${item.id})" title="Закрити рекламу">&times;</button>
                 </div>
@@ -1046,8 +1102,14 @@
 
                     banner.style.cssText = 'background: ' + bg + '; color: #ffffff; padding: 11px 18px; font-size: 0.88rem; font-weight: 600; text-align: center; display: flex; align-items: center; justify-content: center; gap: 10px; z-index: 1000; position: relative; box-shadow: 0 3px 12px rgba(0,0,0,0.18); flex-wrap: wrap;';
                     
-                    const actionBtn = (item.actionUrl && item.actionText) 
-                        ? `<a href="${item.actionUrl}" target="_blank" style="margin-left: 8px; background: rgba(255,255,255,0.22); color: white; padding: 3px 12px; border-radius: 8px; text-decoration: none; font-weight: 800; font-size: 0.82rem; border: 1px solid rgba(255,255,255,0.4); display: inline-flex; align-items: center; gap: 4px;">${item.actionText} &rarr;</a>` 
+                    let rawAnnUrl = (item.actionUrl || '').trim();
+                    if (rawAnnUrl === '/profile.html' || rawAnnUrl === '/profile.html?tab=settings') {
+                        rawAnnUrl = '/profile.html#subscription';
+                    }
+                    const isAnnExternal = rawAnnUrl.startsWith('http://') || rawAnnUrl.startsWith('https://');
+                    const targetAnnAttr = isAnnExternal ? 'target="_blank" rel="noopener noreferrer"' : '';
+                    const actionBtn = (rawAnnUrl && item.actionText) 
+                        ? `<a href="${rawAnnUrl}" ${targetAnnAttr} style="margin-left: 8px; background: rgba(255,255,255,0.22); color: white; padding: 3px 12px; border-radius: 8px; text-decoration: none; font-weight: 800; font-size: 0.82rem; border: 1px solid rgba(255,255,255,0.4); display: inline-flex; align-items: center; gap: 4px;">${item.actionText} &rarr;</a>` 
                         : '';
 
                     const titleHtml = item.title ? `<strong style="font-weight: 800; letter-spacing: 0.3px;">${item.title}:</strong> ` : '';
@@ -1097,8 +1159,17 @@
                             <p style="font-size: 0.92rem; color: var(--text-muted, #cbd5e1); line-height: 1.5; margin-bottom: 18px;">
                                 ${item.message}
                             </p>
-                            <div style="display: flex; justify-content: flex-end; gap: 10px;">
-                                ${item.actionUrl ? `<a href="${item.actionUrl}" target="_blank" style="background: #2563eb; color: white; padding: 9px 18px; border-radius: 10px; font-weight: 700; text-decoration: none; font-size: 0.88rem;">${item.actionText || 'Дізнатися більше'}</a>` : ''}
+                            <div style="display: flex; justify-content: flex-end; gap: 10px; flex-wrap: wrap;">
+                                ${(() => {
+                                    if (!item.actionUrl) return '';
+                                    let rawModalUrl = item.actionUrl.trim();
+                                    if (rawModalUrl === '/profile.html' || rawModalUrl === '/profile.html?tab=settings') {
+                                        rawModalUrl = '/profile.html#subscription';
+                                    }
+                                    const isModalExternal = rawModalUrl.startsWith('http://') || rawModalUrl.startsWith('https://');
+                                    const targetModalAttr = isModalExternal ? 'target="_blank" rel="noopener noreferrer"' : '';
+                                    return `<a href="${rawModalUrl}" ${targetModalAttr} style="background: #2563eb; color: white; padding: 9px 18px; border-radius: 10px; font-weight: 700; text-decoration: none; font-size: 0.88rem;">${item.actionText || 'Дізнатися більше'}</a>`;
+                                })()}
                                 <button type="button" class="close-modal-ann" style="background: rgba(255,255,255,0.08); border: 1px solid var(--border-color, #334155); color: var(--text-main, #fff); padding: 9px 18px; border-radius: 10px; font-weight: 700; cursor: pointer; font-size: 0.88rem;">Закрити</button>
                             </div>
                         </div>
@@ -1245,6 +1316,31 @@
         }
     }
 
+    function renderNotifItemHtml(n) {
+        const isUnread = !n.isRead;
+        const timeAgo = formatTimeAgo(n.createdAt);
+        const icon = n.title.includes('замовлення') || n.title.includes('доставк') ? '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#3b82f6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>' :
+                     (n.title.includes('відгук') ? '<svg width="18" height="18" viewBox="0 0 24 24" fill="#f59e0b" stroke="#f59e0b" stroke-width="2" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>' :
+                     (n.title.includes('повідомлення') ? '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>' :
+                     (n.title.includes('безпек') || n.title.includes('Захист') ? '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>' : '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>')));
+
+        return `
+            <a href="${n.link || '#'}" onclick="handleNotifClick(event, ${n.id}, '${n.link || ''}')" style="display: flex; align-items: flex-start; gap: 12px; padding: 12px 16px; text-decoration: none; border-bottom: 1px solid var(--border-color); background: ${isUnread ? 'rgba(16, 185, 129, 0.08)' : 'transparent'}; transition: background 0.2s;">
+                <div style="width: 36px; height: 36px; border-radius: 10px; background: var(--bg-color); border: 1px solid var(--border-color); display: flex; align-items: center; justify-content: center; font-size: 1.1rem; flex-shrink: 0;">
+                    ${icon}
+                </div>
+                <div style="flex-grow: 1; min-width: 0;">
+                    <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 6px;">
+                        <div style="font-weight: 700; font-size: 0.88rem; color: var(--text-main); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${n.title}</div>
+                        <span style="font-size: 0.72rem; color: var(--text-muted); flex-shrink: 0;">${timeAgo}</span>
+                    </div>
+                    <div style="font-size: 0.82rem; color: var(--text-muted); margin-top: 2px; line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;">${n.message}</div>
+                </div>
+                ${isUnread ? '<div style="width: 8px; height: 8px; border-radius: 50%; background: #10b981; flex-shrink: 0; margin-top: 6px;"></div>' : ''}
+            </a>
+        `;
+    }
+
     function renderGlobalNotifications(items, unreadCount) {
         const badges = [document.getElementById('notifBadge'), document.getElementById('globalUnreadBadge')].filter(Boolean);
         badges.forEach(badge => {
@@ -1256,45 +1352,103 @@
             }
         });
 
+        // Update header action button if present
+        const markBtns = document.querySelectorAll('#btnMarkAllNotifsRead, #notifDropdown .notif-header span[onclick*="clearNotifications"], .notif-header span[onclick*="clearNotifications"]');
+        markBtns.forEach(btn => {
+            if (unreadCount > 0) {
+                btn.innerText = 'Позначити прочитаними';
+                btn.style.color = '#2563eb';
+                btn.style.cursor = 'pointer';
+            } else {
+                btn.innerText = 'Всі прочитано ✓';
+                btn.style.color = 'var(--text-muted)';
+                btn.style.cursor = 'default';
+            }
+        });
+
         const list = document.getElementById('notifList');
         if (!list) return;
 
         if (!items || items.length === 0) {
             list.innerHTML = `
-                <div style="padding: 30px 20px; text-align: center; color: var(--text-muted);">
+                <div style="padding: 34px 20px; text-align: center; color: var(--text-muted); animation: fadeIn 0.25s ease;">
                     <div style="margin-bottom: 10px; color: var(--text-muted); opacity: 0.7;"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8.7 3A6 6 0 0 1 18 8a21.3 21.3 0 0 0 .6 5"/><path d="M17 17H3s3-2 3-9a4.67 4.67 0 0 1 .3-1.7"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/><path d="m2 2 20 20"/></svg></div>
-                    <div style="font-weight: 700; font-size: 0.9rem; color: var(--text-main);">У вас немає нових сповіщень</div>
+                    <div style="font-weight: 700; font-size: 0.9rem; color: var(--text-main);">У вас немає сповіщень</div>
                     <div style="font-size: 0.8rem; margin-top: 4px;">Тут з'являтимуться оновлення замовлень, повідомлення та відгуки</div>
                 </div>
             `;
             return;
         }
 
-        list.innerHTML = items.map(n => {
-            const isUnread = !n.isRead;
-            const timeAgo = formatTimeAgo(n.createdAt);
-            const icon = n.title.includes('замовлення') || n.title.includes('доставк') ? '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#3b82f6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>' :
-                         (n.title.includes('відгук') ? '<svg width="18" height="18" viewBox="0 0 24 24" fill="#f59e0b" stroke="#f59e0b" stroke-width="2" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>' :
-                         (n.title.includes('повідомлення') ? '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>' :
-                         (n.title.includes('безпек') || n.title.includes('Захист') ? '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>' : '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>')));
-
-            return `
-                <a href="${n.link || '#'}" onclick="handleNotifClick(event, ${n.id}, '${n.link || ''}')" style="display: flex; align-items: flex-start; gap: 12px; padding: 12px 16px; text-decoration: none; border-bottom: 1px solid var(--border-color); background: ${isUnread ? 'rgba(16, 185, 129, 0.08)' : 'transparent'}; transition: background 0.2s;">
-                    <div style="width: 36px; height: 36px; border-radius: 10px; background: var(--bg-color); border: 1px solid var(--border-color); display: flex; align-items: center; justify-content: center; font-size: 1.1rem; flex-shrink: 0;">
-                        ${icon}
+        if (unreadCount === 0) {
+            list.innerHTML = `
+                <div class="notif-empty-state" style="padding: 34px 20px; text-align: center; animation: fadeIn 0.25s ease;">
+                    <div style="width: 52px; height: 52px; margin: 0 auto 12px; border-radius: 50%; background: rgba(16, 185, 129, 0.12); border: 1.5px solid rgba(16, 185, 129, 0.25); display: flex; align-items: center; justify-content: center; color: #10b981;">
+                        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="20 6 9 17 4 12"></polyline>
+                        </svg>
                     </div>
-                    <div style="flex-grow: 1; min-width: 0;">
-                        <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 6px;">
-                            <div style="font-weight: 700; font-size: 0.88rem; color: var(--text-main); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${n.title}</div>
-                            <span style="font-size: 0.72rem; color: var(--text-muted); flex-shrink: 0;">${timeAgo}</span>
-                        </div>
-                        <div style="font-size: 0.82rem; color: var(--text-muted); margin-top: 2px; line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;">${n.message}</div>
+                    <div style="font-weight: 800; font-size: 0.95rem; color: var(--text-main); margin-bottom: 4px;">Всі сповіщення прочитано! 🎉</div>
+                    <div style="font-size: 0.8rem; color: var(--text-muted); line-height: 1.45; max-width: 250px; margin: 0 auto 12px;">
+                        У вас немає нових сповіщень. Ви в курсі всіх подій на LoopMarket.
                     </div>
-                    ${isUnread ? '<div style="width: 8px; height: 8px; border-radius: 50%; background: #10b981; flex-shrink: 0; margin-top: 6px;"></div>' : ''}
-                </a>
+                    <button type="button" class="btn-toggle-notif-history" onclick="window.toggleReadNotifsHistory()" style="background: var(--surface-hover, rgba(255,255,255,0.06)); border: 1px solid var(--border-color); color: var(--text-muted); font-size: 0.78rem; font-weight: 600; padding: 6px 14px; border-radius: 8px; cursor: pointer; transition: 0.2s;">
+                        Показати історію (${items.length})
+                    </button>
+                    <div id="readNotifsHistoryContainer" style="display: none; margin-top: 14px; text-align: left; border-top: 1px solid var(--border-color); max-height: 280px; overflow-y: auto;">
+                        ${items.map(renderNotifItemHtml).join('')}
+                    </div>
+                </div>
             `;
-        }).join('');
+            return;
+        }
+
+        const unreadItems = items.filter(n => !n.isRead);
+        const readItems = items.filter(n => n.isRead);
+
+        let html = unreadItems.map(renderNotifItemHtml).join('');
+        if (readItems.length > 0) {
+            html += `
+                <div style="padding: 10px 16px; background: var(--bg-color); font-size: 0.75rem; font-weight: 700; color: var(--text-muted); border-top: 1px solid var(--border-color); border-bottom: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center;">
+                    <span>Раніше прочитані (${readItems.length})</span>
+                    <button type="button" onclick="window.toggleReadSection()" id="btnToggleReadSec" style="background: none; border: none; font-size: 0.75rem; color: #2563eb; cursor: pointer; font-weight: 600; padding: 0;">Показати</button>
+                </div>
+                <div id="readNotifsSection" style="display: none;">
+                    ${readItems.map(renderNotifItemHtml).join('')}
+                </div>
+            `;
+        }
+        list.innerHTML = html;
     }
+
+    window.toggleReadNotifsHistory = function() {
+        const c = document.getElementById('readNotifsHistoryContainer');
+        const btn = document.querySelector('.btn-toggle-notif-history');
+        if (!c) return;
+        const isHidden = c.style.display === 'none' || !c.style.display;
+        if (isHidden) {
+            c.style.display = 'block';
+            if (btn) btn.innerText = 'Сховати історію';
+        } else {
+            c.style.display = 'none';
+            const count = (globalNotifsList && globalNotifsList.length) || 0;
+            if (btn) btn.innerText = `Показати історію (${count})`;
+        }
+    };
+
+    window.toggleReadSection = function() {
+        const sec = document.getElementById('readNotifsSection');
+        const btn = document.getElementById('btnToggleReadSec');
+        if (!sec) return;
+        const isHidden = sec.style.display === 'none' || !sec.style.display;
+        if (isHidden) {
+            sec.style.display = 'block';
+            if (btn) btn.innerText = 'Сховати';
+        } else {
+            sec.style.display = 'none';
+            if (btn) btn.innerText = 'Показати';
+        }
+    };
 
     window.handleNotifClick = async function(event, notifId, link) {
         const token = localStorage.getItem('token') || localStorage.getItem('loopToken');
@@ -1312,18 +1466,32 @@
 
     async function clearGlobalNotifications() {
         const token = localStorage.getItem('token') || localStorage.getItem('loopToken');
-        if (!token) return;
+        const badges = [document.getElementById('notifBadge'), document.getElementById('globalUnreadBadge')].filter(Boolean);
+        badges.forEach(b => b.style.setProperty('display', 'none', 'important'));
 
-        try {
-            await fetch('/api/notifications/mark-read', {
-                method: 'POST',
-                headers: { 'Authorization': `Bearer ${token}` }
-            });
-            loadGlobalNotifications();
-        } catch (e) {
-            console.error(e);
+        // Optimistically update memory and re-render
+        if (globalNotifsList && Array.isArray(globalNotifsList)) {
+            globalNotifsList.forEach(n => n.isRead = true);
+        }
+        renderGlobalNotifications(globalNotifsList || [], 0);
+
+        if (window.LoopToast && typeof window.LoopToast.success === 'function') {
+            window.LoopToast.success("Всі сповіщення позначено як прочитані! 🎉");
+        }
+
+        if (token) {
+            try {
+                await fetch('/api/notifications/mark-read', {
+                    method: 'POST',
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+            } catch (e) {
+                console.error(e);
+            }
         }
     }
+    window.clearNotifications = clearGlobalNotifications;
+    window.clearGlobalNotifications = clearGlobalNotifications;
 
     function formatTimeAgo(dateStr) {
         if (!dateStr) return '';

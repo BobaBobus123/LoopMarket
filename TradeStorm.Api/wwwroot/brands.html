@@ -1280,7 +1280,7 @@
         async function clearNotifications() {
             const token = localStorage.getItem('loopToken');
             if (!token) return;
-            await fetch('/api/notifications/read-all', {
+            await fetch('/api/notifications/mark-read', {
                 method: 'POST',
                 headers: { 'Authorization': `Bearer ${token}` }
             }).catch(() => {});

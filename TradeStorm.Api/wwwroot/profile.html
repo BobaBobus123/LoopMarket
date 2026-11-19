@@ -2906,6 +2906,7 @@
                 <div class="profile-info">
                     <h1 id="userName">Завантаження...</h1>
                     <p class="role" id="userRoleText">Користувач</p>
+                    <div id="userSubscriptionBadge" style="margin-top: 6px;"></div>
                     <p class="phone" id="userPhone"></p>
                 </div>
             </div>
@@ -2956,6 +2957,7 @@
                 <div class="tab" id="tabFavorites" onclick="switchTab('favorites')"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:6px;"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg> Обране</div>
                 <div class="tab" id="tabReviews" onclick="switchTab('reviews')"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:6px;"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg> Відгуки</div>
                 <div class="tab" id="tabAnalytics" onclick="switchTab('analytics')"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:6px;"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg> Статистика & Доходи</div>
+                <div class="tab" id="tabSubscription" onclick="switchTab('subscription')"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:6px;"><path d="M11.562 3.266a.5.5 0 0 1 .876 0L15.39 8.87a1 1 0 0 0 1.516.294L21.183 5.5a.5.5 0 0 1 .798.519l-2.834 10.246a1 1 0 0 1-.956.734H5.81a1 1 0 0 1-.957-.734L2.02 6.02a.5.5 0 0 1 .798-.519l4.276 3.664a1 1 0 0 0 1.516-.294z"/><path d="M5 21h14"/></svg> Підписка PRO & VIP</div>
                 <div class="tab" id="tabSettings" onclick="switchTab('settings')"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:6px;"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg> Налаштування</div>
             </div>
 
@@ -3153,7 +3155,188 @@
                 </div>
             </div>
 
-            <div id="settingsContainer" style="display: none;">
+            <!-- ==================== ВКЛАДКА: ПІДПИСКА PRO & VIP ==================== -->
+            <div id="subscriptionContainer" style="display: none;">
+                <!-- Header Box -->
+                <div style="background: linear-gradient(135deg, rgba(245, 158, 11, 0.1) 0%, rgba(139, 92, 246, 0.08) 50%, rgba(16, 185, 129, 0.1) 100%); border: 1.5px solid rgba(245, 158, 11, 0.35); border-radius: 20px; padding: 26px 24px; margin-bottom: 24px; position: relative; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.06);">
+                    <div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; flex-wrap: wrap;">
+                        <div style="flex: 1; min-width: 280px;">
+                            <div style="display: inline-flex; align-items: center; gap: 8px; padding: 4px 12px; border-radius: 20px; background: rgba(245, 158, 11, 0.2); border: 1px solid rgba(245, 158, 11, 0.4); color: #d97706; font-size: 0.78rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 12px;">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M11.562 3.266a.5.5 0 0 1 .876 0L15.39 8.87a1 1 0 0 0 1.516.294L21.183 5.5a.5.5 0 0 1 .798.519l-2.834 10.246a1 1 0 0 1-.956.734H5.81a1 1 0 0 1-.957-.734L2.02 6.02a.5.5 0 0 1 .798-.519l4.276 3.664a1 1 0 0 0 1.516-.294z"/><path d="M5 21h14"/></svg>
+                                Преміальні можливості LoopMarket
+                            </div>
+                            <h2 style="font-size: 1.55rem; font-weight: 800; color: var(--text-main); margin: 0 0 8px 0; line-height: 1.25;">
+                                Підписки LoopMarket PRO та VIP Партнер
+                            </h2>
+                            <p style="font-size: 0.92rem; color: var(--text-muted); margin: 0; line-height: 1.5; max-width: 620px;">
+                                Збільшуйте свої продажі в 5 разів, отримуйте найвищий рівень довіри від покупців, живі відеоогляди товарів та закріплення ваших пропозицій у ТОП-блоках каталогу.
+                            </p>
+                        </div>
+                        <div id="subLiveStatusPill" style="flex-shrink: 0; background: var(--surface); border: 1.5px solid var(--border-color); border-radius: 16px; padding: 14px 18px; text-align: center; min-width: 190px; box-shadow: var(--shadow-sm);">
+                            <div style="font-size: 0.72rem; color: var(--text-muted); text-transform: uppercase; font-weight: 700; margin-bottom: 4px;">Ваш поточний статус</div>
+                            <div id="subCurrentTierName" style="font-size: 1.05rem; font-weight: 800; color: var(--text-main);">Базовий акаунт</div>
+                            <div id="subCurrentExpiry" style="font-size: 0.76rem; color: var(--text-muted); margin-top: 2px;">Безкоштовний тариф</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- VALUE PROPOSITION: З якою метою та чому є сенс купувати PRO? -->
+                <div style="background: var(--surface); border: 1.5px solid var(--border-color); border-radius: 18px; padding: 24px; margin-bottom: 24px; box-shadow: var(--shadow-sm);">
+                    <div style="margin-bottom: 18px;">
+                        <h3 style="font-size: 1.2rem; font-weight: 800; color: var(--text-main); margin: 0 0 6px 0; display: flex; align-items: center; gap: 8px;">
+                            <span style="font-size: 1.3rem;">💡</span> З якою метою та чи є сенс купувати підписку?
+                        </h3>
+                        <p style="font-size: 0.86rem; color: var(--text-muted); margin: 0; line-height: 1.45;">
+                            Кожен продавець стикається з конкуренцією серед тисяч оголошень. Преміум-підписка вирішує ключові завдання:
+                        </p>
+                    </div>
+
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px; margin-bottom: 18px;">
+                        <!-- Pillar 1 -->
+                        <div style="padding: 16px; border-radius: 14px; background: var(--bg-color); border: 1px solid var(--border-color);">
+                            <div style="width: 40px; height: 40px; border-radius: 10px; background: rgba(37, 99, 235, 0.12); color: #2563eb; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; margin-bottom: 10px;">
+                                🚀
+                            </div>
+                            <div style="font-weight: 800; font-size: 0.95rem; color: var(--text-main); margin-bottom: 6px;">У 5 разів більше переглядів</div>
+                            <div style="font-size: 0.8rem; color: var(--text-muted); line-height: 1.4;">
+                                Алгоритми ранжують ваші товари вище за звичайні та виводять їх у рекомендації. Ви продаєте товар за дні, а не чекаєте місяцями.
+                            </div>
+                        </div>
+
+                        <!-- Pillar 2 -->
+                        <div style="padding: 16px; border-radius: 14px; background: var(--bg-color); border: 1px solid var(--border-color);">
+                            <div style="width: 40px; height: 40px; border-radius: 10px; background: rgba(245, 158, 11, 0.12); color: #f59e0b; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; margin-bottom: 10px;">
+                                👑
+                            </div>
+                            <div style="font-weight: 800; font-size: 0.95rem; color: var(--text-main); margin-bottom: 6px;">Золотий бейдж надійності</div>
+                            <div style="font-size: 0.8rem; color: var(--text-muted); line-height: 1.4;">
+                                Покупці уникають підозрілих акаунтів. Золотий бейдж <b>PRO</b> або <b>VIP</b> викликає миттєву довіру: клієнти не вагаються та швидше замовляють.
+                            </div>
+                        </div>
+
+                        <!-- Pillar 3 -->
+                        <div style="padding: 16px; border-radius: 14px; background: var(--bg-color); border: 1px solid var(--border-color);">
+                            <div style="width: 40px; height: 40px; border-radius: 10px; background: rgba(16, 185, 129, 0.12); color: #10b981; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; margin-bottom: 10px;">
+                                🎬
+                            </div>
+                            <div style="font-weight: 800; font-size: 0.95rem; color: var(--text-main); margin-bottom: 6px;">Живі відеоогляди (Безліміт)</div>
+                            <div style="font-size: 0.8rem; color: var(--text-muted); line-height: 1.4;">
+                                Додавайте живі відео працездатності та стану речі (MP4 / YouTube). Покупець бачить все на власні очі, що на 70% знижує повернення на пошті.
+                            </div>
+                        </div>
+
+                        <!-- Pillar 4 -->
+                        <div style="padding: 16px; border-radius: 14px; background: var(--bg-color); border: 1px solid var(--border-color);">
+                            <div style="width: 40px; height: 40px; border-radius: 10px; background: rgba(139, 92, 246, 0.12); color: #8b5cf6; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; margin-bottom: 10px;">
+                                📌
+                            </div>
+                            <div style="font-weight: 800; font-size: 0.95rem; color: var(--text-main); margin-bottom: 6px;">ТОП-карусель та до 15 фото</div>
+                            <div style="font-size: 0.8rem; color: var(--text-muted); line-height: 1.4;">
+                                Закріплення оголошень у головній каруселі платформи, до 15 фотографій товару з усіх ракурсів та пріоритетне вирішення будь-яких питань.
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ROI Explanation -->
+                    <div style="background: rgba(16, 185, 129, 0.08); border: 1px solid rgba(16, 185, 129, 0.25); border-radius: 12px; padding: 12px 16px; font-size: 0.82rem; color: var(--text-main); display: flex; align-items: center; gap: 10px;">
+                        <span style="font-size: 1.3rem; flex-shrink: 0;">💰</span>
+                        <div>
+                            <strong>Економічна вигода:</strong> Якщо завдяки PRO ви продасте товар (телефон, куртку чи диван) хоча б на 300–1000 ₴ дорожче або на 2–3 тижні швидше — вартість підписки (199 ₴) повністю окупається в перший же тиждень.
+                        </div>
+                    </div>
+                </div>
+
+                <!-- COMPARISON PRICING CARDS -->
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 18px; margin-bottom: 24px;">
+                    <!-- CARD 1: LoopMarket PRO -->
+                    <div style="background: var(--surface); border: 2px solid #2563eb; border-radius: 18px; padding: 22px; position: relative; box-shadow: 0 8px 24px rgba(37,99,235,0.12); display: flex; flex-direction: column;">
+                        <div style="position: absolute; top: -11px; right: 18px; background: linear-gradient(135deg, #2563eb, #1d4ed8); color: #fff; font-size: 0.68rem; font-weight: 800; padding: 3px 10px; border-radius: 8px; text-transform: uppercase; letter-spacing: 0.5px;">Найпопулярніший</div>
+                        <div style="font-size: 0.78rem; font-weight: 800; color: #2563eb; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px;">Для активних продавців</div>
+                        <h4 style="font-size: 1.35rem; font-weight: 800; color: var(--text-main); margin: 0 0 8px 0; display: flex; align-items: center; gap: 6px;">
+                            <span>LoopMarket PRO</span>
+                            <span style="color: #f59e0b;">✨</span>
+                        </h4>
+                        <div style="display: flex; align-items: baseline; gap: 4px; margin-bottom: 16px;">
+                            <span style="font-size: 2rem; font-weight: 900; color: var(--text-main);">199 ₴</span>
+                            <span style="font-size: 0.85rem; color: var(--text-muted); font-weight: 600;">/ місяць</span>
+                        </div>
+                        <ul style="list-style: none; padding: 0; margin: 0 0 20px 0; font-size: 0.82rem; color: var(--text-main); display: flex; flex-direction: column; gap: 9px; flex-grow: 1;">
+                            <li style="display: flex; align-items: center; gap: 8px;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg> <strong>Золотий бейдж PRO</strong> на всіх ваших оголошеннях</li>
+                            <li style="display: flex; align-items: center; gap: 8px;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg> <strong>Пріоритетне розміщення</strong> в пошуку (+300-500% охоплення)</li>
+                            <li style="display: flex; align-items: center; gap: 8px;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg> <strong>Безлімітні відеоогляди</strong> до кожного товару</li>
+                            <li style="display: flex; align-items: center; gap: 8px;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg> <strong>До 10 фотографій</strong> у кожній картці товару</li>
+                            <li style="display: flex; align-items: center; gap: 8px;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg> <strong>Пріоритетна черга</strong> підтримки (до 15 хв відповідь)</li>
+                        </ul>
+                        <div style="display: flex; flex-direction: column; gap: 8px;">
+                            <a href="/messages.html?partnerId=1&topic=pro" style="display: flex; align-items: center; justify-content: center; gap: 8px; padding: 11px 16px; border-radius: 12px; background: #2563eb; color: #fff; text-decoration: none; font-weight: 800; font-size: 0.88rem; box-shadow: 0 4px 14px rgba(37,99,235,0.3);">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                                <span>Підключити через Чат підтримки</span>
+                            </a>
+                            <a href="https://t.me/LoopMarketSupport" target="_blank" style="display: flex; align-items: center; justify-content: center; gap: 8px; padding: 10px 16px; border-radius: 12px; background: rgba(56, 189, 248, 0.1); border: 1.5px solid rgba(56, 189, 248, 0.4); color: #0284c7; text-decoration: none; font-weight: 800; font-size: 0.84rem;">
+                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
+                                <span>Підключити через Telegram</span>
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- CARD 2: VIP Partner -->
+                    <div style="background: var(--surface); border: 2px solid #8b5cf6; border-radius: 18px; padding: 22px; position: relative; box-shadow: 0 8px 24px rgba(139,92,246,0.12); display: flex; flex-direction: column;">
+                        <div style="position: absolute; top: -11px; right: 18px; background: linear-gradient(135deg, #8b5cf6, #ec4899); color: #fff; font-size: 0.68rem; font-weight: 800; padding: 3px 10px; border-radius: 8px; text-transform: uppercase; letter-spacing: 0.5px;">Економія 40%</div>
+                        <div style="font-size: 0.78rem; font-weight: 800; color: #8b5cf6; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px;">Для магазинів, брендів та лідерів</div>
+                        <h4 style="font-size: 1.35rem; font-weight: 800; color: var(--text-main); margin: 0 0 8px 0; display: flex; align-items: center; gap: 6px;">
+                            <span>VIP Партнер</span>
+                            <span style="color: #ec4899;">👑</span>
+                        </h4>
+                        <div style="display: flex; align-items: baseline; gap: 4px; margin-bottom: 16px;">
+                            <span style="font-size: 2rem; font-weight: 900; color: var(--text-main);">1 490 ₴</span>
+                            <span style="font-size: 0.85rem; color: var(--text-muted); font-weight: 600;">/ рік (~124 ₴/міс)</span>
+                        </div>
+                        <ul style="list-style: none; padding: 0; margin: 0 0 20px 0; font-size: 0.82rem; color: var(--text-main); display: flex; flex-direction: column; gap: 9px; flex-grow: 1;">
+                            <li style="display: flex; align-items: center; gap: 8px;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8b5cf6" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg> <strong>Усі переваги LoopMarket PRO</strong></li>
+                            <li style="display: flex; align-items: center; gap: 8px;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8b5cf6" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg> <strong>Діамантовий бейдж VIP Партнера</strong></li>
+                            <li style="display: flex; align-items: center; gap: 8px;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8b5cf6" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg> <strong>Закріплення до 5 товарів</strong> у головній ТОП-каруселі</li>
+                            <li style="display: flex; align-items: center; gap: 8px;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8b5cf6" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg> <strong>До 15 фотографій</strong> високої чіткості</li>
+                            <li style="display: flex; align-items: center; gap: 8px;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8b5cf6" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg> <strong>Розширена аналітика</strong> продажів і попиту</li>
+                            <li style="display: flex; align-items: center; gap: 8px;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8b5cf6" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg> <strong>Персональний менеджер 24/7</strong> в Telegram</li>
+                        </ul>
+                        <div style="display: flex; flex-direction: column; gap: 8px;">
+                            <a href="/messages.html?partnerId=1&topic=vip" style="display: flex; align-items: center; justify-content: center; gap: 8px; padding: 11px 16px; border-radius: 12px; background: linear-gradient(135deg, #8b5cf6, #7c3aed); color: #fff; text-decoration: none; font-weight: 800; font-size: 0.88rem; box-shadow: 0 4px 14px rgba(139,92,246,0.3);">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                                <span>Оформити VIP через Чат підтримки</span>
+                            </a>
+                            <a href="https://t.me/LoopMarketSupport" target="_blank" style="display: flex; align-items: center; justify-content: center; gap: 8px; padding: 10px 16px; border-radius: 12px; background: rgba(56, 189, 248, 0.1); border: 1.5px solid rgba(56, 189, 248, 0.4); color: #0284c7; text-decoration: none; font-weight: 800; font-size: 0.84rem;">
+                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
+                                <span>Оформити VIP через Telegram</span>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- HOW TO CONNECT NOTICE & SUPPORT CONTACTS -->
+                <div style="background: var(--surface); border: 1.5px solid var(--border-color); border-radius: 18px; padding: 22px; box-shadow: var(--shadow-sm);">
+                    <h3 style="font-size: 1.05rem; font-weight: 800; color: var(--text-main); margin: 0 0 10px 0; display: flex; align-items: center; gap: 8px;">
+                        <span>ℹ️</span> Як підключити та активувати підписку?
+                    </h3>
+                    <p style="font-size: 0.86rem; color: var(--text-muted); line-height: 1.5; margin: 0 0 14px 0;">
+                        Автоматичний банківський еквайринг (LiqPay / Monobank) наразі перебуває на фінальній стадії реєстрації рахунків ФОП. Зараз активація підписки виконується за 2 хвилини через нашу офіційну службу підтримки:
+                    </p>
+                    <ol style="margin: 0 0 18px 20px; padding: 0; font-size: 0.84rem; color: var(--text-main); line-height: 1.5; display: flex; flex-direction: column; gap: 6px;">
+                        <li>Натисніть кнопку <strong>«Відкрити чат підтримки на сайті»</strong> або напишіть у <strong>Telegram</strong> (<a href="https://t.me/LoopMarketSupport" target="_blank" style="color: #2563eb; font-weight: 700;">@LoopMarketSupport</a>).</li>
+                        <li>Вкажіть ваш логін або email та обраний тариф (PRO або VIP Партнер).</li>
+                        <li>Здійсніть переказ за офіційними реквізитами (картка будь-якого банку України або IBAN) — і оператор миттєво активує статус у системі!</li>
+                    </ol>
+                    <div style="display: flex; gap: 12px; flex-wrap: wrap;">
+                        <a href="/messages.html?partnerId=1&topic=pro" style="display: inline-flex; align-items: center; gap: 8px; padding: 12px 20px; border-radius: 12px; background: #2563eb; color: #fff; text-decoration: none; font-weight: 800; font-size: 0.88rem;">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                            <span>Відкрити чат підтримки на сайті</span>
+                        </a>
+                        <a href="https://t.me/LoopMarketSupport" target="_blank" style="display: inline-flex; align-items: center; gap: 8px; padding: 12px 20px; border-radius: 12px; background: #0284c7; color: #fff; text-decoration: none; font-weight: 800; font-size: 0.88rem;">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
+                            <span>Написати в Telegram (@LoopMarketSupport)</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
                 <div class="settings-box">
                     <div class="settings-header-box">
                         <h2>
@@ -4160,18 +4343,25 @@
                         }
 
                         // Update mobile bottom bar avatar
-                        const bnavProf = document.getElementById('bnavProfile') || document.querySelector('#mobileBottomBar a[href*="profile"]');
+                        const bnavProf = document.getElementById('bnavProfile') || document.querySelector('#mobileBottomBar a[href*="profile"], #mobileBottomAppBar a[href*="profile"]');
                         if (bnavProf) {
-                            let bnavAv = bnavProf.querySelector('.bottom-nav-avatar');
-                            if (!bnavAv) {
-                                bnavAv = document.createElement('img');
+                            const existingImgs = bnavProf.querySelectorAll('img');
+                            if (existingImgs.length > 0) {
+                                existingImgs[0].src = cleanUrl;
+                                existingImgs[0].className = 'bottom-nav-avatar';
+                                for (let i = 1; i < existingImgs.length; i++) existingImgs[i].remove();
+                                const svg = bnavProf.querySelector('svg');
+                                if (svg) svg.remove();
+                            } else {
+                                const svg = bnavProf.querySelector('svg');
+                                const bnavAv = document.createElement('img');
                                 bnavAv.className = 'bottom-nav-avatar';
                                 bnavAv.style.cssText = 'width:22px; height:22px; border-radius:50%; object-fit:cover; border:1.5px solid #10b981; margin-bottom:2px; display:block;';
-                                const svg = bnavProf.querySelector('svg');
+                                bnavAv.src = cleanUrl;
+                                bnavAv.alt = 'Avatar';
                                 if (svg) svg.replaceWith(bnavAv);
                                 else bnavProf.prepend(bnavAv);
                             }
-                            bnavAv.src = cleanUrl;
                         }
 
                         // Update mobile drawer avatar
@@ -4200,6 +4390,20 @@
                             const navAv = navProfile.querySelector('.nav-profile-avatar');
                             if (navAv) {
                                 navAv.outerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>`;
+                            }
+                        }
+                        const bnavProf = document.getElementById('bnavProfile') || document.querySelector('#mobileBottomBar a[href*="profile"], #mobileBottomAppBar a[href*="profile"]');
+                        if (bnavProf) {
+                            const bnavImgs = bnavProf.querySelectorAll('img');
+                            bnavImgs.forEach(img => img.remove());
+                            if (!bnavProf.querySelector('svg')) {
+                                const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+                                svg.setAttribute('viewBox', '0 0 24 24');
+                                svg.setAttribute('fill', 'none');
+                                svg.setAttribute('stroke', 'currentColor');
+                                svg.setAttribute('stroke-width', '2.2');
+                                svg.innerHTML = '<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>';
+                                bnavProf.prepend(svg);
                             }
                         }
                     }
@@ -4317,6 +4521,8 @@
                             const secPhone = document.getElementById('secPhoneText');
                             if (secPhone) secPhone.innerText = (cleanMePhone && cleanMePhone !== '+') ? cleanMePhone : (meData.phoneNumber || '—');
 
+                            window.currentMeData = meData;
+
                             const brandBadge = document.getElementById('brandStatusBadge');
                             const isBrandUser = meData.isPremium && (meData.premiumPlan === 'brand_annual' || meData.premiumPlan === 'brand' || meData.premiumPlan === 'vip_lifetime');
                             if (brandBadge) {
@@ -4331,6 +4537,22 @@
                                 } else {
                                     brandBadge.innerHTML = 'Особистий акаунт';
                                 }
+                            }
+
+                            // Оновлюємо бейдж підписки у шапці профілю
+                            const userSubBadge = document.getElementById('userSubscriptionBadge');
+                            if (userSubBadge) {
+                                if (isBrandUser) {
+                                    userSubBadge.innerHTML = `<span style="display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:12px;background:linear-gradient(135deg,rgba(139,92,246,0.2),rgba(59,130,246,0.15));border:1px solid rgba(139,92,246,0.4);color:#8b5cf6;font-size:0.75rem;font-weight:800;"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg> VIP Партнер 👑</span>`;
+                                } else if (meData.isPremium) {
+                                    userSubBadge.innerHTML = `<span style="display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:12px;background:rgba(245,158,11,0.15);border:1px solid rgba(245,158,11,0.4);color:#f59e0b;font-size:0.75rem;font-weight:800;"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M11.562 3.266a.5.5 0 0 1 .876 0L15.39 8.87a1 1 0 0 0 1.516.294L21.183 5.5a.5.5 0 0 1 .798.519l-2.834 10.246a1 1 0 0 1-.956.734H5.81a1 1 0 0 1-.957-.734L2.02 6.02a.5.5 0 0 1 .798-.519l4.276 3.664a1 1 0 0 0 1.516-.294z"/></svg> LoopMarket PRO ✨</span>`;
+                                } else {
+                                    userSubBadge.innerHTML = `<a href="javascript:void(0)" onclick="switchTab('subscription')" style="display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:12px;background:rgba(255,255,255,0.05);border:1px dashed var(--border-color);color:var(--text-muted);font-size:0.75rem;font-weight:700;text-decoration:none;"><span style="color:#f59e0b;">✨</span> Базовий тариф · <span style="color:var(--primary-light);">Отримати PRO</span></a>`;
+                                }
+                            }
+
+                            if (typeof window.renderSubscriptionTab === 'function') {
+                                window.renderSubscriptionTab(meData);
                             }
 
                             // Завантажуємо офіційний бренд користувача з бекенду
@@ -4495,6 +4717,22 @@
                     if (window.location.hash === '#favorites') switchTab('favorites');
                     if (window.location.hash === '#reviews') switchTab('reviews');
                     if (window.location.hash === '#services') switchTab('services');
+                    if (window.location.hash === '#subscription' || window.location.hash === '#pro' || window.location.hash === '#vip' ||
+                        window.location.search.includes('tab=subscription') || window.location.search.includes('tab=pro') || window.location.search.includes('tab=vip')) {
+                        switchTab('subscription');
+                    }
+
+                    window.addEventListener('hashchange', () => {
+                        if (window.location.hash === '#subscription' || window.location.hash === '#pro' || window.location.hash === '#vip') {
+                            switchTab('subscription');
+                        } else if (window.location.hash === '#favorites') {
+                            switchTab('favorites');
+                        } else if (window.location.hash === '#reviews') {
+                            switchTab('reviews');
+                        } else if (window.location.hash === '#services') {
+                            switchTab('services');
+                        }
+                    });
                 }
 
                 if (document.readyState === 'loading') {
@@ -4584,6 +4822,29 @@
                     }
                 }
 
+                window.renderSubscriptionTab = function(data) {
+                    const meData = data || window.currentMeData;
+                    const tierNameEl = document.getElementById('subCurrentTierName');
+                    const expiryEl = document.getElementById('subCurrentExpiry');
+                    const statusPill = document.getElementById('subLiveStatusPill');
+                    if (!meData) return;
+                    const isBrand = meData.isPremium && (meData.premiumPlan === 'brand_annual' || meData.premiumPlan === 'brand' || meData.premiumPlan === 'vip_lifetime');
+                    const isPro = meData.isPremium && !isBrand;
+                    if (isBrand) {
+                        if (tierNameEl) tierNameEl.innerHTML = '<span style="color: #8b5cf6;">VIP Партнер 👑</span>';
+                        if (expiryEl) expiryEl.innerText = meData.premiumUntil ? `Активний до: ${new Date(meData.premiumUntil).toLocaleDateString('uk-UA')}` : 'Безлімітний доступ';
+                        if (statusPill) statusPill.style.borderColor = 'rgba(139, 92, 246, 0.4)';
+                    } else if (isPro) {
+                        if (tierNameEl) tierNameEl.innerHTML = '<span style="color: #f59e0b;">LoopMarket PRO ✨</span>';
+                        if (expiryEl) expiryEl.innerText = meData.premiumUntil ? `Активний до: ${new Date(meData.premiumUntil).toLocaleDateString('uk-UA')}` : 'Активний статус';
+                        if (statusPill) statusPill.style.borderColor = 'rgba(245, 158, 11, 0.4)';
+                    } else {
+                        if (tierNameEl) tierNameEl.innerText = 'Базовий (Безкоштовний)';
+                        if (expiryEl) expiryEl.innerText = 'Стандартні ліміти розміщення';
+                        if (statusPill) statusPill.style.borderColor = 'var(--border-color)';
+                    }
+                };
+
                 window.switchTab = function (tabName) {
                     document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
                     document.getElementById('myListingsContainer').style.display = 'none';
@@ -4595,6 +4856,7 @@
                     if (document.getElementById('ordersContainer')) document.getElementById('ordersContainer').style.display = 'none';
                     if (document.getElementById('servicesContainer')) document.getElementById('servicesContainer').style.display = 'none';
                     if (document.getElementById('analyticsContainerTab')) document.getElementById('analyticsContainerTab').style.display = 'none';
+                    if (document.getElementById('subscriptionContainer')) document.getElementById('subscriptionContainer').style.display = 'none';
 
                     if (tabName === 'myListings') {
                         document.getElementById('tabMyListings').classList.add('active');
@@ -4620,6 +4882,14 @@
                         document.getElementById('tabReviews').classList.add('active');
                         document.getElementById('reviewsContainerTab').style.display = 'block';
                         loadUserReviewsForProfile(currentUserId);
+                    } else if (tabName === 'subscription') {
+                        document.getElementById('tabSubscription')?.classList.add('active');
+                        if (document.getElementById('subscriptionContainer')) {
+                            document.getElementById('subscriptionContainer').style.display = 'block';
+                        }
+                        if (typeof window.renderSubscriptionTab === 'function') {
+                            window.renderSubscriptionTab();
+                        }
                     } else {
                         document.getElementById('tabSettings').classList.add('active');
                         document.getElementById('settingsContainer').style.display = 'block';
@@ -5858,6 +6128,8 @@
         window.updateOrderStatus = (oid, stat, trk) => openGeneralStatusConfirm(oid, stat);
 
         // ==================== СПОВІЩЕННЯ НА САЙТІ ====================
+        let _cachedNotifs = [];
+
         window.loadNotifications = async function() {
             if (!token) return;
             try {
@@ -5865,35 +6137,16 @@
                     headers: { 'Authorization': `Bearer ${token}` }
                 });
                 if (res.ok) {
-                    const notifs = await res.json();
-                    renderNotifications(notifs);
+                    _cachedNotifs = await res.json();
+                    renderNotifications(_cachedNotifs);
                 }
             } catch(err) {
                 console.debug('Failed to load notifications', err);
             }
         };
 
-        window.renderNotifications = function(notifs) {
-            const listContainer = document.getElementById('notifList');
-            const badge = document.getElementById('notifBadge') || document.getElementById('globalUnreadBadge');
-            if (!listContainer) return;
-
-            const unreadCount = notifs.filter(n => !n.isRead).length;
-            if (badge) {
-                if (unreadCount > 0) {
-                    badge.innerText = unreadCount;
-                    badge.style.display = 'inline-block';
-                } else {
-                    badge.style.display = 'none';
-                }
-            }
-
-            if (!notifs || notifs.length === 0) {
-                listContainer.innerHTML = '<p style="padding: 16px; text-align: center; color: var(--text-muted); font-size: 0.85rem;">Немає нових сповіщень</p>';
-                return;
-            }
-
-            listContainer.innerHTML = notifs.map(n => `
+        function renderProfileNotifItem(n) {
+            return `
                 <div style="padding: 12px 14px; border-bottom: 1px solid var(--border-color); background: ${n.isRead ? 'transparent' : 'rgba(16, 185, 129, 0.08)'}; cursor: pointer; transition: 0.15s;" onclick="onNotifClick('${n.link || '#orders'}')">
                     <div style="font-weight: 800; font-size: 0.88rem; color: var(--text-main); display: flex; justify-content: space-between; align-items: center;">
                         <span>${n.title}</span>
@@ -5902,20 +6155,140 @@
                     <div style="font-size: 0.82rem; color: var(--text-muted); margin-top: 4px; line-height: 1.35;">${n.message}</div>
                     <div style="font-size: 0.72rem; color: var(--text-muted); margin-top: 6px;">${new Date(n.createdAt).toLocaleString('uk-UA', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })}</div>
                 </div>
-            `).join('');
+            `;
+        }
+
+        window.renderNotifications = function(notifs) {
+            const listContainer = document.getElementById('notifList');
+            const badge = document.getElementById('notifBadge') || document.getElementById('globalUnreadBadge');
+            if (!listContainer) return;
+
+            const items = notifs || [];
+            const unreadCount = items.filter(n => !n.isRead).length;
+            if (badge) {
+                if (unreadCount > 0) {
+                    badge.innerText = unreadCount > 99 ? '99+' : unreadCount;
+                    badge.style.display = 'inline-block';
+                } else {
+                    badge.style.display = 'none';
+                }
+            }
+
+            const markBtn = document.querySelector('#notifDropdown .notif-header span[onclick*="clearNotifications"]');
+            if (markBtn) {
+                if (unreadCount > 0) {
+                    markBtn.innerText = 'Позначити прочитаними';
+                    markBtn.style.color = '#2563eb';
+                    markBtn.style.cursor = 'pointer';
+                } else {
+                    markBtn.innerText = 'Всі прочитано ✓';
+                    markBtn.style.color = 'var(--text-muted)';
+                    markBtn.style.cursor = 'default';
+                }
+            }
+
+            if (items.length === 0) {
+                listContainer.innerHTML = `
+                    <div style="padding: 34px 20px; text-align: center; color: var(--text-muted); animation: fadeIn 0.25s ease;">
+                        <div style="margin-bottom: 10px; opacity: 0.7;"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8.7 3A6 6 0 0 1 18 8a21.3 21.3 0 0 0 .6 5"/><path d="M17 17H3s3-2 3-9a4.67 4.67 0 0 1 .3-1.7"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/><path d="m2 2 20 20"/></svg></div>
+                        <div style="font-weight: 700; font-size: 0.9rem; color: var(--text-main);">У вас немає сповіщень</div>
+                        <div style="font-size: 0.8rem; margin-top: 4px;">Тут з'являтимуться оновлення замовлень, повідомлення та відгуки</div>
+                    </div>
+                `;
+                return;
+            }
+
+            if (unreadCount === 0) {
+                listContainer.innerHTML = `
+                    <div class="notif-empty-state" style="padding: 34px 20px; text-align: center; animation: fadeIn 0.25s ease;">
+                        <div style="width: 52px; height: 52px; margin: 0 auto 12px; border-radius: 50%; background: rgba(16, 185, 129, 0.12); border: 1.5px solid rgba(16, 185, 129, 0.25); display: flex; align-items: center; justify-content: center; color: #10b981;">
+                            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+                                <polyline points="20 6 9 17 4 12"></polyline>
+                            </svg>
+                        </div>
+                        <div style="font-weight: 800; font-size: 0.95rem; color: var(--text-main); margin-bottom: 4px;">Всі сповіщення прочитано! 🎉</div>
+                        <div style="font-size: 0.8rem; color: var(--text-muted); line-height: 1.45; max-width: 250px; margin: 0 auto 12px;">
+                            У вас немає нових сповіщень. Ви в курсі всіх подій на LoopMarket.
+                        </div>
+                        <button type="button" class="btn-toggle-notif-history" onclick="window.toggleProfileNotifHistory()" style="background: var(--surface-hover, rgba(255,255,255,0.06)); border: 1px solid var(--border-color); color: var(--text-muted); font-size: 0.78rem; font-weight: 600; padding: 6px 14px; border-radius: 8px; cursor: pointer; transition: 0.2s;">
+                            Показати історію (${items.length})
+                        </button>
+                        <div id="profileNotifHistory" style="display: none; margin-top: 14px; text-align: left; border-top: 1px solid var(--border-color); max-height: 280px; overflow-y: auto;">
+                            ${items.map(renderProfileNotifItem).join('')}
+                        </div>
+                    </div>
+                `;
+                return;
+            }
+
+            const unreadItems = items.filter(n => !n.isRead);
+            const readItems = items.filter(n => n.isRead);
+
+            let html = unreadItems.map(renderProfileNotifItem).join('');
+            if (readItems.length > 0) {
+                html += `
+                    <div style="padding: 10px 14px; background: var(--bg-color); font-size: 0.75rem; font-weight: 700; color: var(--text-muted); border-top: 1px solid var(--border-color); border-bottom: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center;">
+                        <span>Раніше прочитані (${readItems.length})</span>
+                        <button type="button" onclick="window.toggleProfileReadSection()" id="btnProfileToggleRead" style="background: none; border: none; font-size: 0.75rem; color: #2563eb; cursor: pointer; font-weight: 600; padding: 0;">Показати</button>
+                    </div>
+                    <div id="profileReadSection" style="display: none;">
+                        ${readItems.map(renderProfileNotifItem).join('')}
+                    </div>
+                `;
+            }
+            listContainer.innerHTML = html;
+        };
+
+        window.toggleProfileNotifHistory = function() {
+            const c = document.getElementById('profileNotifHistory');
+            const btn = document.querySelector('#notifList .btn-toggle-notif-history');
+            if (!c) return;
+            const isHidden = c.style.display === 'none' || !c.style.display;
+            if (isHidden) {
+                c.style.display = 'block';
+                if (btn) btn.innerText = 'Сховати історію';
+            } else {
+                c.style.display = 'none';
+                const count = (_cachedNotifs && _cachedNotifs.length) || 0;
+                if (btn) btn.innerText = `Показати історію (${count})`;
+            }
+        };
+
+        window.toggleProfileReadSection = function() {
+            const sec = document.getElementById('profileReadSection');
+            const btn = document.getElementById('btnProfileToggleRead');
+            if (!sec) return;
+            const isHidden = sec.style.display === 'none' || !sec.style.display;
+            if (isHidden) {
+                sec.style.display = 'block';
+                if (btn) btn.innerText = 'Сховати';
+            } else {
+                sec.style.display = 'none';
+                if (btn) btn.innerText = 'Показати';
+            }
         };
 
         window.clearNotifications = async function() {
-            if (!token) return;
-            try {
-                await fetch('/api/notifications/mark-read', {
-                    method: 'POST',
-                    headers: { 'Authorization': `Bearer ${token}` }
-                });
-                const badge = document.getElementById('notifBadge') || document.getElementById('globalUnreadBadge');
-                if (badge) badge.style.display = 'none';
-                loadNotifications();
-            } catch(e) {}
+            const badge = document.getElementById('notifBadge') || document.getElementById('globalUnreadBadge');
+            if (badge) badge.style.display = 'none';
+
+            if (_cachedNotifs && Array.isArray(_cachedNotifs)) {
+                _cachedNotifs.forEach(n => n.isRead = true);
+            }
+            renderNotifications(_cachedNotifs || []);
+
+            if (window.LoopToast && typeof window.LoopToast.success === 'function') {
+                window.LoopToast.success("Всі сповіщення позначено як прочитані! 🎉");
+            }
+
+            if (token) {
+                try {
+                    await fetch('/api/notifications/mark-read', {
+                        method: 'POST',
+                        headers: { 'Authorization': `Bearer ${token}` }
+                    });
+                } catch(e) {}
+            }
         };
 
         window.onNotifClick = function(link) {

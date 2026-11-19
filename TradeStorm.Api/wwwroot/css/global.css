@@ -1053,6 +1053,17 @@ header {
     height: 20px;
 }
 
+/* Guard against duplicate mobile avatars */
+.bottom-bar-item img ~ img,
+.bottom-nav-item img ~ img {
+    display: none !important;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(4px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
 .bottom-bar-item:hover, .bottom-bar-item.active {
     color: var(--brand-emerald);
 }

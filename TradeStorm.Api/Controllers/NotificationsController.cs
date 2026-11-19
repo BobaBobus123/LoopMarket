@@ -52,6 +52,7 @@ public class NotificationsController : ControllerBase
     }
 
     [HttpPost("mark-read")]
+    [HttpPost("read-all")]
     public async Task<IActionResult> MarkAsRead()
     {
         var userId = int.Parse(User.FindFirst(ClaimTypes.NameIdentifier)?.Value ?? "0");
