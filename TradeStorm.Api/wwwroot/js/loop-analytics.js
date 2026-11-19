@@ -18,7 +18,7 @@
 
         // Ідентифікатор Meta Pixel (знайдіть у business.facebook.com -> Events Manager)
         // Замініть '123456789012345' на ваш числовий Pixel ID
-        metaPixelId: window.LOOP_PIXEL_ID || '123456789012345',
+        metaPixelId: window.LOOP_PIXEL_ID || '28975050625471033',
 
         // Увімкнути режим налагодження у консолі браузера (F12)
         debug: true
