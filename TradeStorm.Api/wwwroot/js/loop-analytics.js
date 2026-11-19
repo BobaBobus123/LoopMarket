@@ -14,7 +14,7 @@
     const CONFIG = {
         // Ідентифікатор Google Analytics 4 (знайдіть в analytics.google.com -> Потоки даних)
         // Замініть 'G-XXXXXXXXXX' на ваш реальний ID, наприклад 'G-A1B2C3D4E5'
-        gaMeasurementId: window.LOOP_GA_ID || 'G-XXXXXXXXXX',
+        gaMeasurementId: window.LOOP_GA_ID || 'G-T7SJR1T0X3',
 
         // Ідентифікатор Meta Pixel (знайдіть у business.facebook.com -> Events Manager)
         // Замініть '123456789012345' на ваш числовий Pixel ID
