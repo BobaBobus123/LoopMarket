@@ -19,6 +19,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Manrope:wght@600;700;800&subset=cyrillic,cyrillic-ext&display=swap" rel="stylesheet">
     <script src="/js/loop-icons.js?v=1.0"></script>
+    <script src="/js/loop-analytics.js?v=1.0"></script>
 
     <!-- Leaflet Карта -->
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
@@ -2614,6 +2615,12 @@
 
                     if (response.ok) {
                         const resData = await response.json();
+                        if (window.LoopAnalytics) {
+                            window.LoopAnalytics.createListing({
+                                category: payload.category || '',
+                                price: payload.price || 0
+                            });
+                        }
                         localStorage.removeItem('loop_create_draft');
                         showToast('Опубліковано!', 'Оголошення успішно розміщено на платформі!', 'rocket');
                         setTimeout(() => {

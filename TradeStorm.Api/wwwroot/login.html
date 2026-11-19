@@ -11,6 +11,8 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Manrope:wght@600;700;800&subset=cyrillic,cyrillic-ext&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/css/global.css?v=5.8">
     <link rel="stylesheet" href="/css/loop-dialogs.css">
+    <script src="/js/loop-icons.js?v=1.0"></script>
+    <script src="/js/loop-analytics.js?v=1.0"></script>
 
     <meta charset="UTF-8">
 
@@ -2505,6 +2507,10 @@
 
                 if (res.ok && data.success) {
 
+                    if (window.LoopAnalytics) {
+                        window.LoopAnalytics.signUp('verified');
+                    }
+
                     if (btn) btn.innerHTML = '<span style="display:inline-flex;align-items:center;gap:6px;"><svg class="loop-svg-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Успішно! Переходимо...</span>';
 
                     localStorage.setItem('loopToken', data.token);
@@ -3114,6 +3120,9 @@
                 const data = await res.json();
 
                 if (res.ok) {
+                    if (window.LoopAnalytics) {
+                        window.LoopAnalytics.signUp('email_phone');
+                    }
                     showEmailVerificationScreen(data.id, email, data.verificationTicket || "", firstName);
                     if (data.emailSent === false) {
                         const errEmail = document.getElementById('regEmailVerifyError');

@@ -7,6 +7,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Manrope:wght@600;700;800&subset=cyrillic,cyrillic-ext&display=swap" rel="stylesheet">
     <script src="/js/loop-icons.js?v=1.0"></script>
+    <script src="/js/loop-analytics.js?v=1.0"></script>
 
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
@@ -3806,6 +3807,15 @@
                     document.title = item.title + ' — ' + formattedPrice + ' | LoopMarket';
                 }
 
+                if (window.LoopAnalytics) {
+                    window.LoopAnalytics.viewItem({
+                        id: item.id,
+                        title: item.title,
+                        price: item.price,
+                        category: item.categoryName || item.category || 'Товар'
+                    });
+                }
+
                 // Заміна числового ID на безпечний хешований код в адресному рядку браузера
                 const secureCode = item.code || item.publicId;
                 if (secureCode && window.location.search.includes('id=' + item.id)) {
@@ -5243,6 +5253,13 @@
 
             const modal = document.getElementById('orderModal');
             if (modal && window.currentListingData) {
+                if (window.LoopAnalytics) {
+                    window.LoopAnalytics.beginCheckout({
+                        id: window.currentListingData.id,
+                        title: window.currentListingData.title,
+                        price: window.currentListingData.price
+                    });
+                }
                 document.getElementById('orderItemTitle').innerText = window.currentListingData.title;
                 document.getElementById('orderItemPrice').innerText = `${window.currentListingData.price} ₴`;
                 
@@ -5440,6 +5457,13 @@
 
                 const data = await res.json();
                 if (res.ok) {
+                    if (window.LoopAnalytics) {
+                        window.LoopAnalytics.purchase({
+                            orderCode: data.id,
+                            price: data.totalPrice,
+                            title: window.currentListingData?.title || 'Замовлення товару'
+                        });
+                    }
                     document.getElementById('orderForm').style.display = 'none';
                     document.getElementById('orderSuccessScreen').style.display = 'block';
                     document.getElementById('orderSuccessText').innerText = 
@@ -5615,6 +5639,13 @@
 
             const modal = document.getElementById('serviceOrderModal');
             if (modal && window.currentListingData) {
+                if (window.LoopAnalytics) {
+                    window.LoopAnalytics.beginCheckout({
+                        id: window.currentListingData.id,
+                        title: window.currentListingData.title,
+                        price: window.currentListingData.price
+                    });
+                }
                 const item = window.currentListingData;
                 serviceHourlyRate = item.price || 50;
                 const cond = item.condition || '';
@@ -5880,6 +5911,13 @@
 
                 const data = await res.json();
                 if (res.ok) {
+                    if (window.LoopAnalytics) {
+                        window.LoopAnalytics.purchase({
+                            orderCode: data.id,
+                            price: data.totalPrice,
+                            title: window.currentListingData?.title || 'Замовлення послуги'
+                        });
+                    }
                     document.getElementById('serviceOrderForm').style.display = 'none';
                     document.getElementById('serviceOrderSuccessScreen').style.display = 'block';
                     document.getElementById('serviceOrderSuccessText').innerText = 
