@@ -2576,6 +2576,25 @@
                 const targetId = parseInt(sellerParam);
                 if (targetId) {
                     await selectDialog(targetId, itemParam);
+                    const topic = params.get('topic');
+                    const msgParam = params.get('msg') || params.get('text');
+                    const msgInput = document.getElementById('messageInput');
+                    if (msgInput) {
+                        if (msgParam) {
+                            msgInput.value = msgParam;
+                        } else if (topic === 'pro' || topic === 'pro_subscription') {
+                            msgInput.value = "Доброго дня! Мене цікавить підключення підписки LoopMarket PRO для мого акаунту. Підкажіть, будь ласка, реквізити для оплати та деталі активації.";
+                        } else if (topic === 'vip' || topic === 'vip_subscription') {
+                            msgInput.value = "Доброго дня! Мене цікавить оформлення статусу VIP Партнер для мого акаунту/магазину. Підкажіть, будь ласка, реквізити та умови активації.";
+                        }
+                        setTimeout(() => {
+                            msgInput.focus();
+                            if (msgInput.setSelectionRange) {
+                                const len = msgInput.value.length;
+                                msgInput.setSelectionRange(len, len);
+                            }
+                        }, 200);
+                    }
                 }
             } else {
                 setChatInputVisible(false);

@@ -845,16 +845,22 @@
         adWrap.id = side === 'left' ? 'loopOlxSkyscraperAdLeft' : 'loopOlxSkyscraperAdRight';
         adWrap.className = 'loop-olx-skyscraper ' + (side === 'left' ? 'pos-left' : 'pos-right');
 
-        const title = (item.title || 'Тут могла бути ваша реклама!').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-        const desc = (item.message || 'Залучайте тисячі покупців щодня на LoopMarket.').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-        const actionUrl = (item.actionUrl || 'https://t.me/LoopMarketSupport').replace(/"/g, '&quot;');
-        const actionText = (item.actionText || 'Розмістити рекламу').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        const title = (item.title || 'Підвищуйте продажі з PRO & VIP!').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        const desc = (item.message || 'Отримуйте в 5 разів більше переглядів та пріоритет у пошуку каталогу.').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        let rawActionUrl = item.actionUrl || '/profile.html#subscription';
+        if (rawActionUrl === '/profile.html' || rawActionUrl === '/profile.html?tab=settings') {
+            rawActionUrl = '/profile.html#subscription';
+        }
+        const actionUrl = rawActionUrl.replace(/"/g, '&quot;');
+        const isExternal = actionUrl.startsWith('http://') || actionUrl.startsWith('https://');
+        const targetAttr = isExternal ? 'target="_blank" rel="noopener noreferrer"' : '';
+        const actionText = (item.actionText || 'Дізнатися про PRO & VIP').replace(/</g, '&lt;').replace(/>/g, '&gt;');
         const imgUrl = (item.imageUrl && item.imageUrl.trim()) ? item.imageUrl.trim() : '/images/loop-ad-banner.svg';
 
         adWrap.innerHTML = `
             <div class="skyscraper-inner">
                 <div class="skyscraper-top-bar">
-                    <span class="skyscraper-ad-tag">Реклама <span class="ad-badge">AD</span></span>
+                    <span class="skyscraper-ad-tag">Реклама <span class="ad-badge">PRO</span></span>
                     <button type="button" class="skyscraper-close-btn" title="Закрити рекламу" aria-label="Закрити рекламу">&times;</button>
                 </div>
                 <div class="skyscraper-body">
@@ -871,10 +877,14 @@
                     <div class="skyscraper-title">${title}</div>
                     <div class="skyscraper-desc">${desc}</div>
                 </div>
-                <div class="skyscraper-footer">
-                    <a href="${actionUrl}" target="_blank" rel="noopener noreferrer" class="skyscraper-action-btn">
+                <div class="skyscraper-footer" style="display: flex; flex-direction: column; gap: 8px;">
+                    <a href="${actionUrl}" ${targetAttr} class="skyscraper-action-btn">
                         <span>${actionText}</span>
                     </a>
+                    <div style="display: flex; gap: 6px; width: 100%;">
+                        <a href="/messages.html?partnerId=1&topic=pro" style="flex: 1; text-align: center; padding: 6px 4px; font-size: 0.76rem; font-weight: 700; border-radius: 8px; background: rgba(37, 99, 235, 0.15); border: 1px solid rgba(37, 99, 235, 0.35); color: #3b82f6; text-decoration: none;" title="Написати у внутрішній чат підтримки">Чат</a>
+                        <a href="https://t.me/LoopMarketSupport" target="_blank" rel="noopener noreferrer" style="flex: 1; text-align: center; padding: 6px 4px; font-size: 0.76rem; font-weight: 700; border-radius: 8px; background: rgba(56, 189, 248, 0.15); border: 1px solid rgba(56, 189, 248, 0.35); color: #0284c7; text-decoration: none;" title="Написати в Telegram">Telegram</a>
+                    </div>
                 </div>
             </div>
         `;
@@ -937,11 +947,17 @@
         }
 
         slot.style.display = 'block';
-        const title = (item.title || 'Тут могла бути ваша реклама!').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-        const desc = (item.message || 'Залучайте тисячі покупців щодня на LoopMarket. Розміщуйте товари вашого бренду, банери чи акційні пропозиції.').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-        const actionUrl = (item.actionUrl || 'https://t.me/LoopMarketSupport').replace(/"/g, '&quot;');
-        const actionText = (item.actionText || 'Розмістити рекламу').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        const title = (item.title || 'Підвищуйте продажі з PRO & VIP!').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        const desc = (item.message || 'Отримуйте в 5 разів більше переглядів, пріоритет у каталозі та бейдж перевіреного продавця.').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        let rawActionUrl = item.actionUrl || '/profile.html#subscription';
+        if (rawActionUrl === '/profile.html' || rawActionUrl === '/profile.html?tab=settings') {
+            rawActionUrl = '/profile.html#subscription';
+        }
+        const actionUrl = rawActionUrl.replace(/"/g, '&quot;');
+        const actionText = (item.actionText || 'Дізнатися про PRO & VIP').replace(/</g, '&lt;').replace(/>/g, '&gt;');
         const imgUrl = item.imageUrl ? item.imageUrl.trim() : '';
+        const isExternal = actionUrl.startsWith('http://') || actionUrl.startsWith('https://');
+        const targetAttr = isExternal ? 'target="_blank" rel="noopener noreferrer"' : '';
 
         slot.innerHTML = `
             <div class="olx-promo-banner" id="olxPromoBanner" style="position: relative;">
@@ -950,18 +966,27 @@
                         <img src="${imgUrl}" style="width: 56px; height: 56px; border-radius: 12px; object-fit: cover; border: 1px solid var(--border-color);" alt="Promo">
                     ` : `
                         <div class="olx-promo-logo-box">
-                            <span class="olx-promo-logo">L</span>
-                            <span class="olx-promo-badge">ADS</span>
+                            <span class="olx-promo-logo">PRO</span>
+                            <span class="olx-promo-badge">VIP</span>
                         </div>
                     `}
                     <div class="olx-promo-text">
-                        <div class="olx-promo-title">${title}</div>
+                        <div class="olx-promo-title" style="display: flex; align-items: center; gap: 8px;">
+                            <svg class="loop-svg-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11.562 3.266a.5.5 0 0 1 .876 0L15.39 8.87a1 1 0 0 0 1.516.294L21.183 5.5a.5.5 0 0 1 .798.519l-2.834 10.246a1 1 0 0 1-.956.734H5.81a1 1 0 0 1-.957-.734L2.02 6.02a.5.5 0 0 1 .798-.519l4.276 3.664a1 1 0 0 0 1.516-.294z"/><path d="M5 21h14"/></svg>
+                            <span>${title}</span>
+                        </div>
                         <div class="olx-promo-sub">${desc}</div>
                     </div>
                 </div>
-                <div class="olx-promo-actions" style="display: flex; align-items: center; gap: 10px;">
-                    <a href="${actionUrl}" target="_blank" class="olx-promo-btn">
+                <div class="olx-promo-actions" style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+                    <a href="${actionUrl}" ${targetAttr} class="olx-promo-btn" style="background: linear-gradient(135deg, #f59e0b, #d97706); color: #fff;">
                         <span>${actionText}</span>
+                    </a>
+                    <a href="/messages.html?partnerId=1&topic=pro" class="olx-promo-btn" style="background: rgba(37, 99, 235, 0.15); border: 1.5px solid rgba(37, 99, 235, 0.4); color: #3b82f6;">
+                        <span>Чат</span>
+                    </a>
+                    <a href="https://t.me/LoopMarketSupport" target="_blank" rel="noopener noreferrer" class="olx-promo-btn" style="background: rgba(56, 189, 248, 0.15); border: 1.5px solid rgba(56, 189, 248, 0.4); color: #0284c7;">
+                        <span>Telegram</span>
                     </a>
                     <button type="button" class="olx-promo-close" onclick="dismissCustomCatalogPromo(${item.id})" title="Закрити рекламу">&times;</button>
                 </div>
@@ -1077,8 +1102,14 @@
 
                     banner.style.cssText = 'background: ' + bg + '; color: #ffffff; padding: 11px 18px; font-size: 0.88rem; font-weight: 600; text-align: center; display: flex; align-items: center; justify-content: center; gap: 10px; z-index: 1000; position: relative; box-shadow: 0 3px 12px rgba(0,0,0,0.18); flex-wrap: wrap;';
                     
-                    const actionBtn = (item.actionUrl && item.actionText) 
-                        ? `<a href="${item.actionUrl}" target="_blank" style="margin-left: 8px; background: rgba(255,255,255,0.22); color: white; padding: 3px 12px; border-radius: 8px; text-decoration: none; font-weight: 800; font-size: 0.82rem; border: 1px solid rgba(255,255,255,0.4); display: inline-flex; align-items: center; gap: 4px;">${item.actionText} &rarr;</a>` 
+                    let rawAnnUrl = (item.actionUrl || '').trim();
+                    if (rawAnnUrl === '/profile.html' || rawAnnUrl === '/profile.html?tab=settings') {
+                        rawAnnUrl = '/profile.html#subscription';
+                    }
+                    const isAnnExternal = rawAnnUrl.startsWith('http://') || rawAnnUrl.startsWith('https://');
+                    const targetAnnAttr = isAnnExternal ? 'target="_blank" rel="noopener noreferrer"' : '';
+                    const actionBtn = (rawAnnUrl && item.actionText) 
+                        ? `<a href="${rawAnnUrl}" ${targetAnnAttr} style="margin-left: 8px; background: rgba(255,255,255,0.22); color: white; padding: 3px 12px; border-radius: 8px; text-decoration: none; font-weight: 800; font-size: 0.82rem; border: 1px solid rgba(255,255,255,0.4); display: inline-flex; align-items: center; gap: 4px;">${item.actionText} &rarr;</a>` 
                         : '';
 
                     const titleHtml = item.title ? `<strong style="font-weight: 800; letter-spacing: 0.3px;">${item.title}:</strong> ` : '';
@@ -1128,8 +1159,17 @@
                             <p style="font-size: 0.92rem; color: var(--text-muted, #cbd5e1); line-height: 1.5; margin-bottom: 18px;">
                                 ${item.message}
                             </p>
-                            <div style="display: flex; justify-content: flex-end; gap: 10px;">
-                                ${item.actionUrl ? `<a href="${item.actionUrl}" target="_blank" style="background: #2563eb; color: white; padding: 9px 18px; border-radius: 10px; font-weight: 700; text-decoration: none; font-size: 0.88rem;">${item.actionText || 'Дізнатися більше'}</a>` : ''}
+                            <div style="display: flex; justify-content: flex-end; gap: 10px; flex-wrap: wrap;">
+                                ${(() => {
+                                    if (!item.actionUrl) return '';
+                                    let rawModalUrl = item.actionUrl.trim();
+                                    if (rawModalUrl === '/profile.html' || rawModalUrl === '/profile.html?tab=settings') {
+                                        rawModalUrl = '/profile.html#subscription';
+                                    }
+                                    const isModalExternal = rawModalUrl.startsWith('http://') || rawModalUrl.startsWith('https://');
+                                    const targetModalAttr = isModalExternal ? 'target="_blank" rel="noopener noreferrer"' : '';
+                                    return `<a href="${rawModalUrl}" ${targetModalAttr} style="background: #2563eb; color: white; padding: 9px 18px; border-radius: 10px; font-weight: 700; text-decoration: none; font-size: 0.88rem;">${item.actionText || 'Дізнатися більше'}</a>`;
+                                })()}
                                 <button type="button" class="close-modal-ann" style="background: rgba(255,255,255,0.08); border: 1px solid var(--border-color, #334155); color: var(--text-main, #fff); padding: 9px 18px; border-radius: 10px; font-weight: 700; cursor: pointer; font-size: 0.88rem;">Закрити</button>
                             </div>
                         </div>
