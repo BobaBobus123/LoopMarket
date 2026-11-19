@@ -1102,7 +1102,19 @@
                 }
             }
             if (notifs.length === 0) {
-                listContainer.innerHTML = '<p style="padding: 16px; text-align: center; color: var(--text-muted); font-size: 0.85rem;">Нових сповіщень немає</p>';
+                listContainer.innerHTML = '<p style="padding: 24px 16px; text-align: center; color: var(--text-muted); font-size: 0.85rem;">Нових сповіщень немає</p>';
+                return;
+            }
+            if (unreadCount === 0) {
+                listContainer.innerHTML = `
+                    <div style="padding: 28px 16px; text-align: center; animation: fadeIn 0.25s ease;">
+                        <div style="width: 48px; height: 48px; margin: 0 auto 10px; border-radius: 50%; background: rgba(16, 185, 129, 0.12); display: flex; align-items: center; justify-content: center; color: #10b981;">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                        </div>
+                        <div style="font-weight: 800; font-size: 0.92rem; color: var(--text-main); margin-bottom: 4px;">Всі сповіщення прочитано! 🎉</div>
+                        <div style="font-size: 0.8rem; color: var(--text-muted); line-height: 1.4;">У вас немає нових сповіщень.</div>
+                    </div>
+                `;
                 return;
             }
             listContainer.innerHTML = notifs.map(n => `
@@ -1118,7 +1130,10 @@
 
         async function clearNotifications() {
             if (!token) return;
-            await fetch('/api/notifications/mark-read', { method: 'POST', headers: { 'Authorization': `Bearer ${token}` } });
+            const badge = document.getElementById('notifBadge');
+            if (badge) badge.style.display = 'none';
+            if (window.LoopToast) LoopToast.success("Всі сповіщення позначено як прочитані! 🎉");
+            await fetch('/api/notifications/mark-read', { method: 'POST', headers: { 'Authorization': `Bearer ${token}` } }).catch(() => {});
             loadNotifications();
         }
 

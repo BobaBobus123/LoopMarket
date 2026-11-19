@@ -3870,6 +3870,8 @@
             }
         }
 
+        let _cachedIndexNotifs = [];
+
         async function loadNotifications() {
             if (!token) return;
             try {
@@ -3877,12 +3879,28 @@
                     headers: { 'Authorization': `Bearer ${token}` }
                 });
                 if (res.ok) {
-                    const notifs = await res.json();
-                    renderNotifications(notifs);
+                    _cachedIndexNotifs = await res.json();
+                    renderNotifications(_cachedIndexNotifs);
                 }
             } catch (err) {
                 console.error("Помилка завантаження сповіщень", err);
             }
+        }
+
+        function renderIndexNotifItem(n) {
+            return `
+                <a href="${n.link || '#'}" class="notif-item ${n.isRead ? '' : 'unread'}" style="display: flex; gap: 10px; padding: 12px 14px; border-bottom: 1px solid var(--border-color); text-decoration: none; color: var(--text-main); background: ${n.isRead ? 'transparent' : 'rgba(16, 185, 129, 0.08)'}; transition: 0.15s;">
+                    <span style="display: flex; align-items: center; color: var(--brand-emerald);">${ICONS.chat}</span>
+                    <div style="flex: 1; min-width: 0;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; gap: 6px;">
+                            <b style="font-size: 0.88rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${n.title}</b>
+                            ${!n.isRead ? '<span style="width: 8px; height: 8px; border-radius: 50%; background: #10b981; flex-shrink: 0;"></span>' : ''}
+                        </div>
+                        <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 2px; line-height: 1.35;">${n.message}</p>
+                        ${n.createdAt ? `<div style="font-size: 0.72rem; color: var(--text-muted); margin-top: 4px;">${new Date(n.createdAt).toLocaleString('uk-UA', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })}</div>` : ''}
+                    </div>
+                </a>
+            `;
         }
 
         function renderNotifications(notifs) {
@@ -3891,44 +3909,136 @@
 
             if (!listContainer) return;
 
-            const unreadCount = notifs.filter(n => !n.isRead).length;
+            const items = notifs || [];
+            const unreadCount = items.filter(n => !n.isRead).length;
             if (badge) {
                 if (unreadCount > 0) {
-                    badge.innerText = unreadCount;
+                    badge.innerText = unreadCount > 99 ? '99+' : unreadCount;
                     badge.style.display = 'inline-block';
                 } else {
                     badge.style.display = 'none';
                 }
             }
 
-            if (notifs.length === 0) {
-                listContainer.innerHTML = `<p style="padding: 18px; text-align: center; color: var(--text-muted); font-size: 0.85rem;">Нових сповіщень немає</p>`;
+            const markBtn = document.querySelector('#notifDropdown .notif-header span[onclick*="clearNotifications"]');
+            if (markBtn) {
+                if (unreadCount > 0) {
+                    markBtn.innerText = 'Позначити прочитаними';
+                    markBtn.style.color = '#2563eb';
+                    markBtn.style.cursor = 'pointer';
+                } else {
+                    markBtn.innerText = 'Всі прочитано ✓';
+                    markBtn.style.color = 'var(--text-muted)';
+                    markBtn.style.cursor = 'default';
+                }
+            }
+
+            if (items.length === 0) {
+                listContainer.innerHTML = `
+                    <div style="padding: 34px 20px; text-align: center; color: var(--text-muted); animation: fadeIn 0.25s ease;">
+                        <div style="margin-bottom: 10px; opacity: 0.7;"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8.7 3A6 6 0 0 1 18 8a21.3 21.3 0 0 0 .6 5"/><path d="M17 17H3s3-2 3-9a4.67 4.67 0 0 1 .3-1.7"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/><path d="m2 2 20 20"/></svg></div>
+                        <div style="font-weight: 700; font-size: 0.9rem; color: var(--text-main);">У вас немає сповіщень</div>
+                        <div style="font-size: 0.8rem; margin-top: 4px;">Тут з'являтимуться оновлення замовлень, повідомлення та відгуки</div>
+                    </div>
+                `;
                 return;
             }
 
-            listContainer.innerHTML = notifs.map(n => `
-                <a href="${n.link || '#'}" class="notif-item ${n.isRead ? '' : 'unread'}">
-                    <span>${ICONS.chat}</span>
-                    <div>
-                        <b>${n.title}</b>
-                        <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 2px;">${n.message}</p>
+            if (unreadCount === 0) {
+                listContainer.innerHTML = `
+                    <div class="notif-empty-state" style="padding: 34px 20px; text-align: center; animation: fadeIn 0.25s ease;">
+                        <div style="width: 52px; height: 52px; margin: 0 auto 12px; border-radius: 50%; background: rgba(16, 185, 129, 0.12); border: 1.5px solid rgba(16, 185, 129, 0.25); display: flex; align-items: center; justify-content: center; color: #10b981;">
+                            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+                                <polyline points="20 6 9 17 4 12"></polyline>
+                            </svg>
+                        </div>
+                        <div style="font-weight: 800; font-size: 0.95rem; color: var(--text-main); margin-bottom: 4px;">Всі сповіщення прочитано! 🎉</div>
+                        <div style="font-size: 0.8rem; color: var(--text-muted); line-height: 1.45; max-width: 250px; margin: 0 auto 12px;">
+                            У вас немає нових сповіщень. Ви в курсі всіх подій на LoopMarket.
+                        </div>
+                        <button type="button" class="btn-toggle-notif-history" onclick="window.toggleIndexNotifHistory()" style="background: var(--surface-hover, rgba(255,255,255,0.06)); border: 1px solid var(--border-color); color: var(--text-muted); font-size: 0.78rem; font-weight: 600; padding: 6px 14px; border-radius: 8px; cursor: pointer; transition: 0.2s;">
+                            Показати історію (${items.length})
+                        </button>
+                        <div id="indexNotifHistory" style="display: none; margin-top: 14px; text-align: left; border-top: 1px solid var(--border-color); max-height: 280px; overflow-y: auto;">
+                            ${items.map(renderIndexNotifItem).join('')}
+                        </div>
                     </div>
-                </a>
-            `).join('');
+                `;
+                return;
+            }
+
+            const unreadItems = items.filter(n => !n.isRead);
+            const readItems = items.filter(n => n.isRead);
+
+            let html = unreadItems.map(renderIndexNotifItem).join('');
+            if (readItems.length > 0) {
+                html += `
+                    <div style="padding: 10px 14px; background: var(--bg-color); font-size: 0.75rem; font-weight: 700; color: var(--text-muted); border-top: 1px solid var(--border-color); border-bottom: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center;">
+                        <span>Раніше прочитані (${readItems.length})</span>
+                        <button type="button" onclick="window.toggleIndexReadSection()" id="btnIndexToggleRead" style="background: none; border: none; font-size: 0.75rem; color: #2563eb; cursor: pointer; font-weight: 600; padding: 0;">Показати</button>
+                    </div>
+                    <div id="indexReadSection" style="display: none;">
+                        ${readItems.map(renderIndexNotifItem).join('')}
+                    </div>
+                `;
+            }
+            listContainer.innerHTML = html;
         }
 
+        window.toggleIndexNotifHistory = function() {
+            const c = document.getElementById('indexNotifHistory');
+            const btn = document.querySelector('#notifList .btn-toggle-notif-history');
+            if (!c) return;
+            const isHidden = c.style.display === 'none' || !c.style.display;
+            if (isHidden) {
+                c.style.display = 'block';
+                if (btn) btn.innerText = 'Сховати історію';
+            } else {
+                c.style.display = 'none';
+                const count = (_cachedIndexNotifs && _cachedIndexNotifs.length) || 0;
+                if (btn) btn.innerText = `Показати історію (${count})`;
+            }
+        };
+
+        window.toggleIndexReadSection = function() {
+            const sec = document.getElementById('indexReadSection');
+            const btn = document.getElementById('btnIndexToggleRead');
+            if (!sec) return;
+            const isHidden = sec.style.display === 'none' || !sec.style.display;
+            if (isHidden) {
+                sec.style.display = 'block';
+                if (btn) btn.innerText = 'Сховати';
+            } else {
+                sec.style.display = 'none';
+                if (btn) btn.innerText = 'Показати';
+            }
+        };
+
         async function clearNotifications() {
-            if (!token) return;
-            try {
-                await fetch('/api/notifications/mark-read', {
-                    method: 'POST',
-                    headers: { 'Authorization': `Bearer ${token}` }
-                });
-                loadNotifications();
-            } catch (err) {
-                console.error(err);
+            const badge = document.getElementById('notifBadge') || document.getElementById('globalUnreadBadge');
+            if (badge) badge.style.display = 'none';
+
+            if (_cachedIndexNotifs && Array.isArray(_cachedIndexNotifs)) {
+                _cachedIndexNotifs.forEach(n => n.isRead = true);
+            }
+            renderNotifications(_cachedIndexNotifs || []);
+
+            if (window.LoopToast && typeof window.LoopToast.success === 'function') {
+                window.LoopToast.success("Всі сповіщення позначено як прочитані! 🎉");
+            }
+
+            if (token) {
+                try {
+                    await fetch('/api/notifications/mark-read', {
+                        method: 'POST',
+                        headers: { 'Authorization': `Bearer ${token}` }
+                    });
+                } catch (err) {
+                    console.error(err);
+                }
             }
         }
+        window.clearNotifications = clearNotifications;
 
         window.addEventListener('click', function(e) {
             const dropdown = document.getElementById('notifDropdown');
