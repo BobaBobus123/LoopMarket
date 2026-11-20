@@ -36,7 +36,7 @@ public class TelegramBotService : BackgroundService
     private readonly IBackgroundTaskQueue? _taskQueue;
     private readonly string? _webhookUrl;
     private readonly string _webhookSecretToken = string.Empty;
-    private readonly string _siteBaseUrl = "https://loopmarket-x0uo.onrender.com";
+    private readonly string _siteBaseUrl = "https://loopmarket.in.ua";
 
     public bool HasBotToken => _botClient != null;
     public bool IsWebhookMode => _botClient != null && !string.IsNullOrWhiteSpace(_webhookUrl);
