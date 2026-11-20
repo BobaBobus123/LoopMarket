@@ -3224,7 +3224,7 @@
             to { transform: rotate(360deg); }
         }
     </style>
-    <link rel="stylesheet" href="/css/global.css?v=5.8">
+    <link rel="stylesheet" href="/css/global.css?v=5.9">
     <link rel="stylesheet" href="/css/loop-dialogs.css">
     <script src="/js/loop-icons.js?v=1.0"></script>
 </head>
@@ -3963,7 +3963,7 @@
         </div>
     </main>
 
-        <footer>
+            <footer>
         <div class="footer-content" style="max-width: 1400px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 30px;">
             <div class="footer-col">
                 <div class="logo" style="margin-bottom: 12px;">
@@ -3973,43 +3973,54 @@
                 <p style="font-size: 0.85rem; color: var(--text-muted); line-height: 1.5; margin-bottom: 12px;">
                     Сучасний український маркетплейс товарів та якісних послуг. Платформа для зручних та захищених локальних угод.
                 </p>
-                <div style="display: inline-flex; align-items: center; gap: 6px; font-size: 0.76rem; color: #10b981; background: rgba(16, 185, 129, 0.1); border: 1px solid rgba(16, 185, 129, 0.3); border-radius: 6px; padding: 4px 8px; font-weight: 700;">
-                    <svg class="loop-svg-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>
-                    Відкрите бета-тестування • Всі функції безкоштовні
+            </div>
+            <div class="footer-col footer-accordion">
+                <div class="footer-col-header" onclick="toggleFooterCol(this)">
+                    <h4>Навігація</h4>
+                    <svg class="footer-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+                </div>
+                <div class="footer-col-body">
+                    <a href="/index.html">Головна сторінка</a>
+                    <a href="/index.html#services" onclick="if(window.setCatalogMode) setCatalogMode('services', event)">Каталог послуг</a>
+                    <a href="/create.html">Створити оголошення</a>
+                    <a href="/about.html">Про проєкт</a>
                 </div>
             </div>
-            <div class="footer-col">
-                <h4>Навігація</h4>
-                <a href="/index.html">Головна сторінка</a>
-                <a href="/index.html#services">Каталог послуг</a>
-                <a href="/create.html">Створити оголошення</a>
-                <a href="/about.html">Про проєкт</a>
+            <div class="footer-col footer-accordion">
+                <div class="footer-col-header" onclick="toggleFooterCol(this)">
+                    <h4>Юридична інформація</h4>
+                    <svg class="footer-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+                </div>
+                <div class="footer-col-body">
+                    <a href="/terms.html">Умови використання (Оферта)</a>
+                    <a href="/privacy.html">Політика конфіденційності</a>
+                    <a href="/terms.html#prohibited">Заборонені товари</a>
+                    <a href="/safety.html">Правила безпеки та захисту</a>
+                </div>
             </div>
-            <div class="footer-col">
-                <h4>Юридична інформація</h4>
-                <a href="/terms.html">Умови використання (Оферта)</a>
-                <a href="/privacy.html">Політика конфіденційності</a>
-                <a href="/terms.html#prohibited">Заборонені товари</a>
-                <a href="/safety.html">Правила безпеки та захист</a>
-            </div>
-            <div class="footer-col">
-                <h4>Контакти та підтримка</h4>
-                <a href="mailto:loopmarketua@gmail.com" style="display:inline-flex; align-items:center; gap:6px;">
-                    <svg class="loop-svg-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
-                    loopmarketua@gmail.com
-                </a>
-                <a href="https://t.me/LoopMarket_Verify_bot" target="_blank" style="display:inline-flex; align-items:center; gap:6px;">
-                    <svg class="loop-svg-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
-                    Telegram-бот верифікації
-                </a>
-                <a href="https://t.me/LoopMarketSupport" target="_blank" style="display:inline-flex; align-items:center; gap:6px;">
-                    <svg class="loop-svg-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-                    Підтримка: @LoopMarketSupport
-                </a>
+            <div class="footer-col footer-accordion">
+                <div class="footer-col-header" onclick="toggleFooterCol(this)">
+                    <h4>Контакти та підтримка</h4>
+                    <svg class="footer-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+                </div>
+                <div class="footer-col-body">
+                    <a href="mailto:loopmarketua@gmail.com" style="display:inline-flex; align-items:center; gap:6px;">
+                        <svg class="loop-svg-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+                        loopmarketua@gmail.com
+                    </a>
+                    <a href="https://t.me/LoopMarket_Verify_bot" target="_blank" style="display:inline-flex; align-items:center; gap:6px;">
+                        <svg class="loop-svg-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
+                        Telegram-бот безпеки
+                    </a>
+                    <a href="https://t.me/LoopMarketSupport" target="_blank" style="display:inline-flex; align-items:center; gap:6px;">
+                        <svg class="loop-svg-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                        Підтримка: @LoopMarketSupport
+                    </a>
+                </div>
             </div>
         </div>
         <div class="footer-bottom" style="text-align: center; margin-top: 30px; padding-top: 20px; border-top: 1px solid var(--border-color); color: var(--text-muted); font-size: 0.82rem; line-height: 1.6;">
-            © 2026 LoopMarket. Всі права захищені. Платформа діє як інформаційний посередник згідно зі ст. 7 ЗУ «Про електронну комерцію».
+            © 2026 LoopMarket. Всі права захищено. Платформа діє як інформаційний посередник відповідно до Закону України «Про електронну комерцію».
         </div>
     </footer>
 
@@ -7104,7 +7115,7 @@
     </script>
     <!-- Realtime In-App Push Notifications -->
     <script src="/js/push-notifications.js?v=1.2"></script>
-    <script src="/js/responsive-nav.js?v=3.7" defer></script>
+    <script src="/js/responsive-nav.js?v=3.8" defer></script>
     <script src="/js/loop-dialogs.js?v=1.1"></script>
     <script src="/js/cookie-consent.js?v=1.1">
         // ==================== САМОСТІЙНЕ ВИДАЛЕННЯ АКАУНТА (GDPR / ПРАВО НА ЗАБУТТЯ) ====================

@@ -2270,3 +2270,145 @@ h1, h2, h3, .heading-brand, .hero-title, .section-title, .modal-title {
     box-shadow: 0 0 12px rgba(168, 85, 247, 0.3);
 }
 
+
+
+/* ========================================================
+   LoopMarket Footer Accordion (Desktop & Mobile)
+   ======================================================== */
+.footer-chevron {
+    display: none;
+}
+
+.footer-col-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.footer-col-body {
+    display: block;
+}
+
+@media (max-width: 768px) {
+    body > footer,
+    footer {
+        padding: 28px 16px calc(24px + env(safe-area-inset-bottom, 0px)) !important;
+    }
+
+    footer .footer-content,
+    footer .footer-grid {
+        display: flex !important;
+        flex-direction: column !important;
+        gap: 0 !important;
+        width: 100% !important;
+    }
+
+    /* Перша колонка (логотип, опис) */
+    footer .footer-col:first-child {
+        padding-bottom: 14px !important;
+        margin-bottom: 8px !important;
+        border-bottom: 1px solid var(--border-color) !important;
+        text-align: left;
+    }
+
+    /* Акордеонні секції футера */
+    footer .footer-col.footer-accordion,
+    footer .footer-col:has(h4),
+    footer .footer-col.has-accordion {
+        border-bottom: 1px solid var(--border-color) !important;
+        padding: 0 !important;
+        margin: 0 !important;
+    }
+
+    footer .footer-col-header,
+    footer .footer-col > h4 {
+        display: flex !important;
+        align-items: center !important;
+        justify-content: space-between !important;
+        cursor: pointer !important;
+        padding: 13px 4px !important;
+        margin: 0 !important;
+        user-select: none !important;
+        -webkit-tap-highlight-color: transparent;
+        transition: color 0.2s ease;
+    }
+
+    footer .footer-col-header h4,
+    footer .footer-col > h4 {
+        margin: 0 !important;
+        font-size: 0.92rem !important;
+        font-weight: 800 !important;
+        color: var(--text-main) !important;
+        letter-spacing: 0.5px;
+        text-transform: uppercase;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    footer .footer-chevron {
+        display: inline-block !important;
+        color: var(--text-muted);
+        transition: transform 0.28s cubic-bezier(0.4, 0, 0.2, 1), stroke 0.2s ease, color 0.2s ease;
+        flex-shrink: 0;
+    }
+
+    footer .footer-col.open .footer-chevron {
+        transform: rotate(180deg) !important;
+        color: #10b981 !important;
+        stroke: #10b981 !important;
+    }
+
+    footer .footer-col.open .footer-col-header h4,
+    footer .footer-col.open > h4 {
+        color: #10b981 !important;
+    }
+
+    footer .footer-col-body {
+        display: none;
+        padding: 4px 6px 14px 6px;
+        animation: footerAccordionFade 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    footer .footer-col.open .footer-col-body {
+        display: block !important;
+    }
+
+    footer .footer-col-body a,
+    footer .footer-col.open > a {
+        display: flex !important;
+        align-items: center;
+        gap: 8px;
+        padding: 7px 0 !important;
+        margin-bottom: 2px !important;
+        font-size: 0.9rem !important;
+        color: var(--text-muted) !important;
+        text-decoration: none !important;
+        transition: color 0.18s ease, transform 0.18s ease;
+    }
+
+    footer .footer-col-body a:hover,
+    footer .footer-col-body a:active {
+        color: #10b981 !important;
+        transform: translateX(3px);
+    }
+
+    footer .footer-bottom {
+        margin-top: 20px !important;
+        padding-top: 16px !important;
+        font-size: 0.78rem !important;
+        line-height: 1.5 !important;
+        text-align: center !important;
+    }
+}
+
+@keyframes footerAccordionFade {
+    from {
+        opacity: 0;
+        transform: translateY(-6px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}

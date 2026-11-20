@@ -1723,19 +1723,104 @@
         }, 5000);
     }
 
+    // ==========================================
+    // 📱 АДАПТИВНИЙ МОБІЛЬНИЙ ФУТЕР (АКОРДЕОН ЗІ СТРІЛКАМИ)
+    // ==========================================
+    window.toggleFooterCol = function(elem) {
+        if (!elem) return;
+        const col = elem.closest('.footer-col');
+        if (col && window.innerWidth <= 768) {
+            col.classList.toggle('open');
+        }
+    };
+
+    function initFooterAccordions() {
+        const footerCols = document.querySelectorAll('footer .footer-col');
+        footerCols.forEach(col => {
+            const h4 = col.querySelector('h4');
+            if (!h4) return; // Пропускаємо колонку з логотипом та описом
+
+            col.classList.add('footer-accordion', 'has-accordion');
+
+            // Знаходимо або створюємо шапку акордеона
+            let header = col.querySelector('.footer-col-header');
+            if (!header) {
+                header = document.createElement('div');
+                header.className = 'footer-col-header';
+                h4.parentNode.insertBefore(header, h4);
+                header.appendChild(h4);
+
+                const chevron = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+                chevron.setAttribute('class', 'footer-chevron');
+                chevron.setAttribute('width', '16');
+                chevron.setAttribute('height', '16');
+                chevron.setAttribute('viewBox', '0 0 24 24');
+                chevron.setAttribute('fill', 'none');
+                chevron.setAttribute('stroke', 'currentColor');
+                chevron.setAttribute('stroke-width', '2.2');
+                chevron.setAttribute('stroke-linecap', 'round');
+                chevron.setAttribute('stroke-linejoin', 'round');
+                chevron.innerHTML = '<polyline points="6 9 12 15 18 9"></polyline>';
+                header.appendChild(chevron);
+            } else if (!header.querySelector('.footer-chevron')) {
+                const chevron = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+                chevron.setAttribute('class', 'footer-chevron');
+                chevron.setAttribute('width', '16');
+                chevron.setAttribute('height', '16');
+                chevron.setAttribute('viewBox', '0 0 24 24');
+                chevron.setAttribute('fill', 'none');
+                chevron.setAttribute('stroke', 'currentColor');
+                chevron.setAttribute('stroke-width', '2.2');
+                chevron.setAttribute('stroke-linecap', 'round');
+                chevron.setAttribute('stroke-linejoin', 'round');
+                chevron.innerHTML = '<polyline points="6 9 12 15 18 9"></polyline>';
+                header.appendChild(chevron);
+            }
+
+            // Знаходимо або створюємо тіло акордеона для підпунктів
+            let body = col.querySelector('.footer-col-body');
+            if (!body) {
+                body = document.createElement('div');
+                body.className = 'footer-col-body';
+                const itemsToMove = Array.from(col.children).filter(child => child !== header && child !== h4);
+                itemsToMove.forEach(item => body.appendChild(item));
+                col.appendChild(body);
+            }
+
+            // Навішуємо слухач події на шапку
+            if (!header.__footerBound) {
+                header.__footerBound = true;
+                header.addEventListener('click', (e) => {
+                    if (window.innerWidth <= 768) {
+                        e.preventDefault();
+                        col.classList.toggle('open');
+                    }
+                });
+            }
+        });
+    }
+
     if (document.readyState === 'loading') {
         document.addEventListener('DOMContentLoaded', () => {
             initResponsiveNav();
             checkSiteAnnouncement();
             setupNotificationCenter();
             syncSubscriptionLogoBadges();
+            initFooterAccordions();
         });
     } else {
         initResponsiveNav();
         checkSiteAnnouncement();
         setupNotificationCenter();
         syncSubscriptionLogoBadges();
+        initFooterAccordions();
     }
+
+    window.addEventListener('resize', () => {
+        if (window.innerWidth > 768) {
+            document.querySelectorAll('footer .footer-col.open').forEach(col => col.classList.remove('open'));
+        }
+    });
 
     // Глобальне перехоплення кліків на створення оголошень для незареєстрованих користувачів
     document.addEventListener('click', function(e) {
