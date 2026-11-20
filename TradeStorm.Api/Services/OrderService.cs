@@ -183,7 +183,7 @@ public class OrderService : IOrderService
     </div>
     <div style=""text-align: center;"">
         <p style=""color: #64748b; font-size: 13px; margin-bottom: 16px;"">Будь ласка, перейдіть в особистий кабінет LoopMarket для підтвердження або зв'язку з покупцем.</p>
-        <a href=""https://loopmarket-x0uo.onrender.com/profile.html#orders"" style=""display: inline-block; background: #10b981; color: #ffffff; text-decoration: none; padding: 12px 28px; border-radius: 10px; font-weight: bold; font-size: 15px;"">Переглянути замовлення</a>
+        <a href=""https://loopmarket.in.ua/profile.html#orders"" style=""display: inline-block; background: #10b981; color: #ffffff; text-decoration: none; padding: 12px 28px; border-radius: 10px; font-weight: bold; font-size: 15px;"">Переглянути замовлення</a>
     </div>
 </div>";
                 await _emailService.SendEmailAsync(sellerEmail, $"🎉 Нове замовлення #{displayCode} на LoopMarket", html);

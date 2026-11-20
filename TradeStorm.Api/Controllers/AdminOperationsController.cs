@@ -783,7 +783,7 @@ public class AdminOperationsController : ControllerBase
                                 $"🎫 <b>Звернення:</b> <code>{complaint.Reason}</code>\n\n" +
                                 $"{System.Net.WebUtility.HtmlEncode(dto.Message.Trim())}\n\n" +
                                 $"━━━━━━━━━━━━━━━━━━\n" +
-                                $"<i>Ви можете продовжити діалог у внутрішньому чаті на сайті: https://loopmarket-x0uo.onrender.com/messages.html</i>";
+                                $"<i>Ви можете продовжити діалог у внутрішньому чаті на сайті: https://loopmarket.in.ua/messages.html</i>";
 
                 await _telegramService.SendNotificationAsync(targetUser.TelegramChatId, tgText);
             }

@@ -164,7 +164,7 @@ public class MessagesController : ControllerBase
         «{System.Net.WebUtility.HtmlEncode(shortText)}»
     </div>
     <div style=""text-align: center; margin-top: 24px;"">
-        <a href=""https://loopmarket-x0uo.onrender.com/messages.html"" style=""background: #10b981; color: white; padding: 10px 20px; border-radius: 8px; text-decoration: none; font-weight: bold; display: inline-block;"">Відповісти в чаті</a>
+        <a href=""https://loopmarket.in.ua/messages.html"" style=""background: #10b981; color: white; padding: 10px 20px; border-radius: 8px; text-decoration: none; font-weight: bold; display: inline-block;"">Відповісти в чаті</a>
     </div>
 </div>";
                     await emailService.SendEmailAsync(receiverEmail, $"💬 Нове повідомлення від {senderName} на LoopMarket", html);

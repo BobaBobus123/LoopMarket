@@ -14,4 +14,4 @@ Disallow: /create.html
 Disallow: /login.html
 Disallow: /register.html
 
-Sitemap: https://loopmarket-x0uo.onrender.com/sitemap.xml
+Sitemap: https://loopmarket.in.ua/sitemap.xml

@@ -48,7 +48,7 @@ public class KeepAliveWorker : BackgroundService
                 // 2. Пінгуємо власний /health endpoint сервера для запобігання засинання Render
                 try
                 {
-                    var response = await client.GetAsync("https://loopmarket-x0uo.onrender.com/health", stoppingToken);
+                    var response = await client.GetAsync("https://loopmarket.in.ua/health", stoppingToken);
                     _logger.LogInformation("💓 [KeepAliveWorker] Heartbeat статус: {StatusCode}", response.StatusCode);
                 }
                 catch (Exception pingEx)
