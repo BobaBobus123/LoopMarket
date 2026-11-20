@@ -4,7 +4,7 @@
     <script>(function(){const t=localStorage.getItem("loopTheme")||"light";document.documentElement.setAttribute("data-theme",t);})();</script>
 
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
     <style>
         .chat-input-bar {
             background: var(--surface) !important;
@@ -106,7 +106,42 @@
             }
         }
 
-    </style>
+    
+        /* SHORT VIEWPORTS & ON-SCREEN VIRTUAL KEYBOARD OPTIMIZATIONS (TABLETS & PHONES) */
+        @media (max-height: 620px) {
+            header {
+                height: 48px !important;
+                padding: 0 12px !important;
+            }
+            .header-content .logo span,
+            .header-content .nav-link,
+            .header-content .btn-create-top {
+                display: none !important;
+            }
+            main {
+                height: calc(100dvh - 48px) !important;
+                max-height: calc(100dvh - 48px) !important;
+                padding: 2px 4px 4px !important;
+            }
+            .chat-pane-header {
+                padding: 6px 10px !important;
+                min-height: 42px !important;
+            }
+            .chat-pane-actions {
+                display: none !important;
+            }
+            .chat-context-listing-banner {
+                padding: 3px 8px !important;
+                font-size: 0.76rem !important;
+            }
+            .quick-chips-wrapper {
+                display: none !important;
+            }
+            .chat-input-bar {
+                padding: 5px 8px !important;
+            }
+        }
+</style>
     <title>Повідомлення | Loop Market</title>
     <script src="/js/loop-analytics.js?v=1.0"></script>
         <!-- Favicon & App Icons -->
@@ -434,8 +469,8 @@
             max-width: 1400px; /* Expanded spacious layout - plenty of breathing room */
             width: 96%;
             margin: 0 auto;
-            height: calc(100vh - 60px);
-            max-height: calc(100vh - 60px);
+            height: calc(100dvh - 68px);
+            max-height: calc(100dvh - 68px);
             box-sizing: border-box;
             min-height: 0;
             min-width: 0;
@@ -1766,7 +1801,7 @@
         }
 
         /* RESPONSIVE */
-        @media (max-width: 860px) {
+        @media (max-width: 1040px) {
             main {
                 padding: 0 !important;
                 margin: 0 !important;
@@ -4016,6 +4051,26 @@
 
 
         // ENTER KEY
+        const _msgInputEl = document.getElementById('messageInput');
+        if (_msgInputEl) {
+            _msgInputEl.addEventListener('focus', function() {
+                setTimeout(function() {
+                    const ca = document.getElementById('chatArea');
+                    if (ca) ca.scrollTop = ca.scrollHeight;
+                    _msgInputEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                }, 280);
+            });
+        }
+
+        if (window.visualViewport) {
+            window.visualViewport.addEventListener('resize', function() {
+                const ca = document.getElementById('chatArea');
+                if (ca) {
+                    setTimeout(function() { ca.scrollTop = ca.scrollHeight; }, 60);
+                }
+            });
+        }
+
         document.getElementById('messageInput').addEventListener('keypress', function(e) {
             if (e.key === 'Enter') {
                 e.preventDefault();

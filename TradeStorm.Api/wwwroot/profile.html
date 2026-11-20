@@ -1018,19 +1018,37 @@
             font-size: 16px !important;
         }
 
-        /* TABLETS & FOLDABLES (769px - 1024px) */
-        @media (min-width: 769px) and (max-width: 1024px) {
+        /* TABLETS & SCREENS <= 1180px: STACK SIDEBAR ON TOP, EXPAND CONTENT FULL WIDTH UNDER PROFILE */
+        @media (max-width: 1180px) {
             main {
-                grid-template-columns: 270px 1fr !important;
-                gap: 18px !important;
-                padding: 0 16px !important;
+                display: flex !important;
+                flex-direction: column !important;
+                width: 100% !important;
+                max-width: 100% !important;
+                padding: 1.5rem 16px 40px !important;
+                gap: 20px !important;
             }
             .profile-sidebar {
-                padding: 20px 14px !important;
+                width: 100% !important;
+                max-width: 100% !important;
+                padding: 22px 20px !important;
+                border-radius: 18px !important;
+                box-sizing: border-box !important;
+            }
+            .profile-sidebar-top-row {
+                display: flex !important;
+                align-items: center !important;
+                gap: 16px !important;
+                margin-bottom: 8px !important;
+            }
+            .profile-content {
+                width: 100% !important;
+                max-width: 100% !important;
+                min-width: 0 !important;
             }
             .listings-grid {
-                grid-template-columns: repeat(2, 1fr) !important;
-                gap: 14px !important;
+                grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)) !important;
+                gap: 16px !important;
             }
         }
 
@@ -2191,6 +2209,7 @@
             transition: transform 0.2s, border-color 0.2s;
             width: 100%;
             box-sizing: border-box;
+            flex-wrap: wrap;
         }
 
         .service-item-card:hover {
@@ -2201,30 +2220,36 @@
             display: flex;
             align-items: center;
             gap: 16px;
-            min-width: 0;
-            flex: 1 1 300px;
+            min-width: 260px;
+            flex: 1 1 320px;
         }
 
         .service-item-img {
-            width: 68px;
-            height: 68px;
-            border-radius: 12px;
+            width: 74px;
+            height: 74px;
+            min-width: 74px;
+            border-radius: 14px;
             object-fit: cover;
+            object-position: center;
             flex-shrink: 0;
             border: 1px solid var(--border-color);
             background: var(--bg-color);
+            display: block;
         }
 
         .service-item-info {
             min-width: 0;
             flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
         }
 
         .service-item-badges {
             display: flex;
             align-items: center;
             gap: 6px;
-            margin-bottom: 5px;
+            margin-bottom: 2px;
             flex-wrap: wrap;
         }
 
@@ -2239,6 +2264,7 @@
             display: inline-flex;
             align-items: center;
             gap: 4px;
+            white-space: nowrap;
         }
 
         .service-condition-pill {
@@ -2249,11 +2275,17 @@
             padding: 2px 8px;
             border-radius: 6px;
             border: 1px solid var(--border-color);
+            max-width: 260px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            display: inline-block;
+            vertical-align: middle;
         }
 
         .service-item-title {
             margin: 0;
-            font-size: 1.08rem;
+            font-size: 1.05rem;
             font-weight: 800;
             color: var(--text-main);
             line-height: 1.35;
@@ -2265,27 +2297,35 @@
         }
 
         .service-item-rate {
-            font-size: 0.92rem;
+            font-size: 0.95rem;
             color: #2563eb;
             font-weight: 800;
-            margin-top: 4px;
+            margin-top: 2px;
+        }
+
+        .service-item-right-block {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            flex-wrap: wrap;
+            flex-shrink: 0;
         }
 
         /* METRICS */
         .service-item-metrics {
             display: flex;
             align-items: center;
-            gap: 12px;
+            gap: 10px;
             flex-shrink: 0;
         }
 
         .service-metric-box {
             text-align: center;
-            padding: 8px 14px;
+            padding: 8px 12px;
             background: var(--bg-color);
             border-radius: 10px;
             border: 1px solid var(--border-color);
-            min-width: 80px;
+            min-width: 76px;
             box-sizing: border-box;
         }
 
@@ -2565,39 +2605,46 @@
             }
 
             .service-item-card {
-                flex-direction: column;
-                align-items: stretch;
-                gap: 14px;
-                padding: 16px;
+                flex-direction: column !important;
+                align-items: stretch !important;
+                gap: 14px !important;
+                padding: 16px !important;
+            }
+
+            .service-item-right-block {
+                width: 100% !important;
+                justify-content: space-between !important;
+                flex-direction: column !important;
+                gap: 12px !important;
             }
 
             .service-item-metrics {
-                display: grid;
-                grid-template-columns: repeat(3, 1fr);
-                gap: 8px;
-                width: 100%;
+                display: grid !important;
+                grid-template-columns: repeat(3, 1fr) !important;
+                gap: 8px !important;
+                width: 100% !important;
             }
 
             .service-metric-box {
-                min-width: 0;
-                padding: 8px 4px;
+                min-width: 0 !important;
+                padding: 8px 4px !important;
             }
 
             .service-metric-box .metric-num {
-                font-size: 1.05rem;
+                font-size: 1.05rem !important;
             }
 
             .service-item-actions {
-                display: grid;
-                grid-template-columns: 1fr 1fr auto;
-                gap: 8px;
-                width: 100%;
+                display: grid !important;
+                grid-template-columns: 1fr 1fr auto !important;
+                gap: 8px !important;
+                width: 100% !important;
             }
 
             .btn-service-action {
-                width: 100%;
-                padding: 10px 8px;
-                font-size: 0.88rem;
+                width: 100% !important;
+                padding: 10px 8px !important;
+                font-size: 0.88rem !important;
             }
         }
 
@@ -6915,27 +6962,29 @@
                                         </div>
                                     </div>
 
-                                    <!-- Метрики послуги (адаптивна сітка 3 колонки) -->
-                                    <div class="service-item-metrics">
-                                        <div class="service-metric-box">
-                                            <div class="metric-num">${s.ordersCount}</div>
-                                            <div class="metric-label">Замовлено</div>
+                                    <div class="service-item-right-block">
+                                        <!-- Метрики послуги (адаптивна сітка 3 колонки) -->
+                                        <div class="service-item-metrics">
+                                            <div class="service-metric-box">
+                                                <div class="metric-num">${s.ordersCount}</div>
+                                                <div class="metric-label">Замовлено</div>
+                                            </div>
+                                            <div class="service-metric-box highlight">
+                                                <div class="metric-num highlight">${s.completedCount}</div>
+                                                <div class="metric-label highlight">Виконано</div>
+                                            </div>
+                                            <div class="service-metric-box">
+                                                <div class="metric-num earnings">${s.earnings} ₴</div>
+                                                <div class="metric-label">Дохід</div>
+                                            </div>
                                         </div>
-                                        <div class="service-metric-box highlight">
-                                            <div class="metric-num highlight">${s.completedCount}</div>
-                                            <div class="metric-label highlight">Виконано</div>
-                                        </div>
-                                        <div class="service-metric-box">
-                                            <div class="metric-num earnings">${s.earnings} ₴</div>
-                                            <div class="metric-label">Дохід</div>
-                                        </div>
-                                    </div>
 
-                                    <!-- Кнопки дій (адаптивні для десктопу і смартфону) -->
-                                    <div class="service-item-actions">
-                                        <a href="/details.html?id=${encodeURIComponent(s.code || s.id)}" class="btn-service-action view">Переглянути</a>
-                                        <a href="/edit.html?id=${encodeURIComponent(s.code || s.id)}" class="btn-service-action edit">Налаштувати</a>
-                                        <button onclick="deleteListing('${s.code || s.id}')" class="btn-service-action delete" title="Видалити послугу">${window.ICONS ? ICONS.trash : '🗑️'}</button>
+                                        <!-- Кнопки дій (адаптивні для десктопу і смартфону) -->
+                                        <div class="service-item-actions">
+                                            <a href="/details.html?id=${encodeURIComponent(s.code || s.id)}" class="btn-service-action view">Переглянути</a>
+                                            <a href="/edit.html?id=${encodeURIComponent(s.code || s.id)}" class="btn-service-action edit">Налаштувати</a>
+                                            <button onclick="deleteListing('${s.code || s.id}')" class="btn-service-action delete" title="Видалити послугу">${window.ICONS ? ICONS.trash : '🗑️'}</button>
+                                        </div>
                                     </div>
                                 </div>
                             `;
