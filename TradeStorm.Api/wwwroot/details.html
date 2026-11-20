@@ -3413,15 +3413,16 @@
                                         Розрахунок з виконавцем після перевірки якості виконаного завдання
                                     </div>
                                 </div>
-                                <div class="payment-card" id="servicePay_online" onclick="selectServicePayment('Онлайн-оплата з заморожуванням коштів')">
+                                <div class="payment-card" id="servicePay_online" onclick="selectServicePayment('Онлайн-оплата з заморожуванням коштів')" style="opacity: 0.75; cursor: pointer;">
                                     <div style="display: flex; align-items: center; justify-content: space-between;">
-                                        <div style="font-weight: 800; font-size: 0.92rem; color: var(--text-main); display: flex; align-items: center; gap: 8px;">
-                                            <svg class="loop-svg-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/></svg> Онлайн-оплата (скоро)
+                                        <div style="font-weight: 800; font-size: 0.92rem; color: var(--text-main); display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+                                            <svg class="loop-svg-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/></svg> Онлайн-оплата (безпечна угода)
+                                            <span style="font-size: 0.68rem; font-weight: 800; background: rgba(245, 158, 11, 0.15); color: #d97706; padding: 2px 7px; border-radius: 6px; border: 1px solid rgba(245, 158, 11, 0.35);">В розробці</span>
                                         </div>
                                         <span class="pay-radio-check"><svg class="loop-svg-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>
                                     </div>
                                     <div style="font-size: 0.8rem; color: var(--text-muted); margin-top: 3px;">
-                                        Кошти заморожуються на платформі до повного виконання послуги
+                                        Кошти заморожуються на платформі до повного виконання послуги (тестується банківський шлюз)
                                     </div>
                                 </div>
                             </div>
@@ -5793,9 +5794,31 @@
         };
 
         window.selectServicePayment = function(method) {
+            if (method.includes('Онлайн')) {
+                if (typeof Swal !== 'undefined') {
+                    Swal.fire({
+                        title: 'Онлайн-оплата в розробці',
+                        html: '<div style="text-align: left; font-size: 0.92rem; line-height: 1.5; color: var(--text-secondary);">' +
+                              '<p><b>Онлайн-оплата з заморожуванням коштів</b> наразі проходить тестування банківського еквайрингу.</p>' +
+                              '<p style="margin-top: 8px;">Для замовлення послуги зараз діє безпечний розрахунок:</p>' +
+                              '<ul style="margin: 8px 0 0 18px; padding: 0;">' +
+                              '<li><b>Оплата після виконання робіт</b> (готівкою або переказом на карту майстра після перевірки результату).</li>' +
+                              '</ul>' +
+                              '</div>',
+                        icon: 'info',
+                        confirmButtonText: 'Зрозуміло, обрати оплату після робіт',
+                        confirmButtonColor: '#10b981'
+                    });
+                } else if (window.LoopToast) {
+                    LoopToast.info('Онлайн-оплата послуг наразі в розробці. Оберіть оплату після виконання робіт.');
+                }
+                selectServicePayment('Після виконання робіт (готівкою або на карту)');
+                return;
+            }
+
             document.getElementById('servicePaymentMethod').value = method;
-            document.getElementById('servicePay_after')?.classList.toggle('active', method.includes('виконання'));
-            document.getElementById('servicePay_online')?.classList.toggle('active', method.includes('Онлайн'));
+            document.getElementById('servicePay_after')?.classList.add('active');
+            document.getElementById('servicePay_online')?.classList.remove('active');
         };
 
         function updateServiceCostSummary() {
