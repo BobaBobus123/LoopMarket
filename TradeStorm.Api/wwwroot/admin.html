@@ -803,6 +803,10 @@
             font-weight: 800;
         }
         .marketing-subnav-btn.active.banner-tab {
+            color: #0284c7;
+            border-color: rgba(2, 132, 199, 0.35);
+        }
+        .marketing-subnav-btn.active.ad-tab {
             color: #059669;
             border-color: rgba(16, 185, 129, 0.35);
         }
@@ -1900,23 +1904,26 @@
             <!-- MARKETING SUB-NAVIGATION TABS -->
             <div class="marketing-subnav">
                 <button type="button" id="subtabBtnBanner" class="marketing-subnav-btn banner-tab active" onclick="switchMarketingSubTab('banner')">
-                    <svg class="loop-svg-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2"><path d="M12 2H2v10l9.29 9.29c.94.94 2.48.94 3.42 0l6.58-6.58c.94-.94.94-2.48 0-3.42L12 2Z"/><path d="M7 7h.01"/></svg>
+                    <svg class="loop-svg-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0284c7" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="16" y2="12"/><line x1="12" x2="12.01" y1="8" y2="8"/></svg>
                     1. 📌 Інфо-банер на сайті
+                </button>
+                <button type="button" id="subtabBtnAd" class="marketing-subnav-btn ad-tab" onclick="switchMarketingSubTab('ad')">
+                    <svg class="loop-svg-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2"><path d="M12 2H2v10l9.29 9.29c.94.94 2.48.94 3.42 0l6.58-6.58c.94-.94.94-2.48 0-3.42L12 2Z"/><path d="M7 7h.01"/></svg>
+                    2. 🏷️ Рекламний банер (Тут могла бути ваша реклама)
                 </button>
                 <button type="button" id="subtabBtnBroadcast" class="marketing-subnav-btn broadcast-tab" onclick="switchMarketingSubTab('broadcast')">
                     <svg class="loop-svg-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2"><path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg>
-                    2. 📢 Масова розсилка користувачам
+                    3. 📢 Масова розсилка користувачам
                 </button>
                 <button type="button" id="subtabBtnHistory" class="marketing-subnav-btn history-tab" onclick="switchMarketingSubTab('history')">
                     <svg class="loop-svg-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-                    3. 📜 Історія та архів банерів
+                    4. 📜 Історія та архів банерів
                 </button>
                 <button type="button" id="subtabBtnEmail" class="marketing-subnav-btn email-tab" onclick="switchMarketingSubTab('email')">
                     <svg class="loop-svg-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8b5cf6" stroke-width="2"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
-                    4. 📧 Діагностика пошти
+                    5. 📧 Діагностика пошти
                 </button>
                 <!-- Hidden aliases for backwards compatibility -->
-                <button type="button" id="subtabBtnAd" style="display:none;" onclick="switchMarketingSubTab('banner')"></button>
                 <button type="button" id="subtabBtnInfo" style="display:none;" onclick="switchMarketingSubTab('banner')"></button>
             </div>
 
@@ -2292,16 +2299,127 @@
                 </div>
             </div>
 
-            <!-- BACKWARDS COMPATIBILITY DUMMIES TO PREVENT ANY JS NULL ERRORS -->
-            <div id="subtabPanelAd" style="display: none !important;">
-                <input type="hidden" id="adBannerTitleInput">
-                <input type="hidden" id="adBannerMessageInput">
-                <input type="hidden" id="adBannerImageInput">
-                <input type="hidden" id="adBannerPlacementSelect" value="top">
-                <input type="hidden" id="adBannerDurationSelect" value="always">
-                <input type="hidden" id="adBannerActionTextInput">
-                <input type="hidden" id="adBannerActionUrlInput">
-                <input type="file" id="adBannerFileInput" style="display:none;">
+            <!-- ========================================== -->
+            <!-- SUBTAB 2: РЕКЛАМНИЙ БАНЕР (ТУТ МОГЛА БУТИ ВАША РЕКЛАМА / OLX SKYSCRAPER) -->
+            <!-- ========================================== -->
+            <div id="subtabPanelAd" class="marketing-subpanel" style="display: none;">
+                <!-- EXPLANATION BANNER -->
+                <div style="background: linear-gradient(135deg, rgba(16,185,129,0.08), rgba(6,182,212,0.05)); border: 1px solid rgba(16,185,129,0.25); border-radius: 14px; padding: 16px 20px; margin-bottom: 20px; display: flex; gap: 14px; align-items: flex-start;">
+                    <span style="font-size: 1.8rem; line-height: 1;">🏷️</span>
+                    <div style="flex: 1;">
+                        <div style="font-weight: 800; font-size: 1.02rem; color: var(--text-main); margin-bottom: 4px;">Конструктор рекламних банерів та спонсорських блоків</div>
+                        <div style="font-size: 0.88rem; color: var(--text-muted); line-height: 1.5;">
+                            Тут виставляється фірмовий банер <strong>«Тут могла бути ваша реклама!»</strong>, який відображається у вигляді вертикальних скайскреперів обабіч екрана або горизонтального промо-блоку над каталогом товарів. Клік по банеру відкриває ваш Telegram, сторінку підписок PRO або чат підтримки.
+                        </div>
+                    </div>
+                </div>
+
+                <div class="admin-card" style="padding: 24px; border-radius: 14px; border: 1px solid var(--border-color); background: var(--surface);">
+                    <div style="display: grid; grid-template-columns: 1.25fr 0.75fr; gap: 24px; align-items: start;">
+                        <!-- FORM -->
+                        <form onsubmit="handleSetAdBanner(event)" novalidate>
+                            <div class="admin-form-group" style="margin-bottom: 16px;">
+                                <div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 6px; flex-wrap: wrap; gap: 6px;">
+                                    <label style="margin: 0; font-weight: 700; font-size: 0.88rem;">Заголовок реклами *</label>
+                                    <div style="display: flex; gap: 4px; flex-wrap: wrap;">
+                                        <span style="font-size: 0.75rem; color: var(--text-muted); font-weight: 700;">⚡ Шаблони:</span>
+                                        <button type="button" onclick="applyAdPromoTemplate('official')" style="background: rgba(16,185,129,0.12); color: #059669; border: 1px solid rgba(16,185,129,0.3); border-radius: 6px; padding: 2px 8px; font-size: 0.74rem; font-weight: 700; cursor: pointer;">Фірмовий Loop ADS</button>
+                                        <button type="button" onclick="applyAdPromoTemplate('pro')" style="background: rgba(37,99,235,0.1); color: #2563eb; border: 1px solid rgba(37,99,235,0.25); border-radius: 6px; padding: 2px 8px; font-size: 0.74rem; font-weight: 700; cursor: pointer;">PRO-продавець</button>
+                                        <button type="button" onclick="applyAdPromoTemplate('safety')" style="background: rgba(217,119,6,0.12); color: #d97706; border: 1px solid rgba(217,119,6,0.25); border-radius: 6px; padding: 2px 8px; font-size: 0.74rem; font-weight: 700; cursor: pointer;">Безпека угод</button>
+                                    </div>
+                                </div>
+                                <input type="text" id="adBannerTitleInput" class="admin-form-input" required value="Тут могла бути ваша реклама!" oninput="updateAdBannerLivePreview()" style="font-weight: 700;">
+                            </div>
+
+                            <div class="admin-form-group" style="margin-bottom: 16px;">
+                                <label style="display: block; font-weight: 700; font-size: 0.88rem; margin-bottom: 6px;">Текст реклами / Спонсорський опис *</label>
+                                <textarea id="adBannerMessageInput" class="admin-form-textarea" rows="3" required oninput="updateAdBannerLivePreview()">Залучайте тисячі покупців щодня на LoopMarket. Розміщуйте товари вашого бренду, банери чи акційні пропозиції.</textarea>
+                            </div>
+
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 16px;">
+                                <div class="admin-form-group">
+                                    <div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 6px;">
+                                        <label style="margin: 0; font-weight: 700; font-size: 0.88rem;">Зображення банера</label>
+                                        <div style="display: flex; gap: 6px;">
+                                            <button type="button" onclick="applyDefaultLoopMarketAdPreset()" style="background: rgba(16,185,129,0.12); color: #059669; border: 1px solid rgba(16,185,129,0.3); border-radius: 6px; padding: 2px 8px; font-size: 0.74rem; font-weight: 700; cursor: pointer;">
+                                                Банер LoopMarket
+                                            </button>
+                                            <button type="button" onclick="document.getElementById('adBannerFileInput').click()" style="background: rgba(37,99,235,0.08); color: #2563eb; border: 1px solid rgba(37,99,235,0.25); border-radius: 6px; padding: 2px 8px; font-size: 0.74rem; font-weight: 700; cursor: pointer;">
+                                                Файл з ПК
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <input type="file" id="adBannerFileInput" accept="image/*" style="display: none;" onchange="handleAdBannerFileUpload(this)">
+                                    <input type="text" id="adBannerImageInput" class="admin-form-input" value="/images/loop-ad-banner.svg" placeholder="/images/loop-ad-banner.svg або https://..." oninput="updateAdBannerLivePreview()">
+                                </div>
+                                <div class="admin-form-group">
+                                    <label style="display: block; font-weight: 700; font-size: 0.88rem; margin-bottom: 6px;">Позиція розміщення на екрані *</label>
+                                    <select id="adBannerPlacementSelect" class="admin-form-select" onchange="updateAdBannerLivePreview()" style="font-weight: 700;">
+                                        <option value="sidebar_both" selected>Оба боки симетрично (Ліворуч + Праворуч на висоту екрана)</option>
+                                        <option value="sidebar_right">Лише праворуч (Вертикальний Skyscraper)</option>
+                                        <option value="sidebar_left">Лише ліворуч (Вертикальний Skyscraper)</option>
+                                        <option value="catalog">У каталозі товарів (Горизонтальний блок над сіткою)</option>
+                                        <option value="hidden">Приховано / Вимкнено</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 16px;">
+                                <div class="admin-form-group">
+                                    <label style="display: block; font-weight: 700; font-size: 0.88rem; margin-bottom: 6px;">Текст кнопки дії</label>
+                                    <input type="text" id="adBannerActionTextInput" class="admin-form-input" value="Розмістити рекламу" oninput="updateAdBannerLivePreview()">
+                                </div>
+                                <div class="admin-form-group">
+                                    <label style="display: block; font-weight: 700; font-size: 0.88rem; margin-bottom: 6px;">Посилання переходу (URL кнопки)</label>
+                                    <input type="text" id="adBannerActionUrlInput" class="admin-form-input" value="https://t.me/LoopMarketSupport">
+                                </div>
+                            </div>
+
+                            <div class="admin-form-group" style="margin-bottom: 20px;">
+                                <label style="display: block; font-weight: 700; font-size: 0.88rem; margin-bottom: 6px;">Термін дії реклами</label>
+                                <select id="adBannerDurationSelect" class="admin-form-select">
+                                    <option value="forever" selected>Безстроково (до ручного скасування)</option>
+                                    <option value="24h">24 години</option>
+                                    <option value="7d">7 днів (1 тиждень)</option>
+                                    <option value="30d">30 днів (1 місяць)</option>
+                                </select>
+                            </div>
+
+                            <div style="display: flex; gap: 12px; flex-wrap: wrap;">
+                                <button type="submit" class="btn-action success" style="padding: 12px 24px; font-weight: 800; font-size: 0.92rem; background: linear-gradient(135deg, #10b981 0%, #059669 100%); color: white; border: none; border-radius: 10px; cursor: pointer; box-shadow: 0 4px 14px rgba(16,185,129,0.35);">
+                                    Зберегти та виставити рекламний банер
+                                </button>
+                                <button type="button" class="btn-action warning" onclick="handleDeactivateAdBanner()" style="padding: 12px 18px; font-weight: 700; border-radius: 10px;">
+                                    Зняти поточну рекламу
+                                </button>
+                            </div>
+                        </form>
+
+                        <!-- LIVE PREVIEW BOX -->
+                        <div style="background: var(--bg-color); border: 1.5px dashed var(--border-color); border-radius: 16px; padding: 18px;">
+                            <div style="font-size: 0.8rem; font-weight: 800; text-transform: uppercase; color: var(--text-muted); margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center;">
+                                <span>Живе прев'ю на сайті:</span>
+                                <span id="adPreviewPosBadge" style="color: #2563eb; background: rgba(37,99,235,0.1); padding: 2px 8px; border-radius: 6px; font-size: 0.74rem;">Оба боки (симетрично)</span>
+                            </div>
+                            <div id="adLivePreviewBox" style="max-width: 240px; min-height: 320px; margin: 0 auto; display: flex; flex-direction: column; background: var(--surface); border: 1.5px solid var(--border-color); border-radius: 14px; padding: 12px; box-shadow: 0 10px 25px rgba(0,0,0,0.08);">
+                                <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border-color); padding-bottom: 6px; margin-bottom: 10px;">
+                                    <span style="font-size: 0.68rem; font-weight: 800; color: var(--text-muted);">Реклама <span style="background: rgba(16,185,129,0.15); color: #10b981; padding: 1px 5px; border-radius: 4px;">PRO</span></span>
+                                    <span style="color: var(--text-muted); font-size: 1.1rem; line-height: 1;">&times;</span>
+                                </div>
+                                <div id="adPreviewImageWrap" style="display: none; margin-bottom: 10px;">
+                                    <img id="adPreviewImg" src="" style="width: 100%; max-height: 140px; object-fit: cover; border-radius: 10px;">
+                                </div>
+                                <div id="adPreviewBrandWrap" style="background: linear-gradient(135deg, rgba(16,185,129,0.12), rgba(37,99,235,0.12)); border: 1px dashed rgba(16,185,129,0.3); border-radius: 10px; padding: 14px; text-align: center; margin-bottom: 10px;">
+                                    <div style="width: 38px; height: 38px; margin: 0 auto 4px; background: linear-gradient(135deg, #10b981, #2563eb); border-radius: 10px; color: white; font-weight: 900; font-size: 1.2rem; display: flex; align-items: center; justify-content: center;">L</div>
+                                    <div style="font-size: 0.65rem; font-weight: 800; color: #10b981;">LOOP ADS</div>
+                                </div>
+                                <div id="adPreviewTitle" style="font-weight: 800; font-size: 0.95rem; margin-bottom: 4px; color: var(--text-main);">Тут могла бути ваша реклама!</div>
+                                <div id="adPreviewText" style="font-size: 0.78rem; color: var(--text-muted); line-height: 1.4; margin-bottom: 12px;">Залучайте тисячі покупців щодня на LoopMarket...</div>
+                                <div id="adPreviewBtn" style="background: linear-gradient(135deg, #10b981 0%, #059669 100%); color: white; text-align: center; font-size: 0.8rem; font-weight: 800; padding: 8px 12px; border-radius: 8px;">Розмістити рекламу</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
             </div>
             <div id="subtabPanelInfo" style="display: none !important;"></div>
         </section>
@@ -4961,25 +5079,62 @@ async function loadAnnouncementsList() {
 
         // ==================== MARKETING SUB-TABS & AD BANNER CONTROLLER ====================
         window.switchMarketingSubTab = function(subtab) {
-            if (subtab === 'ad' || subtab === 'info') subtab = 'banner';
+            if (subtab === 'info') subtab = 'banner';
 
             document.getElementById('subtabBtnBanner')?.classList.toggle('active', subtab === 'banner');
+            document.getElementById('subtabBtnAd')?.classList.toggle('active', subtab === 'ad');
             document.getElementById('subtabBtnBroadcast')?.classList.toggle('active', subtab === 'broadcast');
             document.getElementById('subtabBtnHistory')?.classList.toggle('active', subtab === 'history');
             document.getElementById('subtabBtnEmail')?.classList.toggle('active', subtab === 'email');
 
             const pBanner = document.getElementById('subtabPanelBanner');
+            const pAd = document.getElementById('subtabPanelAd');
             const pBroadcast = document.getElementById('subtabPanelBroadcast');
             const pHistory = document.getElementById('subtabPanelHistory');
             const pEmail = document.getElementById('subtabPanelEmail');
 
             if (pBanner) pBanner.style.display = (subtab === 'banner') ? 'block' : 'none';
+            if (pAd) pAd.style.display = (subtab === 'ad') ? 'block' : 'none';
             if (pBroadcast) pBroadcast.style.display = (subtab === 'broadcast') ? 'block' : 'none';
             if (pHistory) pHistory.style.display = (subtab === 'history') ? 'block' : 'none';
             if (pEmail) pEmail.style.display = (subtab === 'email') ? 'block' : 'none';
 
             if (subtab === 'email') loadEmailDiagnostics();
-            if (subtab === 'banner' || subtab === 'history') loadAnnouncementsList();
+            if (subtab === 'banner' || subtab === 'history' || subtab === 'ad') loadAnnouncementsList();
+            if (subtab === 'ad' && typeof updateAdBannerLivePreview === 'function') updateAdBannerLivePreview();
+        };
+
+        window.applyAdPromoTemplate = function(template) {
+            const title = document.getElementById('adBannerTitleInput');
+            const msg = document.getElementById('adBannerMessageInput');
+            const img = document.getElementById('adBannerImageInput');
+            const place = document.getElementById('adBannerPlacementSelect');
+            const actText = document.getElementById('adBannerActionTextInput');
+            const actUrl = document.getElementById('adBannerActionUrlInput');
+
+            if (template === 'official') {
+                if (title) title.value = 'Тут могла бути ваша реклама!';
+                if (msg) msg.value = 'Залучайте тисячі покупців щодня на LoopMarket. Розміщуйте товари вашого бренду, банери чи акційні пропозиції.';
+                if (img) img.value = '/images/loop-ad-banner.svg';
+                if (place) place.value = 'sidebar_both';
+                if (actText) actText.value = 'Розмістити рекламу';
+                if (actUrl) actUrl.value = 'https://t.me/LoopMarketSupport';
+            } else if (template === 'pro') {
+                if (title) title.value = 'Статус PRO-продавця на LoopMarket';
+                if (msg) msg.value = 'Отримуйте в 3 рази більше замовлень, пріоритет у пошуку каталогу та відеоогляди товарів.';
+                if (img) img.value = '/images/loop-ad-banner.svg';
+                if (place) place.value = 'sidebar_both';
+                if (actText) actText.value = 'Підключити PRO';
+                if (actUrl) actUrl.value = '/profile.html#subscription';
+            } else if (template === 'safety') {
+                if (title) title.value = 'Купуйте безпечно з Loop Захист';
+                if (msg) msg.value = 'Безпечні розрахунки, перевірка товару на Новій Пошті та гарантія повернення коштів.';
+                if (img) img.value = '/images/loop-ad-banner.svg';
+                if (place) place.value = 'catalog';
+                if (actText) actText.value = 'Як це працює?';
+                if (actUrl) actUrl.value = '/safety.html';
+            }
+            if (typeof updateAdBannerLivePreview === 'function') updateAdBannerLivePreview();
         };
 
         function updateLiveActiveBannerCard(active) {
