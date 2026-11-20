@@ -1,114 +1,246 @@
-# Loop Market (TradeStorm.Api)
+# 🌐 LoopMarket — Всеукраїнський онлайн-маркетплейс нового покоління
 
-**Курс:** ОК20 «Розробка клієнт-серверних застосунків»  
-**Заклад:** Кременчуцька гуманітарно-технологічна академія (КГТА)  
-**Семестр:** 7 — монолітний застосунок  
-**Тема:** 3.3. Платформа оголошень (marketplace)  
-**Стек:** C# / ASP.NET Core 10 / Entity Framework Core (SQLite) / SignalR / Scalar OpenAPI / xUnit  
-**Загальний бал:** 100 / 100 балів (Етапи 1–7)
+**Офіційний домен продукту:** [https://loopmarket.in.ua](https://loopmarket.in.ua)  
+**Репозиторій:** [https://github.com/BobaBobus123/LoopMarket](https://github.com/BobaBobus123/LoopMarket)  
+**Технологічний стек:** C# / .NET 10 / ASP.NET Core / Entity Framework Core (PostgreSQL & SQLite) / SignalR WebSockets / Docker / Nginx / Cloudflare / Vanilla Modern JS / HTML5 / CSS3  
 
 ---
 
-## 🏛️ Архітектура застосунку (Багатошарова організація)
+## 📖 Зміст
+1. [Про проєкт](#-про-проєкт)
+2. [Архітектура платформи](#-архітектура-платформи)
+3. [Хмарна інфраструктура та розгортання](#-хмарна-інфраструктура-та-розгортання)
+4. [Ключові функціональні модулі](#-ключові-функціональні-модулі)
+5. [Інтеграції зі сторонніми сервісами](#-інтеграції-зі-сторонніми-сервісами)
+6. [Безпека та захист від шахрайства (Anti-Fraud)](#-безпека-та-захист-від-шахрайства-anti-fraud)
+7. [Структура фронтенду (15 сторінок)](#-структура-фронтенду-15-сторінок)
+8. [Схема бази даних (ERD)](#-схема-бази-даних-erd)
+9. [REST API та документація (Scalar OpenAPI)](#-rest-api-та-документація-scalar-openapi)
+10. [Швидкий запуск та оновлення](#-швидкий-запуск-та-оновлення)
 
-Застосунок реалізовано за строгою багатошаровою архітектурою з чітким розділенням обов'язків (Separation of Concerns):
+---
+
+## 🚀 Про проєкт
+
+**LoopMarket** — це сучасний, високопродуктивний клієнт-серверний маркетплейс товарів та побутових/професійних послуг для українського ринку. Платформа об'єднує приватних продавців, майстрів та офіційні локальні бренди, надаючи безпечні умови купівлі, зручну доставку Новою Поштою та оперативний зв'язок через WebSockets і Telegram.
+
+### Головні переваги для користувачів:
+- **Універсальність:** підтримка як фізичних товарів (одяг, електроніка, автотовари тощо), так і каталогу послуг (вантажні перевезення, клінінг, репетиторство, ремонт).
+- **Миттєва авторизація:** вхід в один клік через Google OAuth 2.0 або Telegram-бота без потреби запам'ятовувати паролі.
+- **Двофакторна верифікація:** підтвердження номера телефону та захист транзакцій через Telegram-бота `@LoopMarket_Verify_bot`.
+- **Живий чат:** вбудована система особистих повідомлень на технології SignalR із фіксацією статусу прочитання, бейджами нових подій та звуковими сповіщеннями.
+- **Екосистема доставки:** інтерактивний вибір міст, вантажних відділень та поштоматів по всій Україні через офіційне API Нової Пошти.
+
+---
+
+## 🏛️ Архітектура платформи
+
+Проєкт спроєктовано за принципами чистої багатошарової архітектури (Clean Multi-Tier Architecture) із дотриманням **Separation of Concerns (SoC)** та принципів **SOLID**:
 
 ```
 ┌────────────────────────────────────────────────────────┐
 │                   Клієнтський рівень                   │
-│        HTML5 / CSS3 / Vanilla JS / SignalR Client      │
+│        HTML5 / CSS3 / Vanilla Modern JS / SignalR      │
 └───────────────────────────┬────────────────────────────┘
-                            │ HTTP(S) / WebSockets
+                            │ HTTPS / WSS
                             ▼
 ┌────────────────────────────────────────────────────────┐
-│                 Рівень представлення                   │
-│    API Controllers (REST)  │  SignalR Hubs (ChatHub)   │
+│              Хмарний проксі та захист                  │
+│       Cloudflare Edge (WAF, Bot Fight Mode, SSL)       │
 └───────────────────────────┬────────────────────────────┘
-                            │ DTOs (Data Transfer Objects)
+                            │ Проксі на порт 443
                             ▼
 ┌────────────────────────────────────────────────────────┐
-│                  Сервісний шар (BLL)                   │
-│  ListingService, FavoriteService, CategoryService,     │
-│  CurrencyService, TokenService, ExternalAuthService,   │
-│  TelegramBotService, QueuedHostedService               │
+│                   Веб-сервер Nginx                     │
+│    Reverse Proxy, Let's Encrypt SSL, Rate Limiting     │
 └───────────────────────────┬────────────────────────────┘
-                            │ Domain Entities
+                            │ 127.0.0.1:8080
                             ▼
 ┌────────────────────────────────────────────────────────┐
-│                Репозиторний шар (DAL)                  │
-│  IRepository<T> / Repository<T> (Generic)              │
-│  IListingRepository / ListingRepository                │
-│  IFavoriteRepository / FavoriteRepository              │
+│              Docker Контейнер (.NET 10 API)            │
+│  ┌──────────────────────────────────────────────────┐  │
+│  │ Контролери REST API (Controllers) & SignalR Hub  │  │
+│  ├──────────────────────────────────────────────────┤  │
+│  │ Сервісний шар бізнес-логіки (BLL / Services)     │  │
+│  ├──────────────────────────────────────────────────┤  │
+│  │ Шар ізоляції доступу до даних (DAL / Repository) │  │
+│  ├──────────────────────────────────────────────────┤  │
+│  │ Entity Framework Core 10 (ORM / Migrations)      │  │
+│  └──────────────────────────────────────────────────┘  │
 └───────────────────────────┬────────────────────────────┘
-                            │ LINQ / Eager Loading (Include)
+                            │ SSL Connection Pool
                             ▼
 ┌────────────────────────────────────────────────────────┐
-│                 Рівень доступу до даних                │
-│               Entity Framework Core 10                 │
-│               AppDbContext / Migrations                │
-└───────────────────────────┬────────────────────────────┘
-                            │
-                            ▼
-┌────────────────────────────────────────────────────────┐
-│                       База даних                       │
-│                     SQLite Database                    │
+│                База даних (Dual-Engine)                │
+│     Neon Serverless PostgreSQL 16 (AWS us-east-2)      │
+│         / SQLite 3 (Локальна розробка та тести)        │
 └────────────────────────────────────────────────────────┘
 ```
 
-### Структура каталогів та шарів:
-- **`Controllers/`**: Тонкі контролери API (`ListingsController`, `FavoritesController`, `CategoriesController`, `UsersController`, `CurrencyController`, `AuthController`, `OrdersController`). Вони валідують DTO, витягують `ClaimsPrincipal` і делегують виконання дій сервісам.
-- **`Services/`**: Шар бізнес-правил:
-  - `ListingService`: управління життєвим циклом оголошень, права авторів.
-  - `OrderService`: обробка замовлень, оновлення статусів та сповіщення продавця й покупця.
-  - `FavoriteService`: управління обраними товарами користувача.
-  - `CategoryService`: управління довідником категорій.
-  - `CurrencyService`: інтеграція з НБУ, кешування та конвертація курсів валют.
-  - `TokenService`: випуск Access та Refresh токенів, перевірка валідності.
-  - `ExternalAuthService`: протокол OAuth 2.0 / OpenID Connect.
-  - `TelegramBotService`: двофакторна верифікація та Push-сповіщення через Telegram.
-  - `BackgroundTaskQueue` & `QueuedHostedService`: черга фонових асинхронних операцій в пам'яті.
-  - `DbHealthCheck`: діагностика працездатності БД за стандартом ASP.NET Core Health Checks.
-- **`Repositories/`**: Шар ізоляції даних:
-  - `IRepository<T>` / `Repository<T>`: CRUD операції, фільтрація через предиката.
-  - `IListingRepository` / `ListingRepository`: пагінація, фільтри за ціною, пошуком, категорією, оптимізований Eager Loading.
-  - `IFavoriteRepository` / `FavoriteRepository`: оптимізовані запити збережених товарів.
-- **`Data/`**: `AppDbContext`, конфігурація унікальних індексів і поведінки каскадного видалення.
-- **`Models/`**: Доменні моделі (`User`, `Listing`, `Category`, `Favorite`, `Review`, `Message`, `Notification`).
-- **`DTOs/`**: Моделі запитів і відповідей із декларативною валідацією `System.ComponentModel.DataAnnotations`.
-- **`Hubs/`**: `ChatHub` для двостороннього обміну повідомленнями через SignalR у реальному часі.
-- **`wwwroot/`**: Статичний фронтенд із підтримкою темної/світлої теми, адаптивної верстки, доступності (A11y).
+---
+
+## ☁️ Хмарна інфраструктура та розгортання
+
+Платформа розгорнута в повноцінному продакшн-середовищі корпоративного рівня:
+
+1. **VPS Сервер:** DigitalOcean Droplet (Франкфурт, Німеччина, Ubuntu 24.04 LTS, 1 vCPU, 1 GB RAM NVMe, 2GB Swap).
+2. **Контейнеризація:** Docker + Systemd автоматичний перезапуск контейнера `loopmarket-container`.
+3. **Веб-сервер:** Nginx із оптимізованою конфігурацією проксі, підтримкою WebSockets (`Upgrade $http_upgrade`) та кешуванням статики.
+4. **SSL Сертифікати:** подвійний захист (автоматичний Let's Encrypt через Certbot на Nginx + Universal Cloudflare Edge Certificate).
+5. **DNS & Захист:** Cloudflare Full (Strict) SSL, WAF, Bot Fight Mode (захист рекламного бюджету від склікування та парсингу), Brotli-стиснення.
+6. **База даних:** Neon PostgreSQL з підтримкою Connection Pooling, SSL Mode Require та автоматичного бекапування.
 
 ---
 
-## 📊 ER-діаграма предметної області (Entity-Relationship)
+## 🧩 Ключові функціональні модулі
+
+### 1. Каталог товарів та послуг
+- Розумний пошук із підтримкою транслітерації, фільтрами за категоріями, діапазоном цін, містом та станом (новий / вживаний).
+- Спеціальний режим «Послуги»: підрахунок вартості за годину, вибір кількості вантажників/майстрів, тривалості робіт та фіксованих тарифів.
+- Розрахунок курсів валют у реальному часі за курсом Національного Банку України (UAH, USD, EUR, PLN).
+- Зручні вкладки «Поділитися оголошенням» (Telegram, Viber, Facebook, копіювання посилання).
+
+### 2. Замовлення та доставка (Нова Пошта 2.0)
+- Повний цикл оформлення замовлення: покупець вказує контактні дані, обирає область, населений пункт та конкретне відділення або поштомат.
+- Інтерактивна фільтрація складів за типом (вантажні до 1000 кг, стандартні до 30 кг, поштомати).
+- Підтримка накладеного платежу та розрахунку при зустрічі.
+- Автоматична генерація замовлень у базі зі зміною статусів (`Очікує підтвердження` ➔ `Обробляється` ➔ `Відправлено` ➔ `Доставлено`).
+
+### 3. Онлайн Чат у реальному часі (SignalR ChatHub)
+- Живий діалог між покупцем та автором оголошення без перезавантаження сторінки.
+- Фіксація статусу доставки та прочитання (`IsRead`).
+- Звукові сповіщення (Web Audio API) та візуальні лічильники непрочитаних повідомлень у шапці сайту.
+- Автоматичне Push-сповіщення у Telegram, якщо одержувача немає на сайті.
+
+### 4. Авторизація та профілі користувачів
+- Гібридна автентифікація: JWT (Access Token 60 хв, Refresh Token 7 днів) + безпечні HttpOnly/SameSite Lax Cookies.
+- Вхід через Google OAuth 2.0 (Authorization Code Flow) та Telegram Deep Linking (`/start login_...`).
+- Традиційна реєстрація з одноразовими 6-значними кодами підтвердження на Email.
+- Кабінет користувача: редагування профілю, зміна пароля, перегляд власних оголошень, історії замовлень, покупок та обраного.
+
+### 5. Офіційні Бренди та Вітрини (`/brands.html`)
+- Можливість створення персонального бренду для магазинів та виробників.
+- Завантаження власного логотипу, бренд-банера, контактних даних та веб-сайту.
+- Усі товари бренду отримують бейдж **✓ Офіційний бренд** та окрему брендовану сторінку-вітрину.
+
+### 6. Монетизація та Преміум-тарифи (PRO / VIP)
+- Вбудована тарифна сітка партнерства: **LoopMarket Базовий**, **PRO Продавець** та **VIP Партнер**.
+- Візуальні золоті та фіолетові бейджі довіри в профілі та оголошеннях.
+- Пріоритетне розміщення оголошень у каталозі та на головній сторінці.
+
+### 7. Панель керування адміністратора (`/admin.html`)
+- **Огляд системи:** статистика користувачів, замовлень, оголошень, активних скарг та фінансового обороту.
+- **Модерація оголошень:** перегляд, схвалення, тимчасове блокування або видалення підозрілих публікацій.
+- **Керування користувачами:** зміна ролей (Buyer, Seller, Admin), блокування акаунтів, аудит активності.
+- **Центр розгляду скарг:** перевірка скарг на шахрайство, невідповідність товару, фіксація рішень модератора.
+- **Системні розсилки (Broadcast):** масова відправка оголошень усім користувачам у внутрішні сповіщення та Telegram.
+- **Управління брендами:** верифікація нових магазинів та затвердження офіційного статусу.
+
+---
+
+## 🔌 Інтеграції зі сторонніми сервісами
+
+| Сервіс | Призначення | Протокол / Технологія |
+|---|---|---|
+| **Telegram Bot API** | Двофакторна верифікація (2FA), швидкий вхід, миттєві сповіщення продавцям | HTTPS REST / Long-Polling & Webhooks |
+| **Нова Пошта API 2.0** | Довідники міст України, пошук відділень, поштоматів, розрахунок доставки | HTTPS JSON RPC 2.0 |
+| **Brevo API (Sendinblue)** | Транзакційні поштові сповіщення, верифікація email, скидання паролів | HTTPS REST API v3 (Порт 443) |
+| **Google Identity (OAuth 2.0)** | Швидкий безпечний вхід через Google акаунт | OAuth 2.0 / OpenID Connect |
+| **Національний Банк України (НБУ)** | Щоденні офіційні курси USD, EUR, PLN до гривні з кешуванням | HTTPS Open Data JSON API |
+| **Cloudinary API** | Хмарне сховище зображень з автоматичною оптимізацією та CDN | HTTPS REST API |
+| **Google Analytics 4 (GA4)** | Відстеження поведінки аудиторії, конверсій та електронної комерції | `gtag.js` (ID: G-T7SJR1T0X3) |
+| **Meta Pixel (Facebook/Instagram)** | Оптимізація та аналітика рекламних кампаній | `fbq` (ID: 28975050625471033) |
+| **Cloudflare WAF & CDN** | Глобальне кешування, захист від DDoS та ботів | Anycast Network / Edge Proxied |
+
+---
+
+## 🛡️ Безпека та захист від шахрайства (Anti-Fraud)
+
+Безпека користувачів — головний пріоритет LoopMarket:
+1. **Cloudflare Bot Fight Mode:** автоматичне розпізнавання та блокування шкідливих ботів, парсерів бази даних та авто-клікерів для збереження рекламного бюджету.
+2. **Вбудований антифішинг:** у чатах платформи та Telegram-боті діє евристичний аналізатор посилань, який блокує типові шахрайські домени (фейкові сайти `novaposhta-pay`, `olx-safe` тощо).
+3. **Захист від підбору паролів (Lockout Protection):** тимчасове блокування за IP-адресою та email при 5 невдалих спробах входу поспіль.
+4. **ASP.NET Core Rate Limiting:** строгі політики на кількість запитів до чутливих ендпоінтів авторизації (`AuthRateLimit`) та статус-поллінгу (`PollingLimit`).
+5. **OWASP Захисні заголовки:**
+   - `X-Content-Type-Options: nosniff` (захист від MIME-плутанини);
+   - `X-Frame-Options: DENY` (блокування вбудовування в чужі iframe проти Clickjacking);
+   - `Referrer-Policy: strict-origin-when-cross-origin`;
+   - `X-XSS-Protection: 1; mode=block`.
+6. **Захист від SQL Injection:** усі операції виконуються через строго типізований ORM Entity Framework Core з повною параметризацією запитів.
+
+---
+
+## 💻 Структура фронтенду (15 сторінок)
+
+Усі сторінки фронтенду розроблені на чистому сучасному стеку без важких фреймворків (забезпечує блискавичне завантаження `First Contentful Paint < 0.6s`):
+
+1. **`index.html`** — Головна вітрина: динамічний каталог товарів та послуг, банери, фільтрація, сортування, преміум-оголошення.
+2. **`details.html`** — Детальна картка товару/послуги: галерея фото, конвертер валют НБУ, розрахунок послуг, інтерактивний модуль замовлення Нової Пошти, відгуки, блок продавця.
+3. **`create.html`** — Створення оголошення: drag-and-drop завантаження фото, вибір категорії, налаштування доставки та параметрів послуги.
+4. **`edit.html`** — Редагування існуючого оголошення з автозаповненням та перевіркою прав автора.
+5. **`login.html`** — Центр авторизації: вхід за паролем, Google OAuth, Telegram вхід, реєстрація та відновлення пароля.
+6. **`profile.html`** — Особистий кабінет: налаштування профілю, мої оголошення, обране, історія покупок/продажів, підключення бренду, тарифи PRO/VIP.
+7. **`messages.html`** — Месенджер у реальному часі: SignalR список діалогів, статус повідомлень, контекст товару угоди.
+8. **`seller.html`** — Публічна сторінка автора оголошень: вітрина всіх товарів майстра/продавця, рейтинг довіри, відгуки покупців.
+9. **`brands.html`** — Каталог офіційних українських брендів платформи з вітринами та перевіреними товарами.
+10. **`admin.html`** — Повнофункціональна панель супер-адміністратора та оператора безпеки.
+11. **`safety.html`** — Центр безпеки: офіційні правила платформи, поради щодо запобігання шахрайству.
+12. **`about.html`** — Про компанію: місія, цінності та можливості екосистеми LoopMarket.
+13. **`terms.html`** — Публічна оферта та юридичні умови надання сервісу.
+14. **`privacy.html`** — Політика конфіденційності та обробки персональних даних (відповідно до GDPR та законодавства України).
+15. **`404.html`** — Адаптивна фірмова сторінка помилки з швидкою навігацією на каталог.
+
+---
+
+## 🗄️ Схема бази даних (ERD)
 
 ```mermaid
 erDiagram
     User ||--o{ Listing : "публікує (1:N)"
-    User ||--o{ Favorite : "зберігає (1:N)"
+    User ||--o{ Favorite : "додає в обране (1:N)"
     User ||--o{ Message : "відправляє/отримує (1:N)"
     User ||--o{ Review : "залишає/отримує (1:N)"
     User ||--o{ Notification : "отримує (1:N)"
+    User ||--o{ Order : "купує/продає (1:N)"
+    User ||--o{ Brand : "володіє брендом (1:1)"
+    User ||--o{ Complaint : "подає/отримує (1:N)"
     Category ||--o{ Listing : "класифікує (1:N)"
-    Listing ||--o{ Favorite : "додається до (1:N)"
-    Listing ||--o{ Review : "оцінюється за (1:N)"
-    User ||--o{ Order : "оформлює/продає (1:N)"
-    Listing ||--o{ Order : "замовляється (1:N)"
+    Listing ||--o{ Order : "входить до замовлення (1:N)"
+    Listing ||--o{ Favorite : "зберігається (1:N)"
+    Listing ||--o{ Review : "оцінюється (1:N)"
+    Listing ||--o{ Complaint : "стає об'єктом скарги (1:N)"
+    Brand ||--o{ Listing : "містить брендові товари (1:N)"
 
     User {
         int Id PK
         string FirstName
         string LastName
         string Email
-        string PasswordHash
-        string Role
         string PhoneNumber
         bool IsPhoneVerified
-        string RefreshToken
-        datetime RefreshTokenExpiryTime
-        string AvatarUrl
+        bool IsEmailVerified
+        string Role
         long TelegramChatId
         bool ReceiveTelegramNotifications
+        string SubscriptionTier
+        datetime CreatedAt
+    }
+
+    Listing {
+        int Id PK
+        string Title
+        string Description
+        decimal Price
+        string ImageUrl
+        string Category
+        string Condition
+        string ShippingMethod
+        string City
+        string ListingType
+        int ViewsCount
+        int UserId FK
+        int BrandId FK
+        datetime CreatedAt
     }
 
     Order {
@@ -123,276 +255,86 @@ erDiagram
         string DeliveryCity
         string DeliveryBranch
         string PaymentMethod
-        string Comment
         datetime CreatedAt
     }
 
-    Category {
+    Brand {
         int Id PK
         string Name
-    }
-
-    Listing {
-        int Id PK
-        string Title
         string Description
-        decimal Price
-        string ImageUrl
-        string Condition
-        string Location
-        bool IsShippingAvailable
-        string Status
-        datetime CreatedAt
-        int CategoryId FK
-        int SellerId FK
-    }
-
-    Favorite {
-        int Id PK
-        int UserId FK
-        int ListingId FK
-        datetime CreatedAt
+        string LogoUrl
+        string BannerUrl
+        string WebsiteUrl
+        bool IsVerified
+        int OwnerUserId FK
     }
 
     Review {
         int Id PK
-        int TargetUserId FK
         int AuthorId FK
+        int TargetUserId FK
         int ListingId FK
         int Rating
-        string Comment
+        string Text
         datetime CreatedAt
     }
 
-    Message {
+    Complaint {
         int Id PK
-        int SenderId FK
-        int ReceiverId FK
-        string Text
-        datetime SentAt
-        bool IsRead
-    }
-
-    Notification {
-        int Id PK
-        int UserId FK
-        string Title
-        string Message
-        string Link
-        bool IsRead
+        int ReporterId FK
+        int ListingId FK
+        string Reason
+        string Description
+        string Status
         datetime CreatedAt
     }
 ```
 
 ---
 
-## 🚀 Як розгорнути та запустити проєкт «з нуля»
+## 📡 REST API та документація (Scalar OpenAPI)
 
-### Системні вимоги:
-- **.NET SDK 10.0+**
-- **Git**
-- Опціонально: будь-який браузер із підтримкою ECMAScript 2022+ (Chrome, Firefox, Safari, Edge)
+Інтерактивна документація всіх ендпоінтів сервісу доступна у форматі OpenAPI v3:
+- **UI Документація:** `https://loopmarket.in.ua/docs.html`
+- **OpenAPI JSON Специфікація:** `https://loopmarket.in.ua/openapi/v1.json`
 
-### Покроковий запуск:
+### Головні контролери:
+- `AuthController` — автентифікація (Google OAuth, Telegram start/check, Refresh/Revoke tokens, Captcha).
+- `UsersController` — реєстрація, профіль, 2FA підтвердження, верифікація телефону, відновлення пароля.
+- `ListingsController` — публічний каталог, CRUD оголошень, параметри послуг, пошук та лічильник переглядів.
+- `OrdersController` — створення та відстеження замовлень покупця та продавця.
+- `DeliveryController` — проксі до API Нової Пошти (пошук міст, отримання відділень та поштоматів).
+- `MessagesController` — історія чатів, надсилання повідомлень, лічильники непрочитаного.
+- `BrandsController` — публічні вітрини брендів, створення бренду та прив'язка товарів.
+- `SubscriptionsController` — керування преміум-підписками PRO / VIP.
+- `ReviewsController` — відгуки про продавців та рейтинг.
+- `ComplaintsController` — подача скарг на оголошення та шахраїв.
+- `AdminOperationsController` — операційні функції модерації, аудиту безпеки та масових розсилок.
 
-1. **Клонувати репозиторій:**
+---
+
+## ⚡ Швидкий запуск та оновлення
+
+### Оновлення робочого сервера (в один клік):
+На сервері DigitalOcean створено скрипт швидкого оновлення:
+```bash
+bash /opt/loopmarket/update.sh
+```
+Він автоматично підтягує свіжий код із гілки `main`, перезбирає контейнер Docker і перезапускає сайт без простою.
+
+### Локальний запуск для розробки:
+1. Клонувати репозиторій:
    ```bash
-   git clone https://github.com/your-username/LoopMarket.git
-   cd LoopMarket/TradeStorm.Api
+   git clone https://github.com/BobaBobus123/LoopMarket.git
+   cd LoopMarket
    ```
-
-2. **Відновити залежності:**
+2. Запустити бекенд:
    ```bash
-   dotnet restore
-   ```
-
-3. **Застосувати міграції до бази даних SQLite:**
-   ```bash
-   dotnet ef database update
-   ```
-   *(База даних SQLite `loopmarket.db` автоматично створиться в корені проєкту та буде ініціалізована початковими категоріями)*.
-
-4. **Запустити веб-сервер:**
-   ```bash
+   cd TradeStorm.Api
    dotnet run
    ```
-
-5. **Точки доступу в браузері:**
-   - **Головна сторінка каталогу:** [http://localhost:65083/index.html](http://localhost:65083/index.html)
-   - **OpenAPI інтерактивна документація (Scalar UI):** [http://localhost:65083/docs.html](http://localhost:65083/docs.html)
-   - **OpenAPI v1 JSON-специфікація:** [http://localhost:65083/openapi/v1.json](http://localhost:65083/openapi/v1.json)
-   - **Службовий endpoint перевірки стану (Health Check):** [http://localhost:65083/health](http://localhost:65083/health)
+3. Відкрити браузер за адресою: `http://localhost:5000` (або `https://localhost:5001`).
 
 ---
 
-## 🧪 Запуск автоматизованих інтеграційних тестів
-
-Проєкт містить окремий тестовий проєкт `TradeStorm.Api.Tests` на базі фреймворку **xUnit** та `Microsoft.AspNetCore.Mvc.Testing`.
-
-### Запуск усіх тестів:
-```bash
-dotnet test "d:\LoopMarket\TradeStorm.Api.Tests\TradeStorm.Api.Tests.csproj"
-```
-
-### Особливості тестового оточення:
-- **`CustomWebApplicationFactory`**: створює тестове оточення ASP.NET Core у пам'яті.
-- **Ізоляція даних**: для кожного прогону тестів створюється окрема тимчасова БД SQLite, яка автоматично очищується після завершення.
-- **Покриті сценарії:**
-  1. `HealthCheckIntegrationTests`: перевірка працездатності сервісу та доступності БД (`/health` повертає `200 OK`, `Healthy`).
-  2. `CategoriesIntegrationTests`: перевірка доступності публічного списку категорій (`/api/categories`).
-  3. `AuthIntegrationTests`: повний цикл авторизації — реєстрація нового користувача, вхід за паролем, отримання JWT і Refresh токена, оновлення токена за Refresh токеном, відкликання токена (logout).
-  4. `ListingsIntegrationTests`: створення оголошення авторизованим користувачем, перевірка збереження в БД, додавання товару в обране (`/api/favorites/{id}`) та перевірка зв'язку в БД.
-
----
-
-## 📋 Виконання вимог навчальної програми (Етапи 1–7)
-
-### Етап 1: Ініціалізація проєкту та проєктування моделі даних (12 балів)
-- [x] Організовано репозиторій Git із чіткою структурою каталогів та файлом `.editorconfig` для дотримання стандартів кодстайлу C#.
-- [x] Реалізовано службовий endpoint стану `GET /health` на основі `IHealthCheck` із діагностикою доступності бази даних (`DbHealthCheck`).
-- [x] Спроєктовано доменну модель маркетплейсу: `User`, `Listing`, `Category`, `Favorite`, `Review`, `Message`, `Notification`.
-- [x] Налаштовано EF Core з провайдером SQLite, створено та застосовано міграції бази даних.
-- [x] Реалізовано 4-рівневу архітектуру: Controllers → Services → Repositories → DbContext.
-
-### Етап 2: Операції CRUD, зв’язки між сутностями та обробка помилок (13 балів)
-- [x] Реалізовано CRUD-операції для оголошень (`/api/listings`), обраного (`/api/favorites`), категорій (`/api/categories`) та користувачів (`/api/users`).
-- [x] Реалізовано зв'язки `1:N` між категоріями, продавцями, оголошеннями, відгуками та обраним.
-- [x] Усунено проблему **N+1** за допомогою оптимізованого активного завантаження (eager loading `.Include()` та `.ThenInclude()`).
-- [x] Серверна пагінація (`page`, `pageSize`), фільтрація за ключовими словами, категорією, діапазоном цін, станом (`Нове` / `Вживане`) і сортування (`newest`, `price_asc`, `price_desc`).
-- [x] Стандартизована обробка помилок за специфікацією **RFC 7807 ProblemDetails** (`builder.Services.AddProblemDetails()`, `app.UseExceptionHandler()`, `app.UseStatusCodePages()`).
-
-### Етап 3: Тестування та якість коду (14 балів)
-- [x] Створено проєкт інтеграційних тестів `TradeStorm.Api.Tests` на базі xUnit та `Microsoft.AspNetCore.Mvc.Testing`.
-- [x] Реалізовано ізольовану фабрику додатку `CustomWebApplicationFactory` з окремою тестовою базою SQLite.
-- [x] Написано та успішно верифіковано набори тестів:
-  - Перевірка endpoint стану системи (`/health`);
-  - Перевірка публічних API-ендпоінтів (`/api/categories`);
-  - Повний життєвий цикл користувача (реєстрація, отримання токенів, ротація Refresh Token, логаут);
-  - Створення оголошень та операції з обраним із перевіркою стану в базі даних.
-- [x] Налаштовано файл `.editorconfig` із правилами аналізу та форматування коду C#.
-
-### Етап 4: Робота із зовнішніми ресурсами та оптимізація (15 балів)
-- [x] **Зовнішнє REST API:** інтегровано офіційний сервіс Національного Банку України (НБУ: `https://bank.gov.ua/NBUStatService/v1/statdirectory/exchange?json`) для отримання курсів валют (USD, EUR, PLN).
-- [x] **Надійність та тайм-аути:** налаштовано `IHttpClientFactory` із тайм-аутом 5 секунд, обробкою виняткових ситуацій та автоматичним поверненням безпечних резервних курсів (fallback).
-- [x] **Кешування:** впроваджено `IMemoryCache` з кешуванням курсів на 60 хвилин для мінімізації навантаження на зовнішній ресурс.
-- [x] **Ендпоінти курсів валют:**
-  - `GET /api/currency/rates`: отримання списку актуальних курсів;
-  - `GET /api/currency/convert?amount=1500&to=USD`: конвертація вартості товарів у різні валюти.
-- [x] **Фонова черга операцій:** реалізовано in-app чергу `IBackgroundTaskQueue` на основі `System.Threading.Channels.Channel` та фонового воркера `QueuedHostedService : BackgroundService`.
-- [x] **Оптимізація індексів:** створено композитні та фільтровані індекси в SQLite:
-  - `IX_Favorites_UserId_ListingId` (унікальний композитний індекс для виключення дублікатів);
-  - `IX_Listings_CategoryId`, `IX_Listings_SellerId`, `IX_Listings_CreatedAt`, `IX_Listings_Price`.
-
-### Етап 5: Автентифікація, авторизація та безпека (17 балів)
-- [x] **JWT Authentication:** реалізовано Access Token (термін 60 хв) + криптографічний Refresh Token (64 байти, термін 7 днів).
-- [x] **Ротація токенів:** `POST /api/users/refresh` перевіряє валідність Refresh Token, видає нову пару токенів та оновлює запис у БД.
-- [x] **Відкликання сесії (Revocation/Logout):** `POST /api/users/revoke` інвалідує Refresh Token у БД.
-- [x] **Рольова модель (RBAC):** ролі `Admin`, `Seller`, `Buyer`. Перший зареєстрований користувач автоматично отримує роль `Admin`.
-- [x] **Політики доступу:** `RequireAdminRole`, `RequireSellerRole` на чутливі операції.
-- [x] **Адміністративні ендпоінти:**
-  - `GET /api/users/admin/all`: перегляд списку користувачів;
-  - `PATCH /api/users/admin/{id}/role`: зміна ролі користувача;
-  - `DELETE /api/listings/admin/{id}`: модераційне видалення оголошення адміністратором.
-- [x] **Безпека та захист від атак:**
-  - **OWASP Security Headers:** `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: strict-origin-when-cross-origin`, `X-XSS-Protection: 1; mode=block`.
-  - **CORS:** налаштовано політику `AllowClientApps` із контролем origin, методів та заголовків.
-  - **Захист від CSRF:** завдяки архітектурі stateless REST API з автентифікацією через заголовок `Authorization: Bearer <token>` браузер не надсилає токен у сторонніх міжсайтових запитах, що повністю унеможливлює атаки типу CSRF без потреби у серверних cookies.
-  - **Хешування паролів:** стійке одностороннє хешування через бібліотеку `BCrypt.Net-Next`.
-
-### Етап 6: Взаємодія в реальному часі та просунутий функціонал (17 балів)
-- [x] **SignalR Chat:** двосторонній повнодуплексний зв'язок за адресою `/chatHub` для миттєвих повідомлень між покупцем і продавцем.
-- [x] **Збереження історії:** збереження повідомлень у таблиці `Messages` із фіксацією статусу прочитання (`IsRead`).
-- [x] **In-app сповіщення:** система миттєвих сповіщень у шапці сайту з лічильником нових подій.
-- [x] **Telegram Bot інтеграція:** двофакторна верифікація номера телефону через бот `@LoopMarket_Verify_bot` (`TelegramBotService`), отримання контактної vCard та Push-повідомлення про нові повідомлення у чатах.
-
-### Етап 7: Зовнішня автентифікація, документація та звіт (12 балів)
-- [x] **OAuth 2.0 / OpenID Connect:** архітектура зовнішньої автентифікації Google OAuth 2.0 через `IExternalAuthService` та контролер `AuthController`:
-  - `GET /api/auth/google/url`: формування URL перенаправлення на провайдер автентифікації;
-  - `POST /api/auth/external/callback`: обмін Authorization Code на профіль користувача та видача локального JWT;
-  - `POST /api/auth/external/sandbox`: тестовий режим OAuth для демонстрації та офлайн-захисту без діючих ключів Google.
-- [x] **Безпека секретів:** секретні параметри (JWT Secret, токен Telegram бота) винесені в конфігурацію оточення (`appsettings.json` / Environment Variables).
-- [x] **Інтерактивна документація OpenAPI:** інтегровано сучасний інтерфейс Scalar UI (`/docs.html`) на основі специфікації `/openapi/v1.json` із повноцінним описом моделей запитів/відповідей, схем безпеки Bearer та прикладів використання.
-
----
-
-## 🔒 Керування конфігурацією та секретами
-
-У файлі `appsettings.json` визначено ключові секції:
-```json
-{
-  "Jwt": {
-    "Key": "TradeStormSuperSecretKey2026!ChangeInProductionEnv12345",
-    "Issuer": "TradeStormApi",
-    "Audience": "TradeStormClients"
-  },
-  "Telegram": {
-    "BotToken": ""
-  },
-  "Authentication": {
-    "Google": {
-      "ClientId": "your-google-client-id.apps.googleusercontent.com",
-      "ClientSecret": "your-google-client-secret"
-    }
-  }
-}
-```
-
-> **Примітка для продакшн-середовища:**  
-> Значення секретів передаються через змінні середовища ОС:
-> - `Jwt__Key`
-> - `Telegram__BotToken`
-> - `Authentication__Google__ClientId`
-> - `Authentication__Google__ClientSecret`
-
----
-
-## 🛡️ Спеціалізований модуль захисту лабораторних робіт
-
-### 1. Автентифікація на основі веб-токенів (JWT)
-- **Алгоритм підпису:** HMAC-SHA256 (`Microsoft.IdentityModel.Tokens`).
-- **Склад токена (Claims):**
-  - `sub` / `NameIdentifier`: числовий первинний ключ користувача (`Id`);
-  - `email`: унікальна електронна пошта;
-  - `name`: повне ім'я (`FirstName + LastName`);
-  - `role`: роль у системі (`Admin`, `Seller`, `Buyer`).
-- **Схема двох токенів (Access + Refresh Token):**
-  - **Access Token:** короткоживучий токен доступу (термін 60 хв).
-  - **Refresh Token:** криптографічний 64-байтовий рядок (Base64), збережений у БД з терміном дії 7 днів.
-- **Ротація токенів (`POST /api/users/refresh` та `POST /api/auth/refresh`):** при кожному оновленні старий токен інвалідується і створюється нова пара.
-- **Відкликання токенів / Logout (`POST /api/users/revoke` та `POST /api/auth/revoke`):** миттєве занулення `RefreshToken` у БД, що запобігає несанкціонованому продовженню сесії.
-
-### 2. Авторизація та захист від типових атак
-- **Рольовий доступ (RBAC) та політики:**
-  - `[Authorize(Roles = "Admin")]` та політика `RequireAdminRole` — захист адміністративних операцій (`/api/users/admin/*`).
-  - `[Authorize(Roles = "Seller,Admin")]` та політика `RequireSellerRole` — публікація послуг.
-  - Покупці (`Buyer`) при спробі виклику адмінських функцій отримують статус **`403 Forbidden`**.
-- **Захист від DoS та Brute-Force (Rate Limiting):**
-  - Інтегровано middleware `Microsoft.AspNetCore.RateLimiting`.
-  - Політика `AuthRateLimit`: ліміт 30 запитів на хвилину для захисту від підбору паролів.
-  - Політика `GlobalApiLimit`: ковзне вікно 200 запитів на хвилину для захисту публічного API.
-  - При перевищенні повертається код **`429 Too Many Requests`**.
-- **OWASP Security Headers:**
-  - `X-Content-Type-Options: nosniff` — запобігання MIME-sniffing.
-  - `X-Frame-Options: DENY` — блокування вбудовування в iframe (захист від Clickjacking).
-  - `Referrer-Policy: strict-origin-when-cross-origin` — захист чутливих параметрів у Referrer.
-  - `X-XSS-Protection: 1; mode=block` — блокування міжсайтового скриптингу браузером.
-- **Захист від CSRF (Cross-Site Request Forgery):**
-  - Архітектура stateless REST API використовує заголовок `Authorization: Bearer <token>`, який браузер ніколи не передає автоматично у сторонніх запитах (на відміну від cookies).
-- **Захист від SQL Injection:**
-  - Усі запити виконуються через ORM Entity Framework Core із параметризацією значень у LINQ.
-
-### 3. Зовнішня автентифікація (OAuth 2.0), керування секретами та валідація
-- **OAuth 2.0 / OpenID Connect:**
-  - `GET /api/auth/google/url` — генерація URL для переходу на Google Accounts (Authorization Code Flow).
-  - `POST /api/auth/external/callback` — обмін коду на обліковий запис та локальний JWT.
-  - `POST /api/auth/external/sandbox` — офлайн-режим тестування OAuth для показу викладачеві без робочих ключів Google.
-  - Кнопки швидкого OAuth-входу реалізовані у `login.html`.
-- **Керування секретами (Secret Management):**
-  - Конфігурація `UserSecretsId`: `loopmarket-tradestorm-api-secret-2026` у `TradeStorm.Api.csproj`.
-  - Підтримка змінних оточення операційної системи (`Jwt__Key`, `Authentication__Google__ClientSecret`).
-  - Файл-шаблон `appsettings.Example.json` для безпечного розгортання без витоку секретів у Git.
-- **Декларативна валідація даних (Model Validation):**
-  - Усі DTO перевіряються через `System.ComponentModel.DataAnnotations` (`[Required]`, `[EmailAddress]`, `[Range]`, `[Phone]`, `[MaxLength]`).
-  - При порушенні повертається стандартизований RFC 7807 документ `ValidationProblemDetails` із кодом **`400 Bad Request`**.
-- **Ендпоінт статусу безпеки:**
-  - `GET /api/system/security-status` — демонструє стан усіх 3 етапів безпеки в один клік.
+**© 2026 LoopMarket. Усі права захищено.**
