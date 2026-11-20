@@ -1201,12 +1201,12 @@
             box-shadow: 0 0 8px #10b981;
         }
 
-        /* 3-Колонковий Widescreen Layout для використання простору з боків */
+        /* 3-Колонковий Widescreen Layout: ТІЛЬКИ для широких десктопів (>= 1360px) */
         .auth-page-container {
             width: 100%;
             max-width: 1460px;
             display: grid;
-            grid-template-columns: 280px minmax(0, 840px) 280px;
+            grid-template-columns: 260px minmax(0, 840px) 260px;
             gap: 24px;
             align-items: start;
             justify-content: center;
@@ -1225,6 +1225,32 @@
             display: flex;
             flex-direction: column;
             gap: 12px;
+        }
+
+        /* На планшетах та екранах до 1360px декоративні бокові блоки приховуються, щоб не ламати форму */
+        @media (max-width: 1359px) {
+            .auth-side-panel {
+                display: none !important;
+            }
+            .auth-page-container {
+                display: flex !important;
+                flex-direction: column !important;
+                align-items: center !important;
+                justify-content: center !important;
+                max-width: 920px !important;
+                width: 100% !important;
+                margin: 0 auto !important;
+                gap: 0 !important;
+            }
+            .auth-center-area {
+                width: 100% !important;
+                max-width: 900px !important;
+            }
+            .auth-wrapper {
+                width: 100% !important;
+                max-width: 900px !important;
+                margin: 0 auto !important;
+            }
         }
 
         .side-panel-header {
@@ -1407,40 +1433,17 @@
         }
 
         /* Responsive adaptation */
-        @media (max-width: 1250px) {
-            .auth-page-container {
-                display: flex;
-                flex-direction: column;
-                align-items: center;
-                max-width: 1020px;
-                gap: 20px;
+        @media (max-width: 900px) {
+            .auth-banner {
+                display: none !important;
             }
-
-            .auth-side-panel {
-                width: 100%;
+            .auth-wrapper {
+                max-width: 480px !important;
+                margin: 0 auto !important;
             }
-
-            .side-stat-cards {
-                display: grid;
-                grid-template-columns: repeat(4, 1fr);
-                gap: 14px;
-            }
-
-            .side-feature-cards {
-                display: grid;
-                grid-template-columns: repeat(3, 1fr);
-                gap: 14px;
-            }
-
-            .auth-center-area {
-                order: 1;
-            }
-            .auth-side-left {
-                order: 2;
-                margin-top: 10px;
-            }
-            .auth-side-right {
-                order: 3;
+            .auth-card {
+                padding: 30px 22px !important;
+                width: 100% !important;
             }
         }
 
