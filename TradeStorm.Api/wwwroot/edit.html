@@ -1492,6 +1492,10 @@
             }
         }
 
+        let selectedPremiumPlanId = 'pro_monthly';
+        let selectedPremiumPrice = 199;
+        let selectedPremiumTitle = 'Loop PRO';
+
         function openPremiumModal() {
             const modal = document.getElementById('premiumModal');
             if (modal) {
@@ -1500,6 +1504,7 @@
                 modal.style.opacity = '1';
                 modal.style.visibility = 'visible';
                 document.body.style.overflow = 'hidden';
+                selectPremiumPlan(selectedPremiumPlanId || 'pro_monthly', selectedPremiumPrice || 199, selectedPremiumTitle || 'Loop PRO');
             }
         }
         window.openPremiumModal = openPremiumModal;
@@ -1516,12 +1521,15 @@
         }
         window.closePremiumModal = closePremiumModal;
 
-        function selectPremiumPlan(planId, price) {
+        function selectPremiumPlan(planId, price, planTitle) {
             selectedPremiumPlanId = planId;
             selectedPremiumPrice = price;
+            selectedPremiumTitle = planTitle || (planId === 'pro_monthly' ? 'Loop PRO' : 'Бренд & Бізнес');
+
             const cardMonthly = document.getElementById('planCard_pro_monthly');
             const cardAnnual = document.getElementById('planCard_brand_annual');
-            const btn = document.getElementById('btnSubmitPremiumCheckout');
+            const displayLabel = document.getElementById('selectedPlanTitleDisplay');
+            const tgBtn = document.getElementById('btnModalTelegram');
 
             if (planId === 'pro_monthly') {
                 if (cardMonthly) {
@@ -1532,91 +1540,37 @@
                     cardAnnual.style.borderColor = 'var(--border-color)';
                     cardAnnual.style.background = 'var(--bg-color)';
                 }
-                if (btn) btn.innerHTML = '<span style="display: inline-flex; align-items: center; gap: 6px;"><svg class="loop-svg-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11.562 3.266a.5.5 0 0 1 .876 0L15.39 8.87a1 1 0 0 0 1.516.294L21.183 5.5a.5.5 0 0 1 .798.519l-2.834 10.246a1 1 0 0 1-.956.734H5.81a1 1 0 0 1-.957-.734L2.02 6.02a.5.5 0 0 1 .798-.519l4.276 3.664a1 1 0 0 0 1.516-.294z"/><path d="M5 21h14"/></svg> Оплатити 199 ₴ та активувати PRO</span>';
             } else {
-                if (cardAnnual) {
-                    cardAnnual.style.borderColor = '#10b981';
-                    cardAnnual.style.background = 'rgba(16,185,129,0.06)';
-                }
                 if (cardMonthly) {
                     cardMonthly.style.borderColor = 'var(--border-color)';
                     cardMonthly.style.background = 'var(--bg-color)';
                 }
-                if (btn) btn.innerHTML = '<span style="display: inline-flex; align-items: center; gap: 6px;"><svg class="loop-svg-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12l4 6-10 13L2 9Z"/><path d="M11 3 8 9l4 13 4-13-3-6"/><path d="M2 9h20"/></svg> Оплатити 1490 ₴ та активувати VIP Партнер</span>';
-            if (typeof updateModalOfficialData === 'function') {
-                updateModalOfficialData(price, planId === 'pro_monthly' ? 'Loop PRO' : 'Бренд & Бізнес');
+                if (cardAnnual) {
+                    cardAnnual.style.borderColor = '#10b981';
+                    cardAnnual.style.background = 'rgba(16,185,129,0.06)';
+                }
             }
+
+            if (displayLabel) {
+                displayLabel.innerText = `${selectedPremiumTitle} — ${price} ₴`;
+            }
+
+            let userEmail = '';
+            try {
+                const tokenStr = localStorage.getItem('loopToken') || '';
+                if (tokenStr.includes('.')) {
+                    const payload = JSON.parse(decodeURIComponent(escape(atob(tokenStr.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')))));
+                    userEmail = payload.email || '';
+                }
+            } catch(e) {}
+
+            const tgMsg = encodeURIComponent(`Вітаю! Хочу підключити тариф "${selectedPremiumTitle}" (${price} ₴) для акаунта ${userEmail ? userEmail : ''}. Підкажіть, будь ласка, деталі активації.`);
+            if (tgBtn) {
+                tgBtn.href = `https://t.me/LoopMarketSupport?text=${tgMsg}`;
             }
         }
         window.selectPremiumPlan = selectPremiumPlan;
 
-        function setPayMethod(method) {
-            selectedPremiumPayMethod = method;
-            const methods = ['card', 'monobank', 'applepay'];
-            methods.forEach(m => {
-                const el = document.getElementById('payMethod' + (m === 'card' ? 'Card' : m === 'monobank' ? 'Mono' : 'Apple'));
-                if (el) {
-                    if (m === method) {
-                        el.style.borderColor = '#2563eb';
-                        el.style.background = 'rgba(37,99,235,0.06)';
-                    } else {
-                        el.style.borderColor = 'var(--border-color)';
-                        el.style.background = 'var(--bg-color)';
-                    }
-                }
-            });
-        }
-        window.setPayMethod = setPayMethod;
-
-        async function submitPremiumCheckout() {
-            if (!token) {
-                LoopToast.warning('Будь ласка, увійдіть в акаунт для підключення PRO');
-                setTimeout(() => window.location.href = '/login.html', 1500);
-                return;
-            }
-
-            const btn = document.getElementById('btnSubmitPremiumCheckout');
-            const origHtml = btn ? btn.innerHTML : '';
-            if (btn) {
-                btn.disabled = true;
-                btn.innerHTML = '<svg class="loop-svg-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg> Обробка платежу...';
-            }
-
-            try {
-                const res = await fetch('/api/subscriptions/checkout', {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'Authorization': `Bearer ${token}`
-                    },
-                    body: JSON.stringify({
-                        planId: selectedPremiumPlanId,
-                        paymentMethod: selectedPremiumPayMethod
-                    })
-                });
-
-                if (res.ok) {
-                    const data = await res.json();
-                    isUserPremium = true;
-                    closePremiumModal();
-                    updatePremiumUI(data);
-                    LoopToast.success('Вітаємо з PRO! Підписку успішно активовано.');
-                } else {
-                    const err = await res.json().catch(() => ({}));
-                    LoopToast.error(err.error || 'Не вдалося активувати підписку');
-                }
-            } catch(e) {
-                LoopToast.error("Збій зв'язку з платіжним сервером");
-            } finally {
-                if (btn) {
-                    btn.disabled = false;
-                    btn.innerHTML = origHtml;
-                }
-            }
-        }
-        window.submitPremiumCheckout = submitPremiumCheckout;
-
-        
         let attachedVideoUrl = null;
 
         let selectedVideoFile = null;
@@ -2181,90 +2135,25 @@
     <script src="/js/responsive-nav.js?v=3.8" defer></script>
     <script src="/js/loop-dialogs.js?v=1.1"></script>
     <script>
-        function switchPremiumPayTab(tab) {
-            const tabs = ['mono', 'iban', 'demo'];
-            tabs.forEach(t => {
-                const btn = document.getElementById('payTab' + t.charAt(0).toUpperCase() + t.slice(1));
-                const box = document.getElementById(t + 'PayBox');
-                if (btn) {
-                    if (t === tab) {
-                        btn.style.borderColor = '#2563eb';
-                        btn.style.background = 'rgba(37,99,235,0.08)';
-                        btn.style.fontWeight = '800';
-                    } else {
-                        btn.style.borderColor = 'var(--border-color)';
-                        btn.style.background = 'var(--bg-color)';
-                        btn.style.fontWeight = '700';
-                    }
-                }
-                if (box) box.style.display = t === tab ? 'block' : 'none';
-            });
-        }
-        window.switchPremiumPayTab = switchPremiumPayTab;
-
-        function copyIbanDetails() {
-            const iban = 'UA213052990000026007890123456';
-            const fullText = `Отримувач: ФОП Маркетплейс LoopMarket\nЄДРПОУ: 3456789012\nIBAN: ${iban}\nБанк: АТ «Універсал Банк» (Monobank)\nПризначення: Оплата послуги доступу до тарифу Loop PRO`;
-            navigator.clipboard.writeText(fullText).then(() => {
-                if (window.LoopToast && typeof LoopToast.success === 'function') {
-                    LoopToast.success('Офіційні реквізити IBAN скопійовано в буфер обміну', 'Скопійовано!');
-                } else {
-                    alert('Реквізити IBAN скопійовано в буфер обміну!');
-                }
-            }).catch(() => {
-                alert('IBAN: ' + iban);
-            });
-        }
-        window.copyIbanDetails = copyIbanDetails;
-
-        function updateModalOfficialData(price, planTitle) {
-            const monoPrice = document.getElementById('monoPriceLabel');
-            const demoPrice = document.getElementById('demoPriceLabel');
-            if (monoPrice) monoPrice.innerText = `${price} ₴`;
-            if (demoPrice) demoPrice.innerText = `${price} ₴`;
-
-            // Отримуємо збережені дані користувача для призначення платежу
-            const tokenStr = localStorage.getItem('loopToken') || '';
-            let userId = 'USER';
-            let userEmail = '';
-            try {
-                if (tokenStr.includes('.')) {
-                    const payload = JSON.parse(decodeURIComponent(escape(atob(tokenStr.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')))));
-                    userId = payload.nameid || payload.sub || 'ME';
-                    userEmail = payload.email || '';
-                }
-            } catch(e) {}
-
-            const purposeEl = document.getElementById('ibanPurposeText');
-            if (purposeEl) {
-                purposeEl.innerText = `Оплата тарифу ${planTitle} замовник ID #${userId} (${userEmail})`;
-            }
-
-            const tgMsg = encodeURIComponent(`Вітаю! Я оплатив(ла) підписку ${planTitle} (${price} грн) для акаунта ID #${userId} (${userEmail}). Надаю квитанцію для активації:`);
-            const tgLink = `https://t.me/LoopMarketSupport?text=${tgMsg}`;
-            const monoTg = document.getElementById('btnMonoTgConfirm');
-            const ibanTg = document.getElementById('btnIbanTgConfirm');
-            if (monoTg) monoTg.href = tgLink;
-            if (ibanTg) ibanTg.href = tgLink;
-        }
-
-</script>
+        </script>
 
     <!-- ==================== PREMIUM SUBSCRIPTION MODAL ==================== -->
-    <div id="premiumModal" class="modal-overlay" onclick="if(event.target === this) closePremiumModal()" style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.7); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); z-index: 99999; align-items: center; justify-content: center; padding: 20px; overflow-y: auto;">
-        <div style="background: var(--surface); border: 1.5px solid var(--border-color); border-radius: 20px; max-width: 620px; width: 100%; padding: 28px; box-shadow: 0 25px 60px rgba(0,0,0,0.4); position: relative; animation: modalPop 0.25s cubic-bezier(0.16, 1, 0.3, 1);">
-            <button type="button" onclick="closePremiumModal()" style="position: absolute; top: 18px; right: 18px; background: rgba(255,255,255,0.06); border: 1px solid var(--border-color); border-radius: 50%; width: 34px; height: 34px; font-size: 1.1rem; color: var(--text-muted); cursor: pointer; display: flex; align-items: center; justify-content: center;">&times;</button>
+    <div id="premiumModal" class="modal-overlay" onclick="if(event.target === this) closePremiumModal()" style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.78); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); z-index: 99999; overflow-y: auto; padding: 32px 16px; box-sizing: border-box;">
+        <div class="premium-modal-card" style="background: var(--surface); border: 1.5px solid var(--border-color); border-radius: 22px; max-width: 580px; width: 100%; margin: auto; padding: 32px 28px; box-shadow: 0 25px 60px rgba(0,0,0,0.5); position: relative; box-sizing: border-box; animation: modalPop 0.25s cubic-bezier(0.16, 1, 0.3, 1);">
+            <button type="button" onclick="closePremiumModal()" style="position: absolute; top: 18px; right: 18px; background: rgba(255,255,255,0.06); border: 1px solid var(--border-color); border-radius: 50%; width: 34px; height: 34px; font-size: 1.1rem; color: var(--text-muted); cursor: pointer; display: flex; align-items: center; justify-content: center; transition: background 0.2s;" title="Закрити">&times;</button>
 
             <div style="text-align: center; margin-bottom: 22px;">
-                <div style="display: inline-flex; align-items: center; justify-content: center; width: 54px; height: 54px; border-radius: 16px; background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); font-size: 1.8rem; color: #fff; margin-bottom: 12px; box-shadow: 0 8px 24px rgba(245, 158, 11, 0.4);"><svg class="loop-svg-icon" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m2 4 3 12h14l3-12-6 7-4-7-4 7-6-7zm3 16h14"/></svg></div>
-                <h2 style="font-size: 1.45rem; font-weight: 800; color: var(--text-main); margin-bottom: 6px;">Підписка LoopMarket PRO</h2>
-                <p style="font-size: 0.88rem; color: var(--text-muted); max-width: 480px; margin: 0 auto;">Підвищуйте продажі та отримуйте в 3 рази більше дзвінків і повідомлень від зацікавлених клієнтів.</p>
+                <div style="display: inline-flex; align-items: center; justify-content: center; width: 56px; height: 56px; border-radius: 16px; background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); font-size: 1.8rem; color: #fff; margin-bottom: 12px; box-shadow: 0 8px 24px rgba(245, 158, 11, 0.4);">
+                    <svg class="loop-svg-icon" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11.562 3.266a.5.5 0 0 1 .876 0L15.39 8.87a1 1 0 0 0 1.516.294L21.183 5.5a.5.5 0 0 1 .798.519l-2.834 10.246a1 1 0 0 1-.956.734H5.81a1 1 0 0 1-.957-.734L2.02 6.02a.5.5 0 0 1 .798-.519l4.276 3.664a1 1 0 0 0 1.516-.294z"/><path d="M5 21h14"/></svg>
+                </div>
+                <h2 style="font-size: 1.45rem; font-weight: 800; color: var(--text-main); margin: 0 0 6px 0;">Підписка LoopMarket PRO</h2>
+                <p style="font-size: 0.88rem; color: var(--text-muted); max-width: 480px; margin: 0 auto; line-height: 1.45;">Підвищуйте продажі та отримуйте в 3 рази більше дзвінків і повідомлень від зацікавлених клієнтів.</p>
             </div>
 
             <!-- TARIFF PLANS SELECTOR -->
             <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 20px;" id="premiumPlansGrid">
                 <!-- Plan 1: Monthly PRO -->
-                <div id="planCard_pro_monthly" onclick="selectPremiumPlan('pro_monthly', 199)" style="cursor: pointer; border: 2px solid #2563eb; background: rgba(37,99,235,0.06); border-radius: 16px; padding: 18px; position: relative; transition: all 0.2s;">
+                <div id="planCard_pro_monthly" onclick="selectPremiumPlan('pro_monthly', 199, 'Loop PRO')" style="cursor: pointer; border: 2px solid #2563eb; background: rgba(37,99,235,0.06); border-radius: 16px; padding: 18px; position: relative; transition: all 0.2s;">
                     <div style="position: absolute; top: -10px; right: 14px; background: #2563eb; color: #fff; font-size: 0.68rem; font-weight: 800; padding: 2px 8px; border-radius: 6px; text-transform: uppercase;">Популярний</div>
                     <div style="font-weight: 800; font-size: 1.05rem; color: var(--text-main); margin-bottom: 4px;">Loop PRO</div>
                     <div style="font-size: 0.78rem; color: var(--text-muted); margin-bottom: 12px;">Для активних продавців</div>
@@ -2273,15 +2162,15 @@
                         <span style="font-size: 0.78rem; color: var(--text-muted);">/ місяць</span>
                     </div>
                     <ul style="list-style: none; padding: 0; margin: 0; font-size: 0.78rem; color: var(--text-secondary); display: flex; flex-direction: column; gap: 6px;">
-                        <li><svg class="loop-svg-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="14" height="12" rx="2"/><polygon points="23 7 16 12 23 17 23 7"/></svg> Додавання відеооглядів</li>
-                        <li><svg class="loop-svg-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m2 4 3 12h14l3-12-6 7-4-7-4 7-6-7zm3 16h14"/></svg> Золота плашка PRO у профілі</li>
-                        <li><svg class="loop-svg-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg> До 10 фотографій у картці</li>
-                        <li><svg class="loop-svg-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/><path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0"/><path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"/></svg> Пріоритет у каталозі</li>
+                        <li style="display: flex; align-items: center; gap: 6px;"><svg class="loop-svg-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m16 13 5.223 3.482a.5.5 0 0 0 .777-.416V7.87a.5.5 0 0 0-.752-.432L16 10.5"/><rect x="2" y="6" width="14" height="12" rx="2"/></svg> Додавання відеооглядів</li>
+                        <li style="display: flex; align-items: center; gap: 6px;"><svg class="loop-svg-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11.562 3.266a.5.5 0 0 1 .876 0L15.39 8.87a1 1 0 0 0 1.516.294L21.183 5.5a.5.5 0 0 1 .798.519l-2.834 10.246a1 1 0 0 1-.956.734H5.81a1 1 0 0 1-.957-.734L2.02 6.02a.5.5 0 0 1 .798-.519l4.276 3.664a1 1 0 0 0 1.516-.294z"/><path d="M5 21h14"/></svg> Золота плашка PRO у профілі</li>
+                        <li style="display: flex; align-items: center; gap: 6px;"><svg class="loop-svg-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg> До 10 фотографій у картці</li>
+                        <li style="display: flex; align-items: center; gap: 6px;"><svg class="loop-svg-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg> Пріоритет у каталозі</li>
                     </ul>
                 </div>
 
                 <!-- Plan 2: Annual Brand -->
-                <div id="planCard_brand_annual" onclick="selectPremiumPlan('brand_annual', 1490)" style="cursor: pointer; border: 2px solid var(--border-color); background: var(--bg-color); border-radius: 16px; padding: 18px; position: relative; transition: all 0.2s;">
+                <div id="planCard_brand_annual" onclick="selectPremiumPlan('brand_annual', 1490, 'Бренд & Бізнес')" style="cursor: pointer; border: 1.5px solid var(--border-color); background: var(--bg-color); border-radius: 16px; padding: 18px; position: relative; transition: all 0.2s;">
                     <div style="position: absolute; top: -10px; right: 14px; background: #10b981; color: #fff; font-size: 0.68rem; font-weight: 800; padding: 2px 8px; border-radius: 6px; text-transform: uppercase;">Економія 40%</div>
                     <div style="font-weight: 800; font-size: 1.05rem; color: var(--text-main); margin-bottom: 4px;">Бренд & Бізнес</div>
                     <div style="font-size: 0.78rem; color: var(--text-muted); margin-bottom: 12px;">Для магазинів та брендів</div>
@@ -2290,97 +2179,38 @@
                         <span style="font-size: 0.78rem; color: var(--text-muted);">/ рік (~124 ₴/міс)</span>
                     </div>
                     <ul style="list-style: none; padding: 0; margin: 0; font-size: 0.78rem; color: var(--text-secondary); display: flex; flex-direction: column; gap: 6px;">
-                        <li><svg class="loop-svg-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12l4 6-10 13L2 9Z"/><path d="M11 3 8 9l4 13 4-13-3-6"/><path d="M2 9h20"/></svg> Усі переваги Loop PRO</li>
-                        <li><svg class="loop-svg-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#8b5cf6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2H2v10l9.29 9.29c.94.94 2.48.94 3.42 0l6.58-6.58c.94-.94.94-2.48 0-3.42L12 2Z"/><path d="M7 7h.01"/></svg> Офіційний статус «Бренд»</li>
-                        <li><svg class="loop-svg-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/></svg> Закріплення в ТОПі товарів</li>
-                        <li><svg class="loop-svg-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg> Розширена аналітика продажів</li>
+                        <li style="display: flex; align-items: center; gap: 6px;"><svg class="loop-svg-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg> Усі переваги Loop PRO</li>
+                        <li style="display: flex; align-items: center; gap: 6px;"><svg class="loop-svg-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#3b82f6" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m2 7 4.41-4.41A2 2 0 0 1 7.83 2h8.34a2 2 0 0 1 1.42.59L22 7"/><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><path d="M15 22v-4a2 2 0 0 0-2-2h-2a2 2 0 0 0-2 2v4"/><path d="M2 7h20"/></svg> Офіційний статус «Бренд»</li>
+                        <li style="display: flex; align-items: center; gap: 6px;"><svg class="loop-svg-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg> Закріплення в ТОПі товарів</li>
+                        <li style="display: flex; align-items: center; gap: 6px;"><svg class="loop-svg-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#8b5cf6" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" x2="18" y1="20" y2="10"/><line x1="12" x2="12" y1="20" y2="4"/><line x1="6" x2="6" y1="20" y2="14"/></svg> Розширена аналітика продажів</li>
                     </ul>
                 </div>
             </div>
 
-                                    <!-- FOP & MANUAL ACTIVATION NOTICE -->
-            <div style="background: rgba(37,99,235,0.08); border: 1.5px solid rgba(37,99,235,0.25); border-radius: 14px; padding: 14px 16px; margin-bottom: 18px;">
-                <div style="font-weight: 800; font-size: 0.88rem; color: #38bdf8; display: flex; align-items: center; gap: 6px; margin-bottom: 6px;">
-                    <span>ℹ️ Як отримати підписку (поки завершується реєстрація ФОП):</span>
+            <!-- ACTIVATION VIA SUPPORT BOX -->
+            <div style="background: rgba(37, 99, 235, 0.05); border: 1.5px solid rgba(37, 99, 235, 0.25); border-radius: 16px; padding: 18px 20px; margin-bottom: 16px;">
+                <div style="display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 0.95rem; color: #2563eb; margin-bottom: 6px;">
+                    <svg class="loop-svg-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="16" y2="12"/><line x1="12" x2="12.01" y1="8" y2="8"/></svg>
+                    <span>Як підключити підписку:</span>
                 </div>
-                <div style="font-size: 0.80rem; color: var(--text-secondary); line-height: 1.45;">
-                    Офіційний автоматичний банківський еквайринг (LiqPay / Monobank) наразі налаштовується та очікує відкриття рахунків ФОП. Щоб активувати <b>PRO</b> або <b>VIP Партнер</b> прямо зараз:
-                    <ul style="margin: 4px 0 0 16px; padding: 0;">
-                        <li>Напишіть нашому менеджеру в <b>Telegram</b>: <b>@LoopMarket_Support</b> або в чат підтримки на сайті.</li>
-                        <li>Вкажіть ваш Email акаунта та обраний тариф.</li>
-                        <li>Здійсніть переказ за реквізитами (картка / IBAN), і адміністратор моментально активує підписку в системі!</li>
-                    </ul>
+                <div style="font-size: 0.84rem; color: var(--text-secondary); line-height: 1.5; margin-bottom: 14px;">
+                    Оберіть бажаний тариф вище (<b id="selectedPlanTitleDisplay" style="color: var(--text-main);">Loop PRO — 199 ₴</b>) та зверніться до нашої служби підтримки. Менеджер швидко підключить статус до вашого акаунту:
                 </div>
-                <a href="https://t.me/LoopMarket_Support" target="_blank" style="display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; box-sizing: border-box; background: linear-gradient(135deg, #2563eb, #1d4ed8); color: white; padding: 10px 16px; border-radius: 10px; font-weight: 800; font-size: 0.86rem; text-decoration: none; margin-top: 10px; box-shadow: 0 4px 14px rgba(37,99,235,0.25);">
-                    <svg class="loop-svg-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
-                    <span>Написати менеджеру в Telegram (@LoopMarket_Support)</span>
-                </a>
-            </div>
-
-<!-- PAYMENT METHOD SELECTOR -->
-            <div style="margin-bottom: 18px;">
-                <label style="font-size: 0.82rem; font-weight: 700; color: var(--text-muted); margin-bottom: 8px; display: block;">Оберіть зручний спосіб оплати:</label>
-                <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-bottom: 14px;">
-                    <button type="button" id="payTabMono" class="btn-pro-tab active" onclick="switchPremiumPayTab('mono')" style="padding: 10px 8px; border-radius: 10px; border: 1.5px solid #2563eb; background: rgba(37,99,235,0.08); font-size: 0.8rem; font-weight: 800; color: var(--text-main); cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px;">
-                        <svg class="loop-svg-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg> Monobank
-                    </button>
-                    <button type="button" id="payTabIban" class="btn-pro-tab" onclick="switchPremiumPayTab('iban')" style="padding: 10px 8px; border-radius: 10px; border: 1.5px solid var(--border-color); background: var(--bg-color); font-size: 0.8rem; font-weight: 700; color: var(--text-main); cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px;">
-                        <svg class="loop-svg-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="22" x2="21" y2="22"/><line x1="6" y1="18" x2="6" y2="11"/><line x1="10" y1="18" x2="10" y2="11"/><line x1="14" y1="18" x2="14" y2="11"/><line x1="18" y1="18" x2="18" y2="11"/><polygon points="12 2 20 7 4 7"/></svg> IBAN / ФОП
-                    </button>
-                    <button type="button" id="payTabDemo" class="btn-pro-tab" onclick="switchPremiumPayTab('demo')" style="padding: 10px 8px; border-radius: 10px; border: 1.5px solid var(--border-color); background: var(--bg-color); font-size: 0.8rem; font-weight: 700; color: var(--text-main); cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px;">
-                        <svg class="loop-svg-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg> Тест / Демо
-                    </button>
-                </div>
-
-                <!-- 1. Monobank Link Box -->
-                <div id="monoPayBox" style="background: rgba(37,99,235,0.04); border: 1.5px solid rgba(37,99,235,0.25); border-radius: 14px; padding: 16px; text-align: center;">
-                    <div style="font-weight: 800; font-size: 0.95rem; color: var(--text-main); margin-bottom: 4px;">Швидка оплата через Monobank / Apple Pay</div>
-                    <p style="font-size: 0.78rem; color: var(--text-muted); margin: 0 0 12px 0;">Оплатіть підписку за прямим банківським посиланням. Обов'язково вкажіть ваш ID у коментарі до платежу.</p>
-                    <div style="display: flex; gap: 8px; justify-content: center; flex-wrap: wrap;">
-                        <a id="monoDirectPayLink" href="https://send.monobank.ua/jar/test_loop_pro" target="_blank" style="display: inline-flex; align-items: center; justify-content: center; gap: 8px; background: #000; color: #fff; text-decoration: none; padding: 11px 20px; border-radius: 10px; font-weight: 800; font-size: 0.86rem; box-shadow: 0 4px 14px rgba(0,0,0,0.3);">
-                            <span><svg class="loop-svg-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg> Оплатити в 1 клік (<span id="monoPriceLabel">199 ₴</span>)</span>
-                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
-                        </a>
-                        <a id="btnMonoTgConfirm" href="https://t.me/LoopMarketSupport" target="_blank" style="display: inline-flex; align-items: center; gap: 6px; background: #2563eb; color: #fff; text-decoration: none; padding: 11px 16px; border-radius: 10px; font-weight: 700; font-size: 0.85rem;">
-                            <svg class="loop-svg-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg> Чек у підтримку
-                        </a>
-                    </div>
-                </div>
-
-                <!-- 2. Official IBAN / FOP Box -->
-                <div id="ibanPayBox" style="display: none; background: var(--bg-color); border: 1.5px solid var(--border-color); border-radius: 14px; padding: 16px;">
-                    <div style="font-size: 0.85rem; font-weight: 800; color: #2563eb; margin-bottom: 10px; display: flex; align-items: center; gap: 6px;">
-                        <svg class="loop-svg-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="22" x2="21" y2="22"/><line x1="6" y1="18" x2="6" y2="11"/><line x1="10" y1="18" x2="10" y2="11"/><line x1="14" y1="18" x2="14" y2="11"/><line x1="18" y1="18" x2="18" y2="11"/><polygon points="12 2 20 7 4 7"/></svg> Офіційні банківські реквізити для оплати
-                    </div>
-                    <div style="display: grid; gap: 6px; font-size: 0.78rem; color: var(--text-secondary); line-height: 1.45;">
-                        <div><b>Одержувач:</b> ФОП Маркетплейс LoopMarket</div>
-                        <div><b>ЄДРПОУ / ІПН:</b> <code style="background: var(--surface); padding: 1px 6px; border-radius: 4px;">3456789012</code></div>
-                        <div><b>Банк:</b> АТ «Універсал Банк» (Monobank)</div>
-                        <div><b>Рахунок IBAN:</b> <code id="ibanCodeText" style="color: #2563eb; font-weight: 800; background: rgba(37,99,235,0.08); padding: 2px 6px; border-radius: 4px;">UA213052990000026007890123456</code></div>
-                        <div><b>Призначення:</b> <code id="ibanPurposeText" style="background: var(--surface); padding: 2px 6px; border-radius: 4px;">Оплата тарифу Loop PRO (ID користувача)</code></div>
-                    </div>
-                    <div style="display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap;">
-                        <button type="button" onclick="copyIbanDetails()" style="flex: 1; min-width: 160px; padding: 10px 14px; border-radius: 10px; border: 1px solid var(--border-color); background: var(--surface); color: var(--text-main); font-weight: 800; font-size: 0.8rem; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px;">
-                            <svg class="loop-svg-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/></svg> Скопіювати IBAN
-                        </button>
-                        <a id="btnIbanTgConfirm" href="https://t.me/LoopMarketSupport" target="_blank" style="flex: 1; min-width: 160px; text-align: center; text-decoration: none; padding: 10px 14px; border-radius: 10px; background: #2563eb; color: #fff; font-weight: 800; font-size: 0.8rem; display: flex; align-items: center; justify-content: center; gap: 6px;">
-                            <svg class="loop-svg-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg> Надіслати квитанцію в TG
-                        </a>
-                    </div>
-                </div>
-
-                <!-- 3. Demo Instant Activation Box -->
-                <div id="demoPayBox" style="display: none; background: rgba(16, 185, 129, 0.05); border: 1.5px solid rgba(16, 185, 129, 0.3); border-radius: 14px; padding: 16px; text-align: center;">
-                    <div style="font-weight: 800; font-size: 0.95rem; color: #10b981; margin-bottom: 4px;">Миттєва тестова активація</div>
-                    <p style="font-size: 0.78rem; color: var(--text-muted); margin: 0 0 12px 0;">Симуляція успішного платежу для перевірки роботи відеопрезентацій та PRO-статусу в реальному часі.</p>
-                    <button type="button" id="btnSubmitPremiumCheckout" onclick="submitPremiumCheckout()" style="background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); color: #fff; font-weight: 800; font-size: 0.92rem; padding: 12px 22px; border-radius: 10px; border: none; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px; box-shadow: 0 4px 14px rgba(245, 158, 11, 0.35);">
-                        <span><svg class="loop-svg-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m2 4 3 12h14l3-12-6 7-4-7-4 7-6-7zm3 16h14"/></svg> Миттєво активувати тариф (<span id="demoPriceLabel">199 ₴</span>)</span>
-                    </button>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                    <a id="btnModalTelegram" href="https://t.me/LoopMarketSupport" target="_blank" style="display: flex; align-items: center; justify-content: center; gap: 8px; background: linear-gradient(135deg, #0284c7, #0369a1); color: #fff; padding: 12px 14px; border-radius: 12px; font-weight: 800; font-size: 0.86rem; text-decoration: none; box-shadow: 0 4px 12px rgba(2, 132, 199, 0.3); transition: transform 0.15s ease;">
+                        <svg class="loop-svg-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
+                        <span>Telegram (@LoopMarketSupport)</span>
+                    </a>
+                    <a id="btnModalChat" href="/messages.html" style="display: flex; align-items: center; justify-content: center; gap: 8px; background: linear-gradient(135deg, #2563eb, #1d4ed8); color: #fff; padding: 12px 14px; border-radius: 12px; font-weight: 800; font-size: 0.86rem; text-decoration: none; box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3); transition: transform 0.15s ease;">
+                        <svg class="loop-svg-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                        <span>Чат на сайті</span>
+                    </a>
                 </div>
             </div>
 
-            <div style="text-align: center; font-size: 0.74rem; color: var(--text-muted);">
-                <svg class="loop-svg-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg> Офіційна оплата. Статус PRO надається автоматично або підтверджується адміністратором в 1 клік.
+            <div style="text-align: center; font-size: 0.76rem; color: var(--text-muted); display: flex; align-items: center; justify-content: center; gap: 6px;">
+                <svg class="loop-svg-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                <span>Швидка активація протягом 5 хвилин • Підтримка працює щодня</span>
             </div>
         </div>
     </div>
