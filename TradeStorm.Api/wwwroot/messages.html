@@ -108,38 +108,51 @@
 
     
         /* SHORT VIEWPORTS & ON-SCREEN VIRTUAL KEYBOARD OPTIMIZATIONS (TABLETS & PHONES) */
-        @media (max-height: 620px) {
+        @media (max-height: 650px) {
+            body.in-chat-conversation header,
             header {
-                height: 48px !important;
-                padding: 0 12px !important;
-            }
-            .header-content .logo span,
-            .header-content .nav-link,
-            .header-content .btn-create-top {
                 display: none !important;
             }
+            body.in-chat-conversation main,
             main {
-                height: calc(100dvh - 48px) !important;
-                max-height: calc(100dvh - 48px) !important;
-                padding: 2px 4px 4px !important;
+                height: 100dvh !important;
+                max-height: 100dvh !important;
+                padding: 0 !important;
             }
             .chat-pane-header {
-                padding: 6px 10px !important;
-                min-height: 42px !important;
+                padding: 4px 10px !important;
+                min-height: 44px !important;
+                height: 44px !important;
             }
-            .chat-pane-actions {
-                display: none !important;
+            .pane-avatar {
+                width: 30px !important;
+                height: 30px !important;
             }
             .chat-context-listing-banner {
-                padding: 3px 8px !important;
-                font-size: 0.76rem !important;
+                display: none !important;
             }
             .quick-chips-wrapper {
                 display: none !important;
             }
             .chat-input-bar {
-                padding: 5px 8px !important;
+                padding: 4px 8px !important;
             }
+            .main-msg-input {
+                padding: 8px 12px !important;
+            }
+        }
+
+        body.keyboard-active header {
+            display: none !important;
+        }
+        body.keyboard-active main {
+            height: 100dvh !important;
+            max-height: 100dvh !important;
+            padding: 0 !important;
+        }
+        body.keyboard-active .chat-context-listing-banner,
+        body.keyboard-active .quick-chips-wrapper {
+            display: none !important;
         }
 </style>
     <title>Повідомлення | Loop Market</title>
@@ -1800,8 +1813,22 @@
             box-shadow: var(--shadow-lg);
         }
 
-        /* RESPONSIVE */
-        @media (max-width: 1040px) {
+        /* RESPONSIVE: TABLETS & MOBILE (SINGLE-PANE IN ACTIVE CHAT) */
+        @media (max-width: 1200px) {
+            body.in-chat-conversation header {
+                display: none !important;
+            }
+            body.in-chat-conversation .bottom-nav-mobile {
+                display: none !important;
+            }
+            body.in-chat-conversation main {
+                height: 100dvh !important;
+                max-height: 100dvh !important;
+                padding: 0 !important;
+                margin: 0 !important;
+                width: 100% !important;
+                max-width: 100% !important;
+            }
             main {
                 padding: 0 !important;
                 margin: 0 !important;
@@ -1819,8 +1846,9 @@
                 height: 100% !important;
                 max-height: 100% !important;
                 width: 100% !important;
+                box-shadow: none !important;
             }
-            /* STATE A: Default mobile view (Dialogs list full width) */
+            /* STATE A: Default view (Dialogs list full width) */
             .messenger-sidebar {
                 display: flex !important;
                 flex-direction: column !important;
@@ -1852,39 +1880,58 @@
                 display: inline-flex !important;
                 align-items: center;
                 justify-content: center;
-                width: 38px;
-                height: 38px;
+                width: 36px !important;
+                height: 36px !important;
                 border-radius: 10px;
-                background: var(--bg-subtle, rgba(255,255,255,0.06));
+                background: var(--bg-color);
                 border: 1px solid var(--border-color);
                 color: var(--text-main);
                 cursor: pointer;
-                margin-right: 4px;
+                margin-right: 6px;
                 flex-shrink: 0;
             }
             .chat-pane-header {
-                padding: 10px 12px !important;
-                flex-wrap: wrap !important;
+                padding: 8px 12px !important;
+                flex-wrap: nowrap !important;
                 align-items: center !important;
+                justify-content: space-between !important;
                 gap: 8px !important;
-                min-height: 0 !important;
+                min-height: 52px !important;
+                height: 52px !important;
+                flex-shrink: 0 !important;
             }
             .chat-pane-user-info {
-                flex: 1 1 100% !important;
+                flex: 1 1 auto !important;
                 min-width: 0 !important;
+                display: flex !important;
+                align-items: center !important;
                 gap: 8px !important;
+                overflow: hidden !important;
             }
             .pane-avatar {
                 width: 36px !important;
                 height: 36px !important;
+                flex-shrink: 0 !important;
+            }
+            .chat-pane-user-info .pane-name {
+                font-size: 0.95rem !important;
+                white-space: nowrap !important;
+                overflow: hidden !important;
+                text-overflow: ellipsis !important;
+            }
+            .chat-pane-user-info .pane-status {
+                font-size: 0.72rem !important;
+                white-space: nowrap !important;
+                overflow: hidden !important;
+                text-overflow: ellipsis !important;
             }
             .chat-pane-actions {
-                width: 100% !important;
-                flex: 1 1 100% !important;
-                flex-wrap: wrap !important;
-                justify-content: flex-start !important;
+                width: auto !important;
+                flex: 0 0 auto !important;
+                display: flex !important;
+                align-items: center !important;
                 gap: 6px !important;
-                padding-top: 2px;
+                padding-top: 0 !important;
             }
             .chat-pane-actions .btn-header-action {
                 padding: 6px 10px !important;
@@ -1892,14 +1939,22 @@
                 border-radius: 9px !important;
                 gap: 5px !important;
                 white-space: nowrap !important;
+                height: 34px !important;
+            }
+            .chat-pane-actions .btn-header-action span {
+                display: none !important;
             }
             .chat-context-listing-banner {
-                flex-wrap: wrap !important;
-                padding: 8px 12px !important;
-                gap: 6px 10px !important;
+                flex-wrap: nowrap !important;
+                padding: 6px 10px !important;
+                gap: 8px !important;
+                min-height: 38px !important;
+                height: 38px !important;
+                font-size: 0.78rem !important;
             }
-            .context-listing-left {
-                min-width: 170px !important;
+            .context-listing-thumb {
+                width: 26px !important;
+                height: 26px !important;
             }
             .notif-dropdown {
                 position: fixed !important;
@@ -1911,10 +1966,10 @@
             }
 
             .chat-stream-area {
-                padding: 12px 10px !important;
+                padding: 10px !important;
             }
             .quick-chips-wrapper {
-                padding: 7px 10px !important;
+                padding: 6px 10px !important;
             }
             .chat-input-bar {
                 padding: 8px 10px !important;
@@ -2935,19 +2990,28 @@
             if (!partnerId) return;
             activeReceiverId = partnerId;
             const mCard = document.querySelector('.messenger-card');
-            if (mCard) {
-                mCard.classList.remove('details-collapsed');
-                mCard.classList.add('chat-open');
-            }
             const dPane = document.getElementById('detailsPane');
             const dOverlay = document.getElementById('detailsPaneOverlay');
             const dBtn = document.getElementById('btnToggleDetailsPane');
-            if (dPane) dPane.style.display = 'flex';
-            if (window.innerWidth <= 1180) {
-                if (dPane) dPane.classList.remove('drawer-open');
+
+            // Default details pane to collapsed on screens <= 1400px so it never steals half the screen
+            if (window.innerWidth <= 1400) {
+                if (mCard) {
+                    mCard.classList.add('details-collapsed');
+                    mCard.classList.remove('chat-open');
+                }
+                if (dPane) {
+                    dPane.classList.remove('drawer-open');
+                    dPane.style.display = 'none';
+                }
                 if (dOverlay) dOverlay.classList.remove('active');
                 if (dBtn) dBtn.classList.remove('active');
             } else {
+                if (mCard) {
+                    mCard.classList.remove('details-collapsed');
+                    mCard.classList.add('chat-open');
+                }
+                if (dPane) dPane.style.display = 'flex';
                 if (dBtn) dBtn.classList.add('active');
             }
             window.currentSelectedItemId = itemId ? parseInt(itemId) : null;
@@ -4054,11 +4118,15 @@
         const _msgInputEl = document.getElementById('messageInput');
         if (_msgInputEl) {
             _msgInputEl.addEventListener('focus', function() {
+                document.body.classList.add('keyboard-active');
                 setTimeout(function() {
                     const ca = document.getElementById('chatArea');
                     if (ca) ca.scrollTop = ca.scrollHeight;
                     _msgInputEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-                }, 280);
+                }, 120);
+            });
+            _msgInputEl.addEventListener('blur', function() {
+                document.body.classList.remove('keyboard-active');
             });
         }
 
