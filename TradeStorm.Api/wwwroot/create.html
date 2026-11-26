@@ -25,16 +25,11 @@
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 
-    <!-- Миттєве застосування теми та суворий захист авторизації -->
+    <!-- Миттєве застосування теми -->
     <script>
         const existingEditId = new URLSearchParams(window.location.search).get('id');
         if (existingEditId) {
             window.location.replace('/edit.html?id=' + encodeURIComponent(existingEditId));
-        }
-        // ОБОВ'ЯЗКОВА АВТОРИЗАЦІЯ ДЛЯ СТВОРЕННЯ ОГОЛОШЕНЬ
-        const authGateToken = localStorage.getItem('loopToken') || localStorage.getItem('token');
-        if (!authGateToken) {
-            window.location.replace('/login.html?returnUrl=' + encodeURIComponent(window.location.pathname + window.location.search) + '&notice=create_auth_required');
         }
         const savedTheme = localStorage.getItem('loopTheme') || 'light';
         document.documentElement.setAttribute('data-theme', savedTheme);
@@ -1956,10 +1951,7 @@
         let isUserTgVerified = true;
 
         async function checkUserVerificationAndStatus() {
-            if (!token) {
-                window.location.replace('/login.html?returnUrl=' + encodeURIComponent(window.location.pathname + window.location.search) + '&notice=create_auth_required');
-                return;
-            }
+            if (!token) return;
             try {
                 const res = await fetch('/api/users/me', {
                     headers: { 'Authorization': `Bearer ${token}` }
@@ -2065,8 +2057,6 @@
             }
         }
 
-        let selectedPremiumPlanId = 'pro_monthly';
-        let selectedPremiumPrice = 199;
         let selectedPremiumTitle = 'Loop PRO';
 
         function openPremiumModal() {
@@ -2304,27 +2294,36 @@
 
         // ==================== КАТЕГОРІЇ З БЕКЕНДУ ====================
         async function loadCategories() {
+            const select = document.getElementById('categorySelect');
             try {
                 const res = await fetch('/api/categories');
-                if (res.ok) {
-                    const list = await res.json();
-                    window.categoriesTree = list || [];
-                    const select = document.getElementById('categorySelect');
-                    if (select) {
-                        select.innerHTML = '<option value="" disabled selected>Оберіть категорію зі списку...</option>';
-                        list.forEach(c => {
-                            select.innerHTML += `<option value="${c.id}">${escapeHtml(window.LoopIcons ? window.LoopIcons.stripEmojis(c.name) : c.name)}</option>`;
-                        });
+                if (!res.ok) {
+                    throw new Error(`Categories request failed with status ${res.status}`);
+                }
 
-                        // Default selection if requested via URL param ?type=service
-                        const urlParams = new URLSearchParams(window.location.search);
-                        if (urlParams.get('type') === 'service') {
-                            setListingType('service');
-                        }
+                const list = await res.json();
+                if (!Array.isArray(list)) {
+                    throw new Error('Categories response is not a list');
+                }
+
+                window.categoriesTree = list;
+                if (select) {
+                    select.innerHTML = '<option value="" disabled selected>Оберіть категорію зі списку...</option>';
+                    list.forEach(c => {
+                        select.innerHTML += `<option value="${c.id}">${escapeHtml(window.LoopIcons ? window.LoopIcons.stripEmojis(c.name) : c.name)}</option>`;
+                    });
+
+                    // Default selection if requested via URL param ?type=service
+                    const urlParams = new URLSearchParams(window.location.search);
+                    if (urlParams.get('type') === 'service') {
+                        setListingType('service');
                     }
                 }
             } catch(e) {
                 console.warn("Failed to load categories:", e);
+                if (select) {
+                    select.innerHTML = '<option value="" disabled selected>Не вдалося завантажити категорії. Оновіть сторінку.</option>';
+                }
             }
         }
 
@@ -2955,10 +2954,6 @@
 
         // Ініціалізація перевірки входу та чернетки
         (function checkAuthAndDraft() {
-            if (!token) {
-                window.location.replace('/login.html?returnUrl=' + encodeURIComponent(window.location.pathname + window.location.search) + '&notice=create_auth_required');
-                return;
-            }
             const urlParams = new URLSearchParams(window.location.search);
             if (urlParams.get('restore') === '1' || localStorage.getItem('loop_create_draft')) {
                 setTimeout(restoreDraftFromStorage, 300);
