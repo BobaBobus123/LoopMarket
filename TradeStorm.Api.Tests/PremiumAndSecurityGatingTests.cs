@@ -33,18 +33,26 @@ public class PremiumAndSecurityGatingTests : IClassFixture<CustomWebApplicationF
     }
 
     [Fact]
-    public async Task PublicUser_AccessingSwaggerOrDocs_ShouldReturnNotFound()
+    public async Task PublicUser_CanAccessDocsAndOpenApiSpecification()
     {
         var client = _factory.CreateClient();
 
         var docsRes = await client.GetAsync("/docs.html");
-        Assert.Equal(HttpStatusCode.NotFound, docsRes.StatusCode);
+        Assert.Equal(HttpStatusCode.OK, docsRes.StatusCode);
+        Assert.Contains("Документація платформи LoopMarket", await docsRes.Content.ReadAsStringAsync());
+
+        var openApiRes = await client.GetAsync("/openapi/v1.json");
+        Assert.Equal(HttpStatusCode.OK, openApiRes.StatusCode);
+        Assert.Equal("application/json", openApiRes.Content.Headers.ContentType?.MediaType);
+
+        var docsAliasRes = await client.GetAsync("/docs");
+        Assert.Equal(HttpStatusCode.OK, docsAliasRes.StatusCode);
 
         var swaggerRes = await client.GetAsync("/swagger");
-        Assert.Equal(HttpStatusCode.NotFound, swaggerRes.StatusCode);
+        Assert.Equal(HttpStatusCode.OK, swaggerRes.StatusCode);
 
         var apiDocsRes = await client.GetAsync("/api-docs");
-        Assert.Equal(HttpStatusCode.NotFound, apiDocsRes.StatusCode);
+        Assert.Equal(HttpStatusCode.OK, apiDocsRes.StatusCode);
     }
 
     [Fact]

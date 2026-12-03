@@ -507,10 +507,7 @@ app.Use(async (context, next) =>
 // Застосування політики CORS (Етап 6)
 app.UseCors("AllowClientApps");
 
-if (app.Environment.IsDevelopment())
-{
-    app.MapOpenApi();
-}
+app.MapOpenApi();
 
 // Оптимізація швидкості: Активація Brotli/Gzip стиснення
 app.UseResponseCompression();
@@ -670,22 +667,9 @@ app.MapGet("/api/system/security-status", (IConfiguration config, HttpContext co
     });
 });
 
-// Захищена документація API (доступ виключно для адміністраторів, для решти - 404 Not Found)
+// Публічна документація API
 app.MapGet("/docs.html", async (HttpContext context) =>
 {
-    if (context.User?.Identity?.IsAuthenticated != true || !context.User.IsInRole(TradeStorm.Api.Models.UserRoles.Admin))
-    {
-        context.Response.StatusCode = 404;
-        var notFoundPath = Path.Combine(app.Environment.WebRootPath, "404.html");
-        if (File.Exists(notFoundPath))
-        {
-            context.Response.ContentType = "text/html; charset=utf-8";
-            await context.Response.SendFileAsync(notFoundPath);
-            return;
-        }
-        return;
-    }
-
     var docsPath = Path.Combine(app.Environment.ContentRootPath, "AdminDocs", "docs.html");
     if (!File.Exists(docsPath))
     {
@@ -697,50 +681,11 @@ app.MapGet("/docs.html", async (HttpContext context) =>
     await context.Response.SendFileAsync(docsPath);
 });
 
-app.MapGet("/swagger", (HttpContext context) =>
-{
-    if (context.User?.Identity?.IsAuthenticated != true || !context.User.IsInRole(TradeStorm.Api.Models.UserRoles.Admin))
-    {
-        return Results.NotFound();
-    }
-    return Results.Redirect("/docs.html");
-});
-
-app.MapGet("/swagger/index.html", (HttpContext context) =>
-{
-    if (context.User?.Identity?.IsAuthenticated != true || !context.User.IsInRole(TradeStorm.Api.Models.UserRoles.Admin))
-    {
-        return Results.NotFound();
-    }
-    return Results.Redirect("/docs.html");
-});
-
-app.MapGet("/swagger/{*any}", (HttpContext context) =>
-{
-    if (context.User?.Identity?.IsAuthenticated != true || !context.User.IsInRole(TradeStorm.Api.Models.UserRoles.Admin))
-    {
-        return Results.NotFound();
-    }
-    return Results.Redirect("/docs.html");
-});
-
-app.MapGet("/docs", (HttpContext context) =>
-{
-    if (context.User?.Identity?.IsAuthenticated != true || !context.User.IsInRole(TradeStorm.Api.Models.UserRoles.Admin))
-    {
-        return Results.NotFound();
-    }
-    return Results.Redirect("/docs.html");
-});
-
-app.MapGet("/api-docs", (HttpContext context) =>
-{
-    if (context.User?.Identity?.IsAuthenticated != true || !context.User.IsInRole(TradeStorm.Api.Models.UserRoles.Admin))
-    {
-        return Results.NotFound();
-    }
-    return Results.Redirect("/docs.html");
-});
+app.MapGet("/swagger", () => Results.Redirect("/docs.html"));
+app.MapGet("/swagger/index.html", () => Results.Redirect("/docs.html"));
+app.MapGet("/swagger/{*any}", () => Results.Redirect("/docs.html"));
+app.MapGet("/docs", () => Results.Redirect("/docs.html"));
+app.MapGet("/api-docs", () => Results.Redirect("/docs.html"));
 
 // SignalR Hub
 app.MapHub<ChatHub>("/chathub");
