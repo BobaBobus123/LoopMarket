@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Linq;
 using System.Net;
 using System.Net.Http;
 using System.Net.Http.Headers;
@@ -39,11 +40,25 @@ public class PremiumAndSecurityGatingTests : IClassFixture<CustomWebApplicationF
 
         var docsRes = await client.GetAsync("/docs.html");
         Assert.Equal(HttpStatusCode.OK, docsRes.StatusCode);
-        Assert.Contains("Документація платформи LoopMarket", await docsRes.Content.ReadAsStringAsync());
+        var docsHtml = await docsRes.Content.ReadAsStringAsync();
+        Assert.Contains("Документація платформи LoopMarket", docsHtml);
+        Assert.Contains("<span class=\"endpoint-path\">/health</span>", docsHtml);
 
         var openApiRes = await client.GetAsync("/openapi/v1.json");
         Assert.Equal(HttpStatusCode.OK, openApiRes.StatusCode);
         Assert.Equal("application/json", openApiRes.Content.Headers.ContentType?.MediaType);
+        using var openApiDoc = JsonDocument.Parse(await openApiRes.Content.ReadAsStringAsync());
+        var paths = openApiDoc.RootElement.GetProperty("paths")
+            .EnumerateObject()
+            .ToDictionary(path => path.Name, path => path.Value, StringComparer.OrdinalIgnoreCase);
+        Assert.True(paths.TryGetValue("/api/auth/captcha", out var captchaPath));
+        Assert.True(captchaPath.TryGetProperty("get", out _));
+        Assert.True(paths.TryGetValue("/api/brands", out var brandsPath));
+        Assert.True(brandsPath.TryGetProperty("get", out _));
+        Assert.True(paths.TryGetValue("/api/admin/audit-logs", out var auditPath));
+        Assert.True(auditPath.TryGetProperty("get", out _));
+        Assert.True(paths.TryGetValue("/api/users/forgot-password/start", out var passwordResetPath));
+        Assert.True(passwordResetPath.TryGetProperty("post", out _));
 
         var docsAliasRes = await client.GetAsync("/docs");
         Assert.Equal(HttpStatusCode.OK, docsAliasRes.StatusCode);

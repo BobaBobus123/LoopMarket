@@ -1121,7 +1121,7 @@
                     <input type="text" id="apiSearchInput" class="api-search-input" placeholder="Пошук ендпоінтів (наприклад: listings, orders, login)..." oninput="filterClientEndpoints(this.value)">
                 </div>
                 <div class="cat-chips-scroll" id="catFilterChips">
-                    <button class="cat-chip active" onclick="filterByTag('all', this)">Всі (33)</button>
+                    <button class="cat-chip active" id="allEndpointsFilter" onclick="filterByTag('all', this)">Всі</button>
                     <button class="cat-chip" onclick="filterByTag('Auth', this)">Auth</button>
                     <button class="cat-chip" onclick="filterByTag('Security', this)">🛡️ Безпека & Захист (Етап 6)</button>
                     <button class="cat-chip" onclick="filterByTag('OAuth', this)">🌐 OAuth & Секрети (Етап 7)</button>
@@ -3425,6 +3425,29 @@
         </div>
     </div>
     
+    <div class="endpoint-card" id="ep-card-health-probe" data-tags="Health" data-search="get /health перевірка стану сервера readiness health">
+        <div class="endpoint-header" onclick="toggleEndpointCard('ep-card-health-probe')">
+            <div class="endpoint-main-info">
+                <span class="badge-method badge-get">GET</span>
+                <span class="endpoint-path">/health</span>
+                <span class="endpoint-summary">Системна перевірка стану сервера</span>
+            </div>
+            <div class="endpoint-badges-right">
+                <span class="tag-pill">Health</span>
+                <span class="auth-indicator auth-globe" title="Публічний ендпоінт">Public</span>
+                <svg class="chevron-toggle" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 12 15 18 9"/></svg>
+            </div>
+        </div>
+        <div class="endpoint-details">
+            <p class="details-desc">Перевіряє доступність API для моніторингу та перевірок готовності сервісу.</p>
+            <p class="details-desc"><b>Відповідь:</b> HTTP 200, якщо сервіс працює; HTTP 503, якщо перевірка стану не пройдена.</p>
+        </div>
+    </div>
+
+                <div id="generatedApiStatus" class="details-desc" role="status" style="margin: 18px 0;">
+                    Завантаження повного каталогу API...
+                </div>
+                <div id="generatedEndpointsContainer"></div>
             </div>
         </section>
 
@@ -4391,7 +4414,210 @@ function toggleTheme() {
             currentActiveToken = val.trim();
         }
 
+        const OPENAPI_METHODS = ["get", "post", "put", "patch", "delete", "options", "head", "trace"];
+
+        function normalizeOpenApiPath(path) {
+            return path.toLowerCase().replace(/\/+$/, '') || '/';
+        }
+
+        function describeOpenApiSchema(schema, schemas, depth = 0, seen = new Set()) {
+            if (!schema) return "Не вказано";
+
+            if (schema.$ref) {
+                const name = schema.$ref.split('/').pop();
+                if (!name || seen.has(name) || !schemas[name]) return name || schema.$ref;
+                const nextSeen = new Set(seen);
+                nextSeen.add(name);
+                return `${name}\n${describeOpenApiSchema(schemas[name], schemas, depth, nextSeen)}`;
+            }
+
+            const type = Array.isArray(schema.type) ? schema.type.join(" | ") : schema.type;
+            if (schema.enum) return `${type || "value"} (${schema.enum.join(", ")})`;
+            if (schema.type === "array") {
+                return `array<${describeOpenApiSchema(schema.items, schemas, depth + 1, seen)}>`;
+            }
+
+            if (schema.properties && depth < 2) {
+                const required = new Set(schema.required || []);
+                const properties = Object.entries(schema.properties).map(([name, property]) => {
+                    const marker = required.has(name) ? " (обов'язкове)" : "";
+                    return `${"  ".repeat(depth + 1)}${name}${marker}: ${describeOpenApiSchema(property, schemas, depth + 1, seen)}`;
+                });
+                return `${type || "object"} {\n${properties.join("\n")}\n${"  ".repeat(depth)}}`;
+            }
+
+            if (schema.oneOf || schema.anyOf || schema.allOf) {
+                const variants = schema.oneOf || schema.anyOf || schema.allOf;
+                return variants.map(item => describeOpenApiSchema(item, schemas, depth + 1, seen)).join(" | ");
+            }
+
+            return [type, schema.format].filter(Boolean).join(" / ") || "object";
+        }
+
+        function appendOpenApiText(parent, tagName, className, text) {
+            const element = document.createElement(tagName);
+            if (className) element.className = className;
+            element.textContent = text;
+            parent.appendChild(element);
+            return element;
+        }
+
+        function appendOpenApiBlock(parent, title, text) {
+            appendOpenApiText(parent, "div", "section-subhead", title);
+            appendOpenApiText(parent, "pre", "", text).style.cssText =
+                "white-space:pre-wrap;overflow-wrap:anywhere;padding:12px 14px;border:1px solid var(--border-color);border-radius:8px;background:var(--bg-surface);color:var(--text-primary);font-size:.82rem;";
+        }
+
+        function appendOpenApiParameters(parent, parameters, schemas) {
+            if (!parameters || parameters.length === 0) return;
+
+            appendOpenApiText(parent, "div", "section-subhead", "Параметри");
+            const table = document.createElement("table");
+            table.className = "params-table";
+            const head = table.createTHead().insertRow();
+            ["Назва", "Розташування", "Обов'язковий", "Тип", "Опис"].forEach(label => {
+                appendOpenApiText(head.insertCell(), "span", "", label);
+            });
+            const body = table.createTBody();
+            parameters.forEach(parameter => {
+                const row = body.insertRow();
+                [
+                    parameter.name,
+                    parameter.in,
+                    parameter.required ? "Так" : "Ні",
+                    describeOpenApiSchema(parameter.schema, schemas),
+                    parameter.description || ""
+                ].forEach(value => appendOpenApiText(row.insertCell(), "span", "", value || "—"));
+            });
+            parent.appendChild(table);
+        }
+
+        function appendOpenApiRequestBody(parent, requestBody, schemas) {
+            if (!requestBody) return;
+            const lines = requestBody.description ? [requestBody.description] : [];
+            for (const [mediaType, media] of Object.entries(requestBody.content || {})) {
+                lines.push(`${mediaType}${media.schema ? `\n${describeOpenApiSchema(media.schema, schemas)}` : ""}`);
+            }
+            if (lines.length) {
+                const requiredLabel = requestBody.required ? " (обов'язкове)" : "";
+                appendOpenApiBlock(parent, `Тіло запиту${requiredLabel}`, lines.join("\n\n"));
+            }
+        }
+
+        function appendOpenApiResponses(parent, responses, schemas) {
+            if (!responses || Object.keys(responses).length === 0) return;
+            const lines = [];
+            for (const [status, response] of Object.entries(responses)) {
+                lines.push(`${status}: ${response.description || "Відповідь"}`);
+                for (const [mediaType, media] of Object.entries(response.content || {})) {
+                    lines.push(`  ${mediaType}${media.schema ? ` — ${describeOpenApiSchema(media.schema, schemas).replace(/\n/g, " ")}` : ""}`);
+                }
+            }
+            appendOpenApiBlock(parent, "Відповіді", lines.join("\n"));
+        }
+
+        function addOpenApiTagFilter(tag) {
+            const chips = document.getElementById("catFilterChips");
+            const alreadyExists = Array.from(chips.querySelectorAll(".cat-chip")).some(button => {
+                const match = button.getAttribute("onclick")?.match(/filterByTag\('([^']+)'/);
+                return match && match[1].toLowerCase() === tag.toLowerCase();
+            });
+            if (alreadyExists) return;
+
+            const button = document.createElement("button");
+            button.className = "cat-chip";
+            button.textContent = tag;
+            button.addEventListener("click", () => filterByTag(tag, button));
+            chips.appendChild(button);
+        }
+
+        function createOpenApiOperationCard(method, path, operation, schemas, index) {
+            const tags = operation.tags?.length ? operation.tags : [path.split('/')[2] || "Other"];
+            const summary = operation.summary || `${method.toUpperCase()} ${path}`;
+            const description = operation.description || "";
+            const card = document.createElement("article");
+            const cardId = `openapi-card-${index}`;
+            card.className = "endpoint-card";
+            card.id = cardId;
+            card.dataset.tags = tags.join(" ");
+            card.dataset.search = `${method} ${path} ${summary} ${description} ${tags.join(" ")} ${operation.operationId || ""}`.toLowerCase();
+
+            const header = document.createElement("div");
+            header.className = "endpoint-header";
+            header.addEventListener("click", () => card.classList.toggle("open"));
+            const main = document.createElement("div");
+            main.className = "endpoint-main-info";
+            appendOpenApiText(main, "span", `badge-method badge-${method}`, method.toUpperCase());
+            appendOpenApiText(main, "span", "endpoint-path", path);
+            appendOpenApiText(main, "span", "endpoint-summary", summary);
+            header.appendChild(main);
+
+            const right = document.createElement("div");
+            right.className = "endpoint-badges-right";
+            tags.forEach(tag => {
+                addOpenApiTagFilter(tag);
+                appendOpenApiText(right, "span", "tag-pill", tag);
+            });
+            appendOpenApiText(right, "span", "auth-indicator", operation.security?.length ? "Потрібна авторизація" : "Авторизація перевіряється сервером");
+            header.appendChild(right);
+            card.appendChild(header);
+
+            const details = document.createElement("div");
+            details.className = "endpoint-details";
+            if (description) appendOpenApiText(details, "p", "details-desc", description);
+            appendOpenApiParameters(details, operation.parameters, schemas);
+            appendOpenApiRequestBody(details, operation.requestBody, schemas);
+            appendOpenApiResponses(details, operation.responses, schemas);
+            card.appendChild(details);
+            return card;
+        }
+
+        async function loadOpenApiEndpoints() {
+            const status = document.getElementById("generatedApiStatus");
+            const container = document.getElementById("generatedEndpointsContainer");
+            try {
+                const response = await fetch("/openapi/v1.json", { headers: { "Accept": "application/json" } });
+                if (!response.ok) throw new Error(`OpenAPI returned HTTP ${response.status}`);
+                const openApiDocument = await response.json();
+                if (!openApiDocument.paths || typeof openApiDocument.paths !== "object") {
+                    throw new Error("OpenAPI document has no paths object");
+                }
+
+                const documented = new Set(Array.from(document.querySelectorAll("#endpointsContainer > .endpoint-card")).map(card => {
+                    const method = card.querySelector(".badge-method")?.textContent.trim().toLowerCase();
+                    const path = card.querySelector(".endpoint-path")?.textContent.trim();
+                    return method && path ? `${method} ${normalizeOpenApiPath(path)}` : "";
+                }).filter(Boolean));
+                const operations = Object.entries(openApiDocument.paths)
+                    .flatMap(([path, pathItem]) => OPENAPI_METHODS
+                        .filter(method => pathItem[method])
+                        .map(method => ({
+                            method,
+                            path,
+                            operation: {
+                                ...pathItem[method],
+                                parameters: [...(pathItem.parameters || []), ...(pathItem[method].parameters || [])]
+                            }
+                        })))
+                    .filter(item => !documented.has(`${item.method} ${normalizeOpenApiPath(item.path)}`))
+                    .sort((left, right) => left.path.localeCompare(right.path) || left.method.localeCompare(right.method));
+
+                const schemas = openApiDocument.components?.schemas || {};
+                operations.forEach((item, index) => {
+                    container.appendChild(createOpenApiOperationCard(item.method, item.path, item.operation, schemas, index));
+                });
+                status.textContent = `Повний каталог завантажено: ${documented.size + operations.length} операцій; ${operations.length} додано з OpenAPI.`;
+                document.getElementById("allEndpointsFilter").textContent =
+                    `Всі (${document.querySelectorAll("#endpointsContainer .endpoint-card").length})`;
+                applyCardFilters();
+            } catch (error) {
+                console.error("Не вдалося завантажити повний каталог OpenAPI:", error);
+                status.textContent = "Не вдалося завантажити повний каталог API. Перевірте доступність /openapi/v1.json або відкрийте специфікацію за посиланням угорі.";
+            }
+        }
+
         document.addEventListener("DOMContentLoaded", async () => {
+            loadOpenApiEndpoints();
             const savedToken = localStorage.getItem("loopToken") || localStorage.getItem("token");
             if (savedToken) {
                 currentActiveToken = savedToken;
@@ -4427,14 +4653,15 @@ function toggleTheme() {
             applyCardFilters(query.trim().toLowerCase());
         }
 
-        function applyCardFilters(searchQuery = '') {
-            const cards = document.querySelectorAll(".endpoint-card");
+        function applyCardFilters(searchQuery) {
+            const normalizedQuery = (searchQuery ?? document.getElementById("apiSearchInput")?.value ?? "").trim().toLowerCase();
+            const cards = document.querySelectorAll("#endpointsContainer .endpoint-card");
             cards.forEach(card => {
-                const cardTags = card.dataset.tags || '';
+                const cardTags = (card.dataset.tags || '').split(/\s+/);
                 const cardSearch = card.dataset.search || '';
 
-                const matchesTag = activeTag === 'all' || cardTags.includes(activeTag);
-                const matchesQuery = !searchQuery || cardSearch.includes(searchQuery);
+                const matchesTag = activeTag === 'all' || cardTags.some(tag => tag.toLowerCase() === activeTag.toLowerCase());
+                const matchesQuery = !normalizedQuery || cardSearch.includes(normalizedQuery);
 
                 card.style.display = (matchesTag && matchesQuery) ? 'block' : 'none';
             });
