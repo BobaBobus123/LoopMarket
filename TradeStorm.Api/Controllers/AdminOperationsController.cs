@@ -842,6 +842,7 @@ public class AdminOperationsController : ControllerBase
     // 12. ЕКСПОРТ ДАНИХ У CSV (ПІДТРИМКА БРАУЗЕРНОГО ЗАВАНТАЖЕННЯ З UTF-8 BOM ДЛЯ EXCEL)
     [HttpGet("export/users")]
     [AllowAnonymous]
+    [ApiAuthorizationDocumentation("admin-token")]
     public async Task<IActionResult> ExportUsersCsv([FromQuery] string? token)
     {
         if (!IsAdminAuthenticated(token)) return Unauthorized(new { error = "Необхідні права адміністратора" });
@@ -861,6 +862,7 @@ public class AdminOperationsController : ControllerBase
 
     [HttpGet("export/orders")]
     [AllowAnonymous]
+    [ApiAuthorizationDocumentation("admin-token")]
     public async Task<IActionResult> ExportOrdersCsv([FromQuery] string? token)
     {
         if (!IsAdminAuthenticated(token)) return Unauthorized(new { error = "Необхідні права адміністратора" });
@@ -893,6 +895,7 @@ public class AdminOperationsController : ControllerBase
 
     [HttpGet("export/listings")]
     [AllowAnonymous]
+    [ApiAuthorizationDocumentation("admin-token")]
     public async Task<IActionResult> ExportListingsCsv([FromQuery] string? token)
     {
         if (!IsAdminAuthenticated(token)) return Unauthorized(new { error = "Необхідні права адміністратора" });
@@ -922,6 +925,7 @@ public class AdminOperationsController : ControllerBase
 
     [HttpGet("export/complaints")]
     [AllowAnonymous]
+    [ApiAuthorizationDocumentation("admin-token")]
     public async Task<IActionResult> ExportComplaintsCsv([FromQuery] string? token)
     {
         if (!IsAdminAuthenticated(token)) return Unauthorized(new { error = "Необхідні права адміністратора" });
@@ -952,6 +956,7 @@ public class AdminOperationsController : ControllerBase
 
     [HttpGet("email-status")]
     [AllowAnonymous]
+    [ApiAuthorizationDocumentation("admin-token")]
     public IActionResult GetEmailDiagnostics([FromQuery] string? token = null)
     {
         if (!IsAdminAuthenticated(token)) return Unauthorized(new { error = "Необхідні права адміністратора" });

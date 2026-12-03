@@ -55,8 +55,18 @@ public class PremiumAndSecurityGatingTests : IClassFixture<CustomWebApplicationF
         Assert.True(captchaPath.TryGetProperty("get", out _));
         Assert.True(paths.TryGetValue("/api/brands", out var brandsPath));
         Assert.True(brandsPath.TryGetProperty("get", out _));
+        Assert.Equal("public", brandsPath.GetProperty("get").GetProperty("x-loopmarket-auth").GetString());
+        Assert.Equal("roles:Admin", brandsPath.GetProperty("post").GetProperty("x-loopmarket-auth").GetString());
+        Assert.True(paths.TryGetValue("/api/admin/announcement/active", out var announcementPath));
+        Assert.Equal("public", announcementPath.GetProperty("get").GetProperty("x-loopmarket-auth").GetString());
+        Assert.True(paths.TryGetValue("/api/favorites", out var favoritesPath));
+        Assert.Equal("bearer", favoritesPath.GetProperty("get").GetProperty("x-loopmarket-auth").GetString());
+        Assert.True(paths.TryGetValue("/api/system/security-status", out var securityStatusPath));
+        Assert.Equal("roles:Admin", securityStatusPath.GetProperty("get").GetProperty("x-loopmarket-auth").GetString());
         Assert.True(paths.TryGetValue("/api/admin/audit-logs", out var auditPath));
         Assert.True(auditPath.TryGetProperty("get", out _));
+        Assert.True(paths.TryGetValue("/api/admin/export/users", out var exportUsersPath));
+        Assert.Equal("admin-token", exportUsersPath.GetProperty("get").GetProperty("x-loopmarket-auth").GetString());
         Assert.True(paths.TryGetValue("/api/users/forgot-password/start", out var passwordResetPath));
         Assert.True(passwordResetPath.TryGetProperty("post", out _));
 

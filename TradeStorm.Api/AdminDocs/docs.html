@@ -4558,7 +4558,26 @@ function toggleTheme() {
                 addOpenApiTagFilter(tag);
                 appendOpenApiText(right, "span", "tag-pill", tag);
             });
-            appendOpenApiText(right, "span", "auth-indicator", operation.security?.length ? "Потрібна авторизація" : "Авторизація перевіряється сервером");
+            const authorization = operation["x-loopmarket-auth"];
+            let authLabel = "Не зазначено";
+            let authClass = "auth-lock";
+            let authTitle = "Тип авторизації не вказаний у специфікації";
+            if (authorization === "public") {
+                authLabel = "Public";
+                authClass = "auth-globe";
+                authTitle = "Доступ без авторизації";
+            } else if (authorization === "bearer") {
+                authLabel = "Bearer";
+                authTitle = "Потрібен JWT токен";
+            } else if (authorization === "admin-token") {
+                authLabel = "Admin token";
+                authTitle = "Потрібен токен адміністратора";
+            } else if (authorization?.startsWith("roles:")) {
+                authLabel = authorization.slice("roles:".length).split(",").join(" / ");
+                authTitle = `Потрібна роль: ${authLabel}`;
+            }
+            const authBadge = appendOpenApiText(right, "span", `auth-indicator ${authClass}`, authLabel);
+            authBadge.title = authTitle;
             header.appendChild(right);
             card.appendChild(header);
 

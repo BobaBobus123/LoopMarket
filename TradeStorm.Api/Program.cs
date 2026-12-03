@@ -1,11 +1,14 @@
 ﻿using System.Security.Claims;
 using System.Text;
+using System.Text.Json.Nodes;
 using System.Threading.RateLimiting;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
+using Microsoft.OpenApi;
 using TradeStorm.Api.Data;
 using TradeStorm.Api.Hubs;
 using TradeStorm.Api.Repositories;
@@ -324,7 +327,29 @@ builder.Services.AddControllers()
             return new BadRequestObjectResult(problemDetails);
         };
     });
-builder.Services.AddOpenApi();
+builder.Services.AddOpenApi(options =>
+{
+    options.AddOperationTransformer((operation, context, _) =>
+    {
+        var metadata = context.Description.ActionDescriptor.EndpointMetadata ?? Array.Empty<object>();
+        var customAuthorization = metadata.OfType<TradeStorm.Api.ApiAuthorizationDocumentationAttribute>().LastOrDefault()?.Value;
+        var allowAnonymous = metadata.OfType<IAllowAnonymous>().Any();
+        var authorizeData = metadata.OfType<IAuthorizeData>().ToArray();
+        var roles = authorizeData
+            .SelectMany(data => (data.Roles ?? string.Empty).Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .ToArray();
+
+        var authorization = customAuthorization
+            ?? (allowAnonymous || authorizeData.Length == 0
+                ? "public"
+                : roles.Length == 0 ? "bearer" : $"roles:{string.Join(",", roles)}");
+
+        operation.Extensions ??= new Dictionary<string, IOpenApiExtension>();
+        operation.Extensions["x-loopmarket-auth"] = new JsonNodeExtension(JsonValue.Create(authorization)!);
+        return Task.CompletedTask;
+    });
+});
 
 // SignalR сервіс
 builder.Services.AddSignalR(options =>
@@ -665,7 +690,7 @@ app.MapGet("/api/system/security-status", (IConfiguration config, HttpContext co
             }
         }
     });
-});
+}).WithMetadata(new TradeStorm.Api.ApiAuthorizationDocumentationAttribute("roles:Admin"));
 
 // Публічна документація API
 app.MapGet("/docs.html", async (HttpContext context) =>
