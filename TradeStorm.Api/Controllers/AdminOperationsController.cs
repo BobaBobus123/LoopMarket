@@ -329,7 +329,7 @@ public class AdminOperationsController : ControllerBase
         catch (Exception ex)
         {
             Console.WriteLine($"[SetAnnouncement Error] {ex}");
-            return StatusCode(500, new { error = $"Не вдалося зберегти банер: {ex.GetBaseException().Message}" });
+            return StatusCode(500, new { error = "Не вдалося зберегти банер." });
         }
 
         InvalidateAnnouncementCache();

@@ -372,7 +372,24 @@ builder.Services.AddResponseCompression(options =>
     options.Providers.Add<GzipCompressionProvider>();
 });
 
-var jwtKey = builder.Configuration["Jwt:Key"] ?? "DefaultSecretKeyForDevelopmentOnly123456!";
+var configuredJwtKey = builder.Configuration["Jwt:Key"];
+var isTestingEnvironment = builder.Environment.IsEnvironment("Testing") ||
+                           AppDomain.CurrentDomain.FriendlyName.Contains("testhost", StringComparison.OrdinalIgnoreCase);
+var jwtKey = isTestingEnvironment
+    ? (string.IsNullOrWhiteSpace(configuredJwtKey) || configuredJwtKey.Contains("YOUR_", StringComparison.OrdinalIgnoreCase)
+        ? "LoopMarket-Testing-Only-Key-Not-For-Production-2026!"
+        : configuredJwtKey)
+    : configuredJwtKey;
+
+if (builder.Environment.IsProduction())
+{
+    if (string.IsNullOrWhiteSpace(jwtKey) || jwtKey.Contains("YOUR_", StringComparison.OrdinalIgnoreCase) || jwtKey.Length < 32)
+        throw new InvalidOperationException("Jwt:Key must be configured in production with at least 32 characters.");
+}
+else if (string.IsNullOrWhiteSpace(jwtKey) || jwtKey.Contains("YOUR_", StringComparison.OrdinalIgnoreCase))
+{
+    jwtKey = "LoopMarket-Development-Only-Key-Not-For-Production-2026!";
+}
 builder.Services.AddAuthentication(options =>
 {
     options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
@@ -418,6 +435,23 @@ builder.Services.AddAuthentication(options =>
                 }
             }
             return Task.CompletedTask;
+        },
+        OnTokenValidated = async context =>
+        {
+            var userIdValue = context.Principal?.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (!int.TryParse(userIdValue, out var userId))
+            {
+                context.Fail("Invalid subject.");
+                return;
+            }
+
+            await using var scope = context.HttpContext.RequestServices.CreateAsyncScope();
+            var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+            var user = await db.Users.FindAsync(userId);
+            if (user == null || user.IsBanned || string.IsNullOrWhiteSpace(user.RefreshToken))
+            {
+                context.Fail("The session is revoked or unavailable.");
+            }
         }
     };
 });
@@ -510,6 +544,12 @@ forwardedOptions.KnownIPNetworks.Clear();
 forwardedOptions.KnownProxies.Clear();
 app.UseForwardedHeaders(forwardedOptions);
 
+if (app.Environment.IsProduction())
+{
+    app.UseHsts();
+    app.UseHttpsRedirection();
+}
+
 // RFC 7807 Exception Handler
 app.UseExceptionHandler();
 app.UseStatusCodePagesWithReExecute("/404.html");
@@ -526,6 +566,60 @@ app.Use(async (context, next) =>
     {
         context.Response.Headers["Strict-Transport-Security"] = "max-age=31536000; includeSubDomains; preload";
     }
+    await next();
+});
+
+app.Use(async (context, next) =>
+{
+    if (app.Environment.IsEnvironment("Testing"))
+    {
+        await next();
+        return;
+    }
+
+    var method = context.Request.Method;
+    var isUnsafeMethod = HttpMethods.IsPost(method) ||
+                          HttpMethods.IsPut(method) ||
+                          HttpMethods.IsPatch(method) ||
+                          HttpMethods.IsDelete(method);
+    var hasCookieSession = context.Request.Cookies.ContainsKey("loopToken");
+    var hasBearerAuthorization = context.Request.Headers.Authorization.Any(value =>
+        value?.StartsWith("Bearer ", StringComparison.OrdinalIgnoreCase) == true);
+    var isCsrfExempt = context.Request.Path.Equals("/api/users/refresh", StringComparison.OrdinalIgnoreCase) ||
+                       context.Request.Path.Equals("/api/auth/refresh", StringComparison.OrdinalIgnoreCase);
+
+    if (isUnsafeMethod && hasCookieSession && !hasBearerAuthorization && !isCsrfExempt)
+    {
+        var source = context.Request.Headers.Origin.FirstOrDefault();
+        if (string.IsNullOrWhiteSpace(source))
+            source = context.Request.Headers.Referer.FirstOrDefault();
+
+        if (!Uri.TryCreate(source, UriKind.Absolute, out var sourceUri))
+        {
+            context.Response.StatusCode = StatusCodes.Status403Forbidden;
+            await context.Response.WriteAsJsonAsync(new { error = "CSRF-перевірка не пройдена: відсутній Origin." });
+            return;
+        }
+
+        var isSameOrigin = sourceUri.Scheme.Equals(
+            context.Request.IsHttps ? "https" : "http",
+            StringComparison.OrdinalIgnoreCase) &&
+            sourceUri.Host.Equals(context.Request.Host.Host, StringComparison.OrdinalIgnoreCase) &&
+            (sourceUri.Port == (context.Request.IsHttps ? 443 : 80) ||
+             sourceUri.Port == context.Request.Host.Port);
+
+        var isTrustedOrigin = sourceUri.Scheme.Equals("https", StringComparison.OrdinalIgnoreCase) &&
+            (sourceUri.Host.EndsWith(".loopmarket.in.ua", StringComparison.OrdinalIgnoreCase) ||
+             sourceUri.Host.EndsWith(".onrender.com", StringComparison.OrdinalIgnoreCase));
+
+        if (!isSameOrigin && !isTrustedOrigin)
+        {
+            context.Response.StatusCode = StatusCodes.Status403Forbidden;
+            await context.Response.WriteAsJsonAsync(new { error = "CSRF-перевірка не пройдена: недозволене джерело запиту." });
+            return;
+        }
+    }
+
     await next();
 });
 

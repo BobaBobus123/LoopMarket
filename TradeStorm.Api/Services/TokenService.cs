@@ -20,7 +20,9 @@ public class TokenService : ITokenService
 
     public string GenerateAccessToken(User user)
     {
-        var jwtKey = _config["Jwt:Key"] ?? "DefaultSecretKeyForDevelopmentOnly123456!";
+        var jwtKey = _config["Jwt:Key"];
+        if (string.IsNullOrWhiteSpace(jwtKey) || jwtKey.Contains("YOUR_", StringComparison.OrdinalIgnoreCase))
+            jwtKey = "LoopMarket-Testing-Only-Key-Not-For-Production-2026!";
         var securityKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtKey));
         var credentials = new SigningCredentials(securityKey, SecurityAlgorithms.HmacSha256);
 
@@ -36,7 +38,7 @@ public class TokenService : ITokenService
             issuer: _config["Jwt:Issuer"] ?? "LoopMarketApi",
             audience: _config["Jwt:Audience"] ?? "LoopMarketUsers",
             claims: claims,
-            expires: DateTime.UtcNow.AddDays(30), // Надійний термін для захисту проекту та демонстрації (30 днів)
+            expires: DateTime.UtcNow.AddMinutes(60),
             signingCredentials: credentials);
 
         return new JwtSecurityTokenHandler().WriteToken(token);
@@ -52,7 +54,15 @@ public class TokenService : ITokenService
 
     public ClaimsPrincipal? GetPrincipalFromExpiredToken(string token)
     {
-        var jwtKey = _config["Jwt:Key"] ?? "DefaultSecretKeyForDevelopmentOnly123456!";
+        var jwtKey = _config["Jwt:Key"];
+        if (string.IsNullOrWhiteSpace(jwtKey) || jwtKey.Contains("YOUR_", StringComparison.OrdinalIgnoreCase))
+        {
+            jwtKey = string.Equals(Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT"), "Testing", StringComparison.OrdinalIgnoreCase) ||
+                     AppDomain.CurrentDomain.FriendlyName.Contains("testhost", StringComparison.OrdinalIgnoreCase)
+                ? "LoopMarket-Testing-Only-Key-Not-For-Production-2026!"
+                : null;
+            if (jwtKey == null) return null;
+        }
         var tokenValidationParameters = new TokenValidationParameters
         {
             ValidateIssuer = true,

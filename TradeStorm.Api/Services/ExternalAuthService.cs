@@ -1,6 +1,8 @@
 using System;
 
 using System.Collections.Generic;
+using System.Security.Cryptography;
+using System.Collections.Concurrent;
 
 using System.Net.Http;
 
@@ -27,8 +29,8 @@ namespace TradeStorm.Api.Services;
 
 
 public class ExternalAuthService : IExternalAuthService
-
 {
+    private static readonly ConcurrentDictionary<string, (string RedirectUri, DateTime Expiry)> AuthorizationStates = new();
 
     private readonly AppDbContext _context;
 
@@ -143,37 +145,56 @@ public class ExternalAuthService : IExternalAuthService
 
 
         return "";
+    }
 
+    private static bool IsAllowedRedirectUri(string? redirectUri)
+    {
+        if (!Uri.TryCreate(redirectUri, UriKind.Absolute, out var uri)) return false;
+        if (uri.Scheme.Equals("http", StringComparison.OrdinalIgnoreCase) &&
+            (uri.Host.Equals("localhost", StringComparison.OrdinalIgnoreCase) ||
+             uri.Host.Equals("127.0.0.1", StringComparison.OrdinalIgnoreCase)))
+        {
+            return uri.AbsolutePath.Equals("/login.html", StringComparison.OrdinalIgnoreCase);
+        }
+        if (!uri.Scheme.Equals("https", StringComparison.OrdinalIgnoreCase)) return false;
+        return uri.Host.Equals("loopmarket.in.ua", StringComparison.OrdinalIgnoreCase) ||
+               uri.Host.EndsWith(".loopmarket.in.ua", StringComparison.OrdinalIgnoreCase) ||
+               uri.Host.EndsWith(".onrender.com", StringComparison.OrdinalIgnoreCase);
     }
 
 
 
     public string GetAuthorizationUrl(string provider, string redirectUri)
-
     {
-
         var clientId = GetClientId();
-
         var scope = Uri.EscapeDataString("openid email profile");
-
         var encodedRedirect = Uri.EscapeDataString(redirectUri);
+        var state = Convert.ToHexString(RandomNumberGenerator.GetBytes(32));
+        AuthorizationStates[state] = (redirectUri, DateTime.UtcNow.AddMinutes(10));
 
-
-
-        return $"https://accounts.google.com/o/oauth2/v2/auth?client_id={clientId}&redirect_uri={encodedRedirect}&response_type=code&scope={scope}&access_type=offline&prompt=consent";
+        return $"https://accounts.google.com/o/oauth2/v2/auth?client_id={clientId}&redirect_uri={encodedRedirect}&response_type=code&scope={scope}&access_type=offline&prompt=consent&state={state}";
 
     }
 
 
 
     public async Task<(bool Success, string? Error, User? User, string? AccessToken, string? RefreshToken)> AuthenticateExternalAsync(ExternalAuthDto dto)
-
     {
+        if (string.IsNullOrWhiteSpace(dto.State) ||
+            !AuthorizationStates.TryRemove(dto.State, out var authorizationState) ||
+            authorizationState.Expiry <= DateTime.UtcNow)
+        {
+            return (false, "Недійсний або прострочений OAuth state", null, null, null);
+        }
+
+        var redirectUri = !string.IsNullOrWhiteSpace(dto.RedirectUri) ? dto.RedirectUri : authorizationState.RedirectUri;
+        if (!IsAllowedRedirectUri(redirectUri) || !string.Equals(redirectUri, authorizationState.RedirectUri, StringComparison.Ordinal))
+        {
+            return (false, "Redirect URI не дозволено", null, null, null);
+        }
 
         if (string.IsNullOrWhiteSpace(dto.Code))
-
         {
-
             return (false, "Код авторизації не надано", null, null, null);
 
         }
@@ -194,11 +215,7 @@ public class ExternalAuthService : IExternalAuthService
 
                 var clientSecret = GetClientSecret();
 
-                var redirectUri = !string.IsNullOrWhiteSpace(dto.RedirectUri)
-
-                    ? dto.RedirectUri
-
-                    : "http://localhost:65083/login.html";
+                var googleRedirectUri = redirectUri;
 
 
 
@@ -218,7 +235,7 @@ public class ExternalAuthService : IExternalAuthService
 
                     { "client_secret", clientSecret },
 
-                    { "redirect_uri", redirectUri },
+                    { "redirect_uri", googleRedirectUri },
 
                     { "grant_type", "authorization_code" }
 
@@ -331,8 +348,15 @@ public class ExternalAuthService : IExternalAuthService
 
 
     public async Task<(bool Success, string? Error, User? User, string? AccessToken, string? RefreshToken)> AuthenticateSandboxAsync(SandboxExternalAuthDto dto)
-
     {
+        var environment = Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT");
+        var isTestHost = AppDomain.CurrentDomain.FriendlyName.Contains("testhost", StringComparison.OrdinalIgnoreCase);
+        if (!isTestHost &&
+            !string.Equals(environment, "Testing", StringComparison.OrdinalIgnoreCase) &&
+            !string.Equals(environment, "Development", StringComparison.OrdinalIgnoreCase))
+        {
+            return (false, "Тестовий OAuth режим вимкнено поза тестовим і локальним середовищем", null, null, null);
+        }
 
         var res = await ProcessUserTokensAsync(dto.Email.Trim().ToLowerInvariant(), dto.FirstName.Trim(), dto.LastName.Trim());
 

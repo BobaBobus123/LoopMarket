@@ -74,9 +74,9 @@ public class ReviewsController : ControllerBase
                 reviews
             });
         }
-        catch (Exception ex)
+        catch (Exception)
         {
-            return StatusCode(500, new { error = ex.Message });
+            return StatusCode(500, new { error = "Внутрішня помилка сервера." });
         }
     }
 
@@ -117,9 +117,9 @@ public class ReviewsController : ControllerBase
                 reviews
             });
         }
-        catch (Exception ex)
+        catch (Exception)
         {
-            return StatusCode(500, new { error = ex.Message });
+            return StatusCode(500, new { error = "Внутрішня помилка сервера." });
         }
     }
 
@@ -249,9 +249,9 @@ public class ReviewsController : ControllerBase
                 isVerifiedPurchase = isVerified
             });
         }
-        catch (Exception ex)
+        catch (Exception)
         {
-            return StatusCode(500, new { error = ex.Message });
+            return StatusCode(500, new { error = "Внутрішня помилка сервера." });
         }
     }
 

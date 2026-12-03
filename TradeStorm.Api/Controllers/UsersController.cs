@@ -2814,11 +2814,10 @@ public class UsersController : ControllerBase
 
             await transaction.CommitAsync();
         }
-        catch (Exception ex)
+        catch (Exception)
         {
             await transaction.RollbackAsync();
-            var details = ex.InnerException != null ? $"{ex.Message} -> {ex.InnerException.Message}" : ex.Message;
-            return StatusCode(500, new { error = $"Помилка бази даних при видаленні користувача: {details}" });
+            return StatusCode(500, new { error = "Помилка бази даних при видаленні користувача." });
         }
 
         await LogAuditAsync("DeleteUser", "User", id, $"Видалено користувача {user.Email}");
@@ -2939,11 +2938,11 @@ public class UsersController : ControllerBase
 
         }
 
-        catch (Exception ex)
+        catch (Exception)
 
         {
 
-            return StatusCode(500, new { status = "Fatal", error = ex.Message });
+            return StatusCode(500, new { status = "Error", error = "Внутрішня помилка сервера." });
 
         }
 
@@ -3996,11 +3995,10 @@ public class UsersController : ControllerBase
 
             return Ok(new { message = "Ваш профіль та персональні дані повністю видалені. Дякуємо, що були з нами!" });
         }
-        catch (Exception ex)
+        catch (Exception)
         {
             await transaction.RollbackAsync();
-            var details = ex.InnerException != null ? $"{ex.Message} -> {ex.InnerException.Message}" : ex.Message;
-            return StatusCode(500, new { error = $"Помилка бази даних при видаленні акаунта: {details}" });
+            return StatusCode(500, new { error = "Помилка бази даних при видаленні акаунта." });
         }
     }
 

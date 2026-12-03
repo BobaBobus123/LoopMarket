@@ -385,7 +385,7 @@ public class MessagesController : ControllerBase
         catch (Exception ex)
         {
             Console.WriteLine($"❌ ПОМИЛКА В GetDialogs: {ex}");
-            return StatusCode(500, new { message = ex.Message, details = ex.InnerException?.Message });
+            return StatusCode(500, new { message = "Внутрішня помилка сервера." });
         }
     }
 
@@ -541,7 +541,7 @@ public class MessagesController : ControllerBase
         catch (Exception ex)
         {
             Console.WriteLine($"❌ ПОМИЛКА В GetSupportDialogs: {ex}");
-            return StatusCode(500, new { message = ex.Message });
+            return StatusCode(500, new { message = "Внутрішня помилка сервера." });
         }
     }
 
@@ -591,7 +591,7 @@ public class MessagesController : ControllerBase
         }
         catch (Exception ex)
         {
-            return StatusCode(500, new { message = ex.Message });
+            return StatusCode(500, new { message = "Внутрішня помилка сервера." });
         }
     }
 

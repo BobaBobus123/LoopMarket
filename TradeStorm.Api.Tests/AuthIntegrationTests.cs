@@ -64,7 +64,9 @@ public class AuthIntegrationTests : IClassFixture<CustomWebApplicationFactory>
         };
 
         var refreshResponse = await client.PostAsJsonAsync("/api/users/refresh", refreshDto);
-        Assert.Equal(HttpStatusCode.OK, refreshResponse.StatusCode);
+        var refreshFailureBody = await refreshResponse.Content.ReadAsStringAsync();
+        Assert.True(refreshResponse.StatusCode == HttpStatusCode.OK,
+            $"Refresh failed: {(int)refreshResponse.StatusCode} {refreshFailureBody}");
 
         var refreshJson = await refreshResponse.Content.ReadAsStringAsync();
         using var refreshDoc = JsonDocument.Parse(refreshJson);

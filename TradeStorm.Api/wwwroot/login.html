@@ -3178,6 +3178,9 @@
                 const data = await res.json();
 
                 if (data && data.isConfigured && data.authorizationUrl) {
+                    const oauthUrl = new URL(data.authorizationUrl);
+                    const oauthState = oauthUrl.searchParams.get('state');
+                    if (oauthState) sessionStorage.setItem('googleOAuthState', oauthState);
 
                     window.location.href = data.authorizationUrl;
 
@@ -3236,6 +3239,17 @@
             }
 
             if (code) {
+                const oauthState = sessionStorage.getItem('googleOAuthState');
+                sessionStorage.removeItem('googleOAuthState');
+                if (!oauthState) {
+                    const errorDiv = document.getElementById('errorMsg');
+                    if (errorDiv) {
+                        errorDiv.innerText = "OAuth-сеанс недійсний або прострочений.";
+                        errorDiv.style.color = "var(--text-muted)";
+                    }
+                    window.history.replaceState({}, document.title, window.location.pathname);
+                    return;
+                }
 
                 const errorDiv = document.getElementById('errorMsg');
 
@@ -3256,10 +3270,9 @@
                         headers: { 'Content-Type': 'application/json' },
 
                         body: JSON.stringify({ 
-
                             provider: "Google", 
-
                             code: code, 
+                            state: oauthState,
 
                             redirectUri: (window.location.hostname === 'localhost' && window.location.port !== '65083')
 
