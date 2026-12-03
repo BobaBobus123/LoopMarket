@@ -1011,9 +1011,9 @@
                 <a href="/index.html?type=service" class="header-link">Послуги</a>
                 <a href="/messages.html" class="header-link">Чат & Діалоги</a>
                 <a href="/safety.html" class="header-link">Безпека</a>
-                <a href="/openapi/v1.json" target="_blank" class="btn-download-spec" title="Завантажити JSON специфікацію OpenAPI 3.0.3">
+                <a href="/openapi/v1.json" target="_blank" class="btn-download-spec" title="Завантажити JSON-документ API">
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-                    <span>OpenAPI v1.json</span>
+                    <span>JSON API</span>
                 </a>
             </div>
         </div>
@@ -1037,8 +1037,8 @@
                     <span class="stat-card-val">http://localhost:65083</span>
                 </div>
                 <div class="stat-card">
-                    <span class="stat-card-label">Специфікація</span>
-                    <span class="stat-card-val">OpenAPI 3.0.3</span>
+                    <span class="stat-card-label">Формат API</span>
+                    <span class="stat-card-val">REST</span>
                 </div>
                 <div class="stat-card">
                     <span class="stat-card-label">Автентифікація</span>
@@ -4333,7 +4333,7 @@ function toggleTheme() {
                 © 2026 <b>LoopMarket Platform</b>. Всі права захищено.
             </div>
             <div style="display: flex; gap: 16px;">
-                <a href="/openapi/v1.json" target="_blank" style="color: var(--primary); text-decoration: none; font-weight: 700;">OpenAPI 3.0.3 Spec</a>
+                <a href="/openapi/v1.json" target="_blank" style="color: var(--primary); text-decoration: none; font-weight: 700;">JSON API</a>
                 <a href="/safety.html" style="color: var(--text-muted); text-decoration: none;">Безпека & Escrow</a>
                 <a href="/messages.html" style="color: var(--text-muted); text-decoration: none;">Месенджер</a>
             </div>
@@ -4516,6 +4516,251 @@ function toggleTheme() {
             appendOpenApiBlock(parent, "Відповіді", lines.join("\n"));
         }
 
+        function resolveOpenApiSchema(schema, schemas, seen = new Set()) {
+            while (schema?.$ref) {
+                const name = schema.$ref.split('/').pop();
+                if (!name || seen.has(name) || !schemas[name]) return null;
+                seen.add(name);
+                schema = schemas[name];
+            }
+            return schema;
+        }
+
+        function createOpenApiSample(schema, schemas, seen = new Set()) {
+            schema = resolveOpenApiSchema(schema, schemas, seen);
+            if (!schema) return null;
+            if (schema.example !== undefined) return schema.example;
+            if (schema.default !== undefined) return schema.default;
+            if (schema.enum?.length) return schema.enum[0];
+            if (schema.oneOf?.length || schema.anyOf?.length) {
+                return createOpenApiSample((schema.oneOf || schema.anyOf)[0], schemas, seen);
+            }
+            if (schema.type === "array") return [];
+            if (schema.properties) {
+                return Object.fromEntries(Object.entries(schema.properties)
+                    .map(([name, property]) => [name, createOpenApiSample(property, schemas, new Set(seen))]));
+            }
+            if (schema.type === "object") return {};
+            if (schema.type === "boolean") return false;
+            if (schema.type === "integer" || schema.type === "number") return 0;
+            if (schema.type === "string" && schema.format === "date") return "2026-01-01";
+            if (schema.type === "string" && schema.format === "date-time") return new Date().toISOString();
+            return schema.type === "string" ? "" : null;
+        }
+
+        function appendGeneratedField(parent, label, name, location, schema, required, schemas, file = false) {
+            const wrapper = document.createElement("label");
+            wrapper.style.cssText = "display:flex;flex-direction:column;gap:5px;margin:10px 0;color:var(--text-muted);font-size:.8rem;";
+            wrapper.appendChild(document.createTextNode(`${label}${required ? " *" : ""}`));
+
+            const fieldSchema = resolveOpenApiSchema(schema, schemas) || {};
+            let input;
+            if (fieldSchema.enum?.length && !file) {
+                input = document.createElement("select");
+                fieldSchema.enum.forEach(value => appendOpenApiText(input, "option", "", String(value)));
+            } else {
+                input = document.createElement("input");
+                input.type = file ? "file" : "text";
+                if (file && fieldSchema.type === "array") input.multiple = true;
+                input.placeholder = required ? "Обов'язкове поле" : "Необов'язкове поле";
+            }
+            input.style.cssText = "width:100%;box-sizing:border-box;padding:9px 10px;border:1px solid #1e2c4a;border-radius:7px;background:#020408;color:#e2e8f0;";
+            input.dataset.requestName = name;
+            input.dataset.requestLocation = location;
+            input.dataset.requestType = fieldSchema.type || "";
+            input.dataset.requestRequired = required ? "true" : "false";
+            wrapper.appendChild(input);
+            parent.appendChild(wrapper);
+            return input;
+        }
+
+        function appendGeneratedTester(parent, cardId, method, path, operation, schemas, authType) {
+            const tester = document.createElement("div");
+            tester.className = "tester-box";
+            appendOpenApiText(tester, "div", "section-subhead", "Виконати запит вручну");
+            appendOpenApiText(tester, "p", "details-desc",
+                "Запит надсилається лише на цей сайт. Для POST, PUT, PATCH і DELETE потрібно підтвердження.");
+
+            (operation.parameters || [])
+                .filter(parameter => ["path", "query", "header"].includes(parameter.in))
+                .forEach(parameter => appendGeneratedField(
+                    tester, `${parameter.name} (${parameter.in})`, parameter.name,
+                    parameter.in, parameter.schema, parameter.required, schemas));
+
+            const content = operation.requestBody?.content || {};
+            const mediaTypes = Object.keys(content);
+            const mediaType = mediaTypes.find(type => type === "multipart/form-data")
+                || mediaTypes.find(type => type === "application/json" || type.endsWith("+json"))
+                || mediaTypes.find(type => type === "application/x-www-form-urlencoded")
+                || mediaTypes[0];
+            const supported = !mediaType || mediaType === "multipart/form-data"
+                || mediaType === "application/x-www-form-urlencoded"
+                || mediaType === "application/json" || mediaType.endsWith("+json");
+
+            if (mediaType === "multipart/form-data" || mediaType === "application/x-www-form-urlencoded") {
+                const bodySchema = resolveOpenApiSchema(content[mediaType].schema, schemas) || {};
+                Object.entries(bodySchema.properties || {}).forEach(([name, schema]) => {
+                    const resolved = resolveOpenApiSchema(schema, schemas) || {};
+                    const isFile = resolved.format === "binary" || resolved.contentEncoding === "binary";
+                    appendGeneratedField(tester, name, name, "body", schema,
+                        (bodySchema.required || []).includes(name), schemas, isFile);
+                });
+            } else if (mediaType) {
+                appendOpenApiText(tester, "div", "section-subhead", `Тіло запиту (${mediaType})`);
+                const editor = appendOpenApiText(tester, "textarea", "body-editor",
+                    JSON.stringify(createOpenApiSample(content[mediaType].schema, schemas), null, 2));
+                editor.id = `generated-body-${cardId}`;
+            }
+
+            if (!supported) {
+                appendOpenApiText(tester, "p", "details-desc", `Тип тіла ${mediaType} поки не підтримується інтерактивним тестером.`);
+            }
+
+            const buttonRow = document.createElement("div");
+            buttonRow.style.cssText = "display:flex;align-items:center;gap:10px;margin-top:10px;";
+            const button = appendOpenApiText(buttonRow, "button", "btn-run-request", "Виконати запит");
+            button.type = "button";
+            button.id = `btn-run-${cardId}`;
+            button.disabled = !supported;
+            button.addEventListener("click", () => executeGeneratedApiRequest(cardId, method, path, authType, mediaType));
+            const spinner = appendOpenApiText(buttonRow, "span", "", "Запит виконується...");
+            spinner.id = `spinner-${cardId}`;
+            spinner.style.cssText = "display:none;font-size:.82rem;color:#60a5fa;";
+            tester.appendChild(buttonRow);
+
+            const responseBox = document.createElement("div");
+            responseBox.className = "live-response-output";
+            responseBox.id = `res-box-${cardId}`;
+            const responseHeader = document.createElement("div");
+            responseHeader.className = "live-response-header";
+            const status = appendOpenApiText(responseHeader, "span", "res-status-badge", "—");
+            status.id = `res-status-${cardId}`;
+            const elapsed = appendOpenApiText(responseHeader, "span", "res-time", "");
+            elapsed.id = `res-time-${cardId}`;
+            responseBox.appendChild(responseHeader);
+            const responseBody = appendOpenApiText(responseBox, "div", "res-json-code", "");
+            responseBody.id = `res-body-${cardId}`;
+            responseBox.appendChild(responseBody);
+            tester.appendChild(responseBox);
+            parent.appendChild(tester);
+        }
+
+        function operationAllowsBody(method) {
+            return !["GET", "HEAD"].includes(method.toUpperCase());
+        }
+
+        async function executeGeneratedApiRequest(cardId, method, pathTemplate, authType, mediaType) {
+            const card = document.getElementById(cardId);
+            const button = document.getElementById(`btn-run-${cardId}`);
+            const spinner = document.getElementById(`spinner-${cardId}`);
+            const responseBox = document.getElementById(`res-box-${cardId}`);
+            const status = document.getElementById(`res-status-${cardId}`);
+            const elapsed = document.getElementById(`res-time-${cardId}`);
+            const responseBody = document.getElementById(`res-body-${cardId}`);
+            const isReadOnly = ["GET", "HEAD", "OPTIONS"].includes(method.toUpperCase());
+
+            if (!isReadOnly && !window.confirm(`Виконати ${method.toUpperCase()} ${pathTemplate}? Цей запит може змінити дані.`)) return;
+
+            const showError = message => {
+                responseBox.style.display = "block";
+                status.textContent = "Запит не виконано";
+                status.className = "res-status-badge res-status-err";
+                responseBody.textContent = message;
+            };
+
+            if (authType !== "public" && !currentActiveToken) {
+                const suppliedQueryToken = Array.from(card.querySelectorAll("[data-request-name='token'][data-request-location='query']"))
+                    .some(input => input.value.trim());
+                if (!suppliedQueryToken) {
+                    showError("Для цього маршруту потрібна авторизація. Введіть токен у полі вище або заповніть параметр token.");
+                    return;
+                }
+            }
+
+            button.disabled = true;
+            spinner.style.display = "inline-block";
+            const startedAt = performance.now();
+
+            try {
+                let path = pathTemplate;
+                const url = new URL(window.location.origin);
+                const headers = { "Accept": "application/json" };
+                const bodyFields = [];
+
+                for (const input of card.querySelectorAll("[data-request-name]")) {
+                    const value = input.type === "file" ? input.files : input.value.trim();
+                    const name = input.dataset.requestName;
+                    const location = input.dataset.requestLocation;
+                    const required = input.dataset.requestRequired === "true";
+                    const empty = input.type === "file" ? !value.length : !value;
+                    if (required && empty) throw new Error(`Заповніть обов'язкове поле "${name}".`);
+                    if (empty) continue;
+
+                    if (location === "path") {
+                        path = path.split(`{${name}}`).join(encodeURIComponent(value));
+                    } else if (location === "query") {
+                        const values = input.dataset.requestType === "array" ? value.split(",").map(item => item.trim()) : [value];
+                        values.forEach(item => url.searchParams.append(name, item));
+                    } else if (location === "header") {
+                        headers[name] = value;
+                    } else if (location === "body") {
+                        bodyFields.push({ name, input });
+                    }
+                }
+
+                if (/\{[^}]+\}/.test(path)) throw new Error("Заповніть параметри шляху перед виконанням запиту.");
+                url.pathname = path;
+                if (url.origin !== window.location.origin) throw new Error("Дозволені лише запити до цього сайту.");
+                if (authType !== "public" && currentActiveToken) headers["Authorization"] = `Bearer ${currentActiveToken}`;
+
+                const options = { method: method.toUpperCase(), headers, credentials: "same-origin" };
+                if (operationAllowsBody(method) && mediaType === "multipart/form-data") {
+                    const form = new FormData();
+                    bodyFields.forEach(({ name, input }) => {
+                        if (input.type === "file") {
+                            Array.from(input.files).forEach(file => form.append(name, file));
+                        } else if (input.value.trim()) {
+                            form.append(name, input.value.trim());
+                        }
+                    });
+                    options.body = form;
+                } else if (operationAllowsBody(method) && mediaType === "application/x-www-form-urlencoded") {
+                    const form = new URLSearchParams();
+                    bodyFields.forEach(({ name, input }) => {
+                        if (input.value.trim()) form.append(name, input.value.trim());
+                    });
+                    options.body = form;
+                } else if (operationAllowsBody(method) && mediaType) {
+                    const editor = document.getElementById(`generated-body-${cardId}`);
+                    try {
+                        options.body = JSON.stringify(JSON.parse(editor.value));
+                    } catch {
+                        throw new Error("Тіло запиту має містити коректний JSON.");
+                    }
+                    headers["Content-Type"] = mediaType;
+                }
+
+                const response = await fetch(url.toString(), options);
+                const text = await response.text();
+                let result = text;
+                if ((response.headers.get("content-type") || "").includes("application/json") && text) {
+                    try { result = JSON.stringify(JSON.parse(text), null, 2); } catch { result = text; }
+                }
+
+                responseBox.style.display = "block";
+                status.textContent = `${response.status} ${response.statusText || ""}`.trim();
+                status.className = `res-status-badge ${response.ok ? "res-status-200" : "res-status-err"}`;
+                responseBody.textContent = result || "(порожня відповідь)";
+                elapsed.textContent = `${Math.round(performance.now() - startedAt)} ms`;
+            } catch (error) {
+                showError(error.message);
+                elapsed.textContent = `${Math.round(performance.now() - startedAt)} ms`;
+            } finally {
+                button.disabled = false;
+                spinner.style.display = "none";
+            }
+        }
+
         function addOpenApiTagFilter(tag) {
             const chips = document.getElementById("catFilterChips");
             const alreadyExists = Array.from(chips.querySelectorAll(".cat-chip")).some(button => {
@@ -4587,6 +4832,7 @@ function toggleTheme() {
             appendOpenApiParameters(details, operation.parameters, schemas);
             appendOpenApiRequestBody(details, operation.requestBody, schemas);
             appendOpenApiResponses(details, operation.responses, schemas);
+            appendGeneratedTester(details, cardId, method, path, operation, schemas, authorization);
             card.appendChild(details);
             return card;
         }
@@ -4625,13 +4871,13 @@ function toggleTheme() {
                 operations.forEach((item, index) => {
                     container.appendChild(createOpenApiOperationCard(item.method, item.path, item.operation, schemas, index));
                 });
-                status.textContent = `Повний каталог завантажено: ${documented.size + operations.length} операцій; ${operations.length} додано з OpenAPI.`;
+                status.textContent = `Повний каталог завантажено: ${documented.size + operations.length} операцій; ${operations.length} додано автоматично.`;
                 document.getElementById("allEndpointsFilter").textContent =
                     `Всі (${document.querySelectorAll("#endpointsContainer .endpoint-card").length})`;
                 applyCardFilters();
             } catch (error) {
-                console.error("Не вдалося завантажити повний каталог OpenAPI:", error);
-                status.textContent = "Не вдалося завантажити повний каталог API. Перевірте доступність /openapi/v1.json або відкрийте специфікацію за посиланням угорі.";
+                console.error("Не вдалося завантажити повний каталог API:", error);
+                status.textContent = "Не вдалося завантажити повний каталог API. Перевірте доступність документа API.";
             }
         }
 
