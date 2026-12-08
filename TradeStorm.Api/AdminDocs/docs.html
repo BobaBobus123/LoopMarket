@@ -1195,6 +1195,60 @@
             </div>
         </div>
     </div>
+
+    <div class="endpoint-card" id="ep-card-2fa" data-tags="Auth Security" data-search="post /api/users/login/2fa-verify підтвердження 2fa коду адміністратора telegram двофакторна автентифікація auth security">
+        <div class="endpoint-header" onclick="toggleEndpointCard('ep-card-2fa')">
+            <div class="endpoint-main-info">
+                <span class="badge-method badge-post">POST</span>
+                <span class="endpoint-path">/api/users/login/2fa-verify</span>
+                <span class="endpoint-summary">Підтвердження 2FA (6-значний код із Telegram для Admin)</span>
+            </div>
+            <div class="endpoint-badges-right">
+                <span class="tag-pill">Auth</span>
+                <span class="tag-pill" style="background: rgba(16,185,129,0.15); color: #10b981;">2FA</span>
+                <span class="auth-indicator auth-globe" title="Публічний ендпоінт"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/></svg> Public</span>
+                <svg class="chevron-toggle" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 12 15 18 9"/></svg>
+            </div>
+        </div>
+
+        <div class="endpoint-details">
+            <p class="details-desc">Завершує двофакторний вхід адміністратора: перевіряє <code>sessionToken</code> та 6-значний одноразовий код із Telegram, після чого видає JWT Access Token і Refresh Token.</p>
+
+            <div class="tester-box">
+                <div class="tester-row-title">
+                    <span class="section-subhead" style="margin-bottom: 0;">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                        Інтерактивна консоль тестування
+                    </span>
+                    <span style="font-size: 0.75rem; color: var(--text-dim); font-family: 'JetBrains Mono', monospace;">
+                        sessionToken підставиться автоматично після /api/users/login
+                    </span>
+                </div>
+
+                <div style="margin: 10px 0 4px; font-size: 0.78rem; font-weight: 700; color: var(--text-muted);">Тіло запиту (Request Body JSON):</div>
+                <textarea id="body-ep-card-2fa" class="body-editor">{
+  &quot;sessionToken&quot;: &quot;PASTE_SESSION_TOKEN&quot;,
+  &quot;code&quot;: &quot;000000&quot;
+}</textarea>
+
+                <div style="display: flex; gap: 10px; align-items: center; margin-top: 10px;">
+                    <button type="button" class="btn-run-request" id="btn-run-ep-card-2fa" onclick="executeApiTest('ep-card-2fa', 'POST', '/api/users/login/2fa-verify', false)">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                        <span>Підтвердити 2FA</span>
+                    </button>
+                    <span id="spinner-ep-card-2fa" style="display: none; font-size: 0.82rem; color: #60a5fa;">Запит виконується...</span>
+                </div>
+
+                <div class="live-response-output" id="res-box-ep-card-2fa">
+                    <div class="live-response-header">
+                        <span id="res-status-ep-card-2fa" class="res-status-badge res-status-200">200 OK</span>
+                        <span id="res-time-ep-card-2fa" class="res-time">14 ms</span>
+                    </div>
+                    <div class="res-json-code" id="res-body-ep-card-2fa">{}</div>
+                </div>
+            </div>
+        </div>
+    </div>
     
 
     <div class="endpoint-card" id="ep-card-1" data-tags="Auth" data-search="post /api/users/register реєстрація нового користувача створює новий обліковий запис у loop market. auth">
@@ -5031,8 +5085,27 @@ function toggleTheme() {
                     data = await response.text();
                 }
 
-                // Sync active JWT & refresh token after login or token rotation
-                if ((cardId === 'ep-card-0' || cardId === 'ep-card-refresh') && response.ok && data && data.token) {
+                // If login requires Admin 2FA, auto-fill sessionToken into 2FA card and open it
+                if (cardId === 'ep-card-0' && response.ok && data && data.requires2Fa && data.sessionToken) {
+                    const twoFaEditor = document.getElementById('body-ep-card-2fa');
+                    if (twoFaEditor) {
+                        twoFaEditor.value = JSON.stringify({
+                            sessionToken: data.sessionToken,
+                            code: ""
+                        }, null, 2);
+                    }
+                    const twoFaCard = document.getElementById('ep-card-2fa');
+                    if (twoFaCard) {
+                        twoFaCard.classList.add('open');
+                        twoFaCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    }
+                    if (window.LoopToast) {
+                        LoopToast.info("Потрібен 2FA-код із Telegram — sessionToken підставлено у картку нижче!");
+                    }
+                }
+
+                // Sync active JWT & refresh token after login, 2FA verify, or token rotation
+                if ((cardId === 'ep-card-0' || cardId === 'ep-card-2fa' || cardId === 'ep-card-refresh') && response.ok && data && data.token) {
                     currentActiveToken = data.token;
                     if (data.refreshToken) {
                         currentRefreshToken = data.refreshToken;
