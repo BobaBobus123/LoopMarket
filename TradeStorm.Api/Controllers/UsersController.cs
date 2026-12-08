@@ -48,7 +48,7 @@ public class UsersController : ControllerBase
 
 {
 
-    private static readonly ConcurrentDictionary<int, (string Ticket, DateTime Expiry)> _verificationTickets = new();
+    private static readonly ConcurrentDictionary<string, (int UserId, DateTime Expiry)> _verificationTickets = new();
 
     // Захист від брутфорсу (підбору паролів): відстеження невдалих спроб входу
     public class LoginAttemptTracker
@@ -392,7 +392,7 @@ public class UsersController : ControllerBase
 
         var ticket = Guid.NewGuid().ToString("N");
 
-        _verificationTickets[user.Id] = (ticket, DateTime.UtcNow.AddMinutes(15));
+        _verificationTickets[ticket] = (user.Id, DateTime.UtcNow.AddMinutes(15));
 
 
 
@@ -925,11 +925,11 @@ public class UsersController : ControllerBase
 
         if (string.IsNullOrWhiteSpace(ticket) ||
 
-            !_verificationTickets.TryGetValue(userId, out var entry) ||
+            !_verificationTickets.TryGetValue(ticket, out var entry) ||
 
             entry.Expiry < DateTime.UtcNow ||
 
-            entry.Ticket != ticket)
+            entry.UserId != userId)
 
         {
 
@@ -955,7 +955,7 @@ public class UsersController : ControllerBase
 
 
 
-        _verificationTickets.TryRemove(userId, out _);
+        _verificationTickets.TryRemove(ticket, out _);
 
 
 
@@ -1186,11 +1186,13 @@ public class UsersController : ControllerBase
 
 
 
-        if (!_verificationTickets.TryGetValue(dto.UserId, out var entry) ||
+        if (string.IsNullOrWhiteSpace(dto.Ticket) ||
+
+            !_verificationTickets.TryGetValue(dto.Ticket, out var entry) ||
 
             entry.Expiry < DateTime.UtcNow ||
 
-            entry.Ticket != dto.Ticket)
+            entry.UserId != dto.UserId)
 
         {
 
@@ -1240,7 +1242,7 @@ public class UsersController : ControllerBase
 
 
 
-        _verificationTickets.TryRemove(dto.UserId, out _);
+        _verificationTickets.TryRemove(dto.Ticket, out _);
 
 
 
@@ -1320,11 +1322,13 @@ public class UsersController : ControllerBase
 
 
 
-        if (!_verificationTickets.TryGetValue(dto.UserId, out var entry) ||
+        if (string.IsNullOrWhiteSpace(dto.Ticket) ||
+
+            !_verificationTickets.TryGetValue(dto.Ticket, out var entry) ||
 
             entry.Expiry < DateTime.UtcNow ||
 
-            entry.Ticket != dto.Ticket)
+            entry.UserId != dto.UserId)
 
         {
 
@@ -1612,7 +1616,7 @@ public class UsersController : ControllerBase
 
             var loginTicket = Guid.NewGuid().ToString("N");
 
-            _verificationTickets[user.Id] = (loginTicket, DateTime.UtcNow.AddMinutes(15));
+            _verificationTickets[loginTicket] = (user.Id, DateTime.UtcNow.AddMinutes(15));
 
             return Ok(new
 

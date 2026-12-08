@@ -339,7 +339,15 @@ public class ExternalAuthService : IExternalAuthService
 
 
 
-        // Безпечний fallback для тестування
+        // Безпечний fallback дозволено виключно у тестовому або локальному середовищі розробки
+        var environment = Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT");
+        var isTestHost = AppDomain.CurrentDomain.FriendlyName.Contains("testhost", StringComparison.OrdinalIgnoreCase);
+        if (!isTestHost &&
+            !string.Equals(environment, "Testing", StringComparison.OrdinalIgnoreCase) &&
+            !string.Equals(environment, "Development", StringComparison.OrdinalIgnoreCase))
+        {
+            return (false, "Google OAuth 2.0 не налаштовано на сервері", null, null, null);
+        }
 
         return await ProcessUserTokensAsync("user@loopmarket.com", "Користувач", "LoopMarket");
 

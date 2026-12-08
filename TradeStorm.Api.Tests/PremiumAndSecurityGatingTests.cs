@@ -66,7 +66,7 @@ public class PremiumAndSecurityGatingTests : IClassFixture<CustomWebApplicationF
         Assert.True(paths.TryGetValue("/api/admin/audit-logs", out var auditPath));
         Assert.True(auditPath.TryGetProperty("get", out _));
         Assert.True(paths.TryGetValue("/api/admin/export/users", out var exportUsersPath));
-        Assert.Equal("admin-token", exportUsersPath.GetProperty("get").GetProperty("x-loopmarket-auth").GetString());
+        Assert.Equal("roles:Admin", exportUsersPath.GetProperty("get").GetProperty("x-loopmarket-auth").GetString());
         Assert.True(paths.TryGetValue("/api/users/forgot-password/start", out var passwordResetPath));
         Assert.True(passwordResetPath.TryGetProperty("post", out _));
 

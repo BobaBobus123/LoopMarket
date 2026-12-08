@@ -18,11 +18,30 @@ public class TokenService : ITokenService
         _config = config;
     }
 
-    public string GenerateAccessToken(User user)
+    private string ResolveJwtKey()
     {
         var jwtKey = _config["Jwt:Key"];
-        if (string.IsNullOrWhiteSpace(jwtKey) || jwtKey.Contains("YOUR_", StringComparison.OrdinalIgnoreCase))
-            jwtKey = "LoopMarket-Testing-Only-Key-Not-For-Production-2026!";
+        if (!string.IsNullOrWhiteSpace(jwtKey) && !jwtKey.Contains("YOUR_", StringComparison.OrdinalIgnoreCase))
+        {
+            return jwtKey;
+        }
+
+        var environment = Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT");
+        var isTestOrDev = AppDomain.CurrentDomain.FriendlyName.Contains("testhost", StringComparison.OrdinalIgnoreCase) ||
+                          string.Equals(environment, "Testing", StringComparison.OrdinalIgnoreCase) ||
+                          string.Equals(environment, "Development", StringComparison.OrdinalIgnoreCase);
+
+        if (isTestOrDev)
+        {
+            return "LoopMarket-Testing-Only-Key-Not-For-Production-2026!";
+        }
+
+        throw new InvalidOperationException("Jwt:Key must be configured in production environment.");
+    }
+
+    public string GenerateAccessToken(User user)
+    {
+        var jwtKey = ResolveJwtKey();
         var securityKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtKey));
         var credentials = new SigningCredentials(securityKey, SecurityAlgorithms.HmacSha256);
 

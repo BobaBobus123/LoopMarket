@@ -73,7 +73,16 @@ public class ListingService : IListingService
         int? assignedBrandId = null;
         if (dto.BrandId.HasValue)
         {
-            assignedBrandId = dto.BrandId.Value > 0 ? dto.BrandId.Value : null;
+            if (dto.BrandId.Value > 0 && _db != null)
+            {
+                bool ownsBrand = await _db.Brands.AsNoTracking()
+                    .AnyAsync(b => b.Id == dto.BrandId.Value && b.SellerId == sellerId);
+                assignedBrandId = ownsBrand ? dto.BrandId.Value : null;
+            }
+            else if (dto.BrandId.Value > 0 && _db == null)
+            {
+                assignedBrandId = dto.BrandId.Value;
+            }
         }
         else if (_db != null)
         {
@@ -154,7 +163,14 @@ public class ListingService : IListingService
 
         if (dto.BrandId.HasValue)
         {
-            listing.BrandId = dto.BrandId.Value > 0 ? dto.BrandId.Value : null;
+            if (dto.BrandId.Value <= 0)
+            {
+                listing.BrandId = null;
+            }
+            else if (isAdmin || _db == null || await _db.Brands.AsNoTracking().AnyAsync(b => b.Id == dto.BrandId.Value && b.SellerId == userId))
+            {
+                listing.BrandId = dto.BrandId.Value;
+            }
         }
 
         await _listingRepository.UpdateAsync(listing);

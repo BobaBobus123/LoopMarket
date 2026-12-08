@@ -59,41 +59,15 @@ public class AdminOperationsController : ControllerBase
         return User.FindFirstValue(ClaimTypes.Email) ?? "admin@loopmarket.com";
     }
 
-    private bool IsAdminAuthenticated(string? queryToken = null)
+    private static string SanitizeCsvCell(string? value)
     {
-        if (User.IsInRole(UserRoles.Admin)) return true;
-
-        var token = queryToken;
-        if (string.IsNullOrWhiteSpace(token) && Request.Cookies.TryGetValue("loop_admin_session", out var cookieTok))
+        if (string.IsNullOrEmpty(value)) return string.Empty;
+        var cleaned = value.Replace("\r", " ").Replace("\n", " ").Replace(";", ",").Trim();
+        if (cleaned.Length > 0 && (cleaned[0] == '=' || cleaned[0] == '+' || cleaned[0] == '-' || cleaned[0] == '@' || cleaned[0] == '\t'))
         {
-            token = cookieTok;
+            cleaned = "'" + cleaned;
         }
-
-        if (string.IsNullOrWhiteSpace(token) && Request.Headers.TryGetValue("Authorization", out var authHeader) &&
-            authHeader.ToString().StartsWith("Bearer ", StringComparison.OrdinalIgnoreCase))
-        {
-            token = authHeader.ToString().Substring(7).Trim();
-        }
-
-        if (string.IsNullOrWhiteSpace(token)) return false;
-
-        try
-        {
-            var handler = new System.IdentityModel.Tokens.Jwt.JwtSecurityTokenHandler();
-            if (handler.CanReadToken(token))
-            {
-                var jwt = handler.ReadJwtToken(token);
-                var roleClaim = jwt.Claims.FirstOrDefault(c =>
-                    c.Type == ClaimTypes.Role ||
-                    c.Type == "role" ||
-                    c.Type == "http://schemas.microsoft.com/ws/2008/06/identity/claims/role")?.Value;
-
-                return string.Equals(roleClaim, UserRoles.Admin, StringComparison.OrdinalIgnoreCase) && jwt.ValidTo > DateTime.UtcNow;
-            }
-        }
-        catch { }
-
-        return false;
+        return cleaned;
     }
 
     private async Task LogAuditAsync(string action, string? targetType = null, int? targetId = null, string? details = null)
@@ -841,19 +815,15 @@ public class AdminOperationsController : ControllerBase
 
     // 12. ЕКСПОРТ ДАНИХ У CSV (ПІДТРИМКА БРАУЗЕРНОГО ЗАВАНТАЖЕННЯ З UTF-8 BOM ДЛЯ EXCEL)
     [HttpGet("export/users")]
-    [AllowAnonymous]
-    [ApiAuthorizationDocumentation("admin-token")]
-    public async Task<IActionResult> ExportUsersCsv([FromQuery] string? token)
+    public async Task<IActionResult> ExportUsersCsv()
     {
-        if (!IsAdminAuthenticated(token)) return Unauthorized(new { error = "Необхідні права адміністратора" });
-
-        var users = await _context.Users.OrderBy(u => u.Id).ToListAsync();
+        var users = await _context.Users.AsNoTracking().OrderBy(u => u.Id).ToListAsync();
         var sb = new StringBuilder();
         sb.AppendLine("ID;Ім'я;Прізвище;Email;Телефон;Роль;Верифікований;Заблокований;TelegramChatId");
 
         foreach (var u in users)
         {
-            sb.AppendLine($"{u.Id};{u.FirstName};{u.LastName};{u.Email};{u.PhoneNumber};{u.Role};{u.IsPhoneVerified};{u.IsBanned};{u.TelegramChatId}");
+            sb.AppendLine($"{u.Id};{SanitizeCsvCell(u.FirstName)};{SanitizeCsvCell(u.LastName)};{SanitizeCsvCell(u.Email)};{SanitizeCsvCell(u.PhoneNumber)};{SanitizeCsvCell(u.Role)};{u.IsPhoneVerified};{u.IsBanned};{u.TelegramChatId}");
         }
 
         var bytes = Encoding.UTF8.GetPreamble().Concat(Encoding.UTF8.GetBytes(sb.ToString())).ToArray();
@@ -861,13 +831,10 @@ public class AdminOperationsController : ControllerBase
     }
 
     [HttpGet("export/orders")]
-    [AllowAnonymous]
-    [ApiAuthorizationDocumentation("admin-token")]
-    public async Task<IActionResult> ExportOrdersCsv([FromQuery] string? token)
+    public async Task<IActionResult> ExportOrdersCsv()
     {
-        if (!IsAdminAuthenticated(token)) return Unauthorized(new { error = "Необхідні права адміністратора" });
-
         var orders = await _context.Orders
+            .AsNoTracking()
             .Include(o => o.Buyer)
             .Include(o => o.Seller)
             .Include(o => o.Listing)
@@ -879,14 +846,14 @@ public class AdminOperationsController : ControllerBase
 
         foreach (var o in orders)
         {
-            string buyer = o.Buyer != null ? $"{o.Buyer.FirstName} {o.Buyer.LastName}" : "Покупець";
-            string buyerPhone = o.Buyer?.PhoneNumber ?? "";
-            string seller = o.Seller != null ? $"{o.Seller.FirstName} {o.Seller.LastName}" : "Продавець";
-            string sellerPhone = o.Seller?.PhoneNumber ?? "";
-            string title = (o.Listing?.Title ?? "Товар").Replace(";", ",");
-            string city = (o.DeliveryCity ?? "").Replace(";", ",");
-            string branch = (o.DeliveryBranch ?? "").Replace(";", ",");
-            sb.AppendLine($"{o.Id};{o.GetDisplayCode()};{title};{buyer};{buyerPhone};{seller};{sellerPhone};{o.TotalPrice};{o.PaymentMethod};{city};{branch};{o.Status};{o.TrackingNumber};{o.CreatedAt:yyyy-MM-dd HH:mm}");
+            string buyer = SanitizeCsvCell(o.Buyer != null ? $"{o.Buyer.FirstName} {o.Buyer.LastName}" : "Покупець");
+            string buyerPhone = SanitizeCsvCell(o.Buyer?.PhoneNumber);
+            string seller = SanitizeCsvCell(o.Seller != null ? $"{o.Seller.FirstName} {o.Seller.LastName}" : "Продавець");
+            string sellerPhone = SanitizeCsvCell(o.Seller?.PhoneNumber);
+            string title = SanitizeCsvCell(o.Listing?.Title ?? "Товар");
+            string city = SanitizeCsvCell(o.DeliveryCity);
+            string branch = SanitizeCsvCell(o.DeliveryBranch);
+            sb.AppendLine($"{o.Id};{SanitizeCsvCell(o.GetDisplayCode())};{title};{buyer};{buyerPhone};{seller};{sellerPhone};{o.TotalPrice};{SanitizeCsvCell(o.PaymentMethod)};{city};{branch};{o.Status};{SanitizeCsvCell(o.TrackingNumber)};{o.CreatedAt:yyyy-MM-dd HH:mm}");
         }
 
         var bytes = Encoding.UTF8.GetPreamble().Concat(Encoding.UTF8.GetBytes(sb.ToString())).ToArray();
@@ -894,13 +861,10 @@ public class AdminOperationsController : ControllerBase
     }
 
     [HttpGet("export/listings")]
-    [AllowAnonymous]
-    [ApiAuthorizationDocumentation("admin-token")]
-    public async Task<IActionResult> ExportListingsCsv([FromQuery] string? token)
+    public async Task<IActionResult> ExportListingsCsv()
     {
-        if (!IsAdminAuthenticated(token)) return Unauthorized(new { error = "Необхідні права адміністратора" });
-
         var listings = await _context.Listings
+            .AsNoTracking()
             .Include(l => l.Seller)
             .Include(l => l.Category)
             .OrderByDescending(l => l.CreatedAt)
@@ -911,12 +875,12 @@ public class AdminOperationsController : ControllerBase
 
         foreach (var l in listings)
         {
-            string seller = l.Seller != null ? $"{l.Seller.FirstName} {l.Seller.LastName}" : "Продавець";
-            string cat = l.Category?.Name ?? "Категорія";
+            string seller = SanitizeCsvCell(l.Seller != null ? $"{l.Seller.FirstName} {l.Seller.LastName}" : "Продавець");
+            string cat = SanitizeCsvCell(l.Category?.Name ?? "Категорія");
             string type = l.CategoryId == 8 ? "Послуга" : "Товар";
-            string title = l.Title.Replace(";", ",");
-            string loc = (l.Location ?? "").Replace(";", ",");
-            sb.AppendLine($"{l.Id};{title};{cat};{l.Price};{type};{l.IsFeatured};{seller};{l.Seller?.Email};{l.Seller?.PhoneNumber};{loc};{l.CreatedAt:yyyy-MM-dd HH:mm}");
+            string title = SanitizeCsvCell(l.Title);
+            string loc = SanitizeCsvCell(l.Location);
+            sb.AppendLine($"{l.Id};{title};{cat};{l.Price};{type};{l.IsFeatured};{seller};{SanitizeCsvCell(l.Seller?.Email)};{SanitizeCsvCell(l.Seller?.PhoneNumber)};{loc};{l.CreatedAt:yyyy-MM-dd HH:mm}");
         }
 
         var bytes = Encoding.UTF8.GetPreamble().Concat(Encoding.UTF8.GetBytes(sb.ToString())).ToArray();
@@ -924,13 +888,10 @@ public class AdminOperationsController : ControllerBase
     }
 
     [HttpGet("export/complaints")]
-    [AllowAnonymous]
-    [ApiAuthorizationDocumentation("admin-token")]
-    public async Task<IActionResult> ExportComplaintsCsv([FromQuery] string? token)
+    public async Task<IActionResult> ExportComplaintsCsv()
     {
-        if (!IsAdminAuthenticated(token)) return Unauthorized(new { error = "Необхідні права адміністратора" });
-
         var complaints = await _context.Complaints
+            .AsNoTracking()
             .Include(c => c.Reporter)
             .Include(c => c.TargetUser)
             .OrderByDescending(c => c.CreatedAt)
@@ -941,12 +902,12 @@ public class AdminOperationsController : ControllerBase
 
         foreach (var c in complaints)
         {
-            string rep = c.Reporter != null ? $"{c.Reporter.FirstName} {c.Reporter.LastName}" : "Заявник";
-            string repPhone = c.Reporter?.PhoneNumber ?? "";
-            string tgt = c.TargetUser != null ? $"{c.TargetUser.FirstName} {c.TargetUser.LastName}" : "Користувач";
-            string cleanDetails = (c.Details ?? "").Replace("\n", " ").Replace(";", ",");
-            string cleanNotes = (c.ResolutionNotes ?? "").Replace("\n", " ").Replace(";", ",");
-            string reason = c.Reason.Replace(";", ",");
+            string rep = SanitizeCsvCell(c.Reporter != null ? $"{c.Reporter.FirstName} {c.Reporter.LastName}" : "Заявник");
+            string repPhone = SanitizeCsvCell(c.Reporter?.PhoneNumber);
+            string tgt = SanitizeCsvCell(c.TargetUser != null ? $"{c.TargetUser.FirstName} {c.TargetUser.LastName}" : "Користувач");
+            string cleanDetails = SanitizeCsvCell(c.Details);
+            string cleanNotes = SanitizeCsvCell(c.ResolutionNotes);
+            string reason = SanitizeCsvCell(c.Reason);
             sb.AppendLine($"{c.Id};{reason};{c.Status};{rep};{repPhone};{tgt};{cleanDetails};{cleanNotes};{c.CreatedAt:yyyy-MM-dd HH:mm}");
         }
 
@@ -955,11 +916,8 @@ public class AdminOperationsController : ControllerBase
     }
 
     [HttpGet("email-status")]
-    [AllowAnonymous]
-    [ApiAuthorizationDocumentation("admin-token")]
-    public IActionResult GetEmailDiagnostics([FromQuery] string? token = null)
+    public IActionResult GetEmailDiagnostics()
     {
-        if (!IsAdminAuthenticated(token)) return Unauthorized(new { error = "Необхідні права адміністратора" });
 
         if (_emailService is EmailService concrete)
         {

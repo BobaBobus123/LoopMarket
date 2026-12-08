@@ -589,7 +589,7 @@ public class MessagesController : ControllerBase
                 Messages = messages
             });
         }
-        catch (Exception ex)
+        catch (Exception)
         {
             return StatusCode(500, new { message = "Внутрішня помилка сервера." });
         }

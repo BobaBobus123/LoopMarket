@@ -381,4 +381,43 @@ public class BrandManagementAndAssignmentTests : IClassFixture<CustomWebApplicat
             Assert.Equal(0, listDoc.RootElement.GetProperty("total").GetInt32());
         }
     }
+
+    [Fact]
+    public async Task SellerCannotAttachListingToAnotherUsersBrand_IdorProtection()
+    {
+        var (ownerClient, _, _) = await CreateUserWithRoleAsync(UserRoles.Seller);
+        var (attackerClient, _, _) = await CreateUserWithRoleAsync(UserRoles.Seller);
+        int categoryId = await EnsureCategoryExistsAsync();
+
+        // 1. Власник створює бренд
+        var brandRes = await ownerClient.PostAsJsonAsync("/api/brands/my-brand", new
+        {
+            name = $"Protected Brand {Guid.NewGuid():N}",
+            description = "Офіційний бренд власника"
+        });
+        brandRes.EnsureSuccessStatusCode();
+        using var brandDoc = JsonDocument.Parse(await brandRes.Content.ReadAsStringAsync());
+        int foreignBrandId = brandDoc.RootElement.GetProperty("brand").GetProperty("id").GetInt32();
+
+        // 2. Сторонній продавець намагається прикріпити своє оголошення до чужого бренду
+        var listingRes = await attackerClient.PostAsJsonAsync("/api/listings", new CreateListingDto
+        {
+            Title = "Спроба прив'язки до чужого бренду",
+            Description = "Тест захисту від IDOR / overposting",
+            Price = 500,
+            CategoryId = categoryId,
+            BrandId = foreignBrandId,
+            ImageUrls = new System.Collections.Generic.List<string> { "/uploads/test-idor.jpg" }
+        });
+        listingRes.EnsureSuccessStatusCode();
+
+        using var listingDoc = JsonDocument.Parse(await listingRes.Content.ReadAsStringAsync());
+        int listingId = listingDoc.RootElement.GetProperty("id").GetInt32();
+
+        using var scope = _factory.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+        var listing = await db.Listings.FindAsync(listingId);
+        Assert.NotNull(listing);
+        Assert.Null(listing!.BrandId);
+    }
 }

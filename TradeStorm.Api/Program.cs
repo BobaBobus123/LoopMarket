@@ -429,6 +429,10 @@ builder.Services.AddAuthentication(options =>
                 {
                     context.Token = cookieToken;
                 }
+                else if (context.Request.Cookies.TryGetValue("loop_admin_session", out var adminCookieToken) && !string.IsNullOrEmpty(adminCookieToken))
+                {
+                    context.Token = adminCookieToken;
+                }
                 else if (context.Request.Query.TryGetValue("token", out var qToken) && !string.IsNullOrEmpty(qToken))
                 {
                     context.Token = qToken;
@@ -562,6 +566,10 @@ app.Use(async (context, next) =>
     context.Response.Headers["Referrer-Policy"] = "strict-origin-when-cross-origin";
     context.Response.Headers["X-XSS-Protection"] = "1; mode=block";
     context.Response.Headers["Permissions-Policy"] = "camera=(), microphone=(), geolocation=()";
+    context.Response.Headers["Content-Security-Policy"] =
+        "default-src 'self' https: data: blob: 'unsafe-inline' 'unsafe-eval'; " +
+        "connect-src 'self' https: wss: ws:; " +
+        "frame-ancestors 'none'; base-uri 'self'; object-src 'none';";
     if (context.Request.IsHttps || (context.Request.Headers.TryGetValue("X-Forwarded-Proto", out var proto) && proto == "https"))
     {
         context.Response.Headers["Strict-Transport-Security"] = "max-age=31536000; includeSubDomains; preload";
@@ -752,16 +760,26 @@ app.MapGet("/api/system/security-status", (IConfiguration config, HttpContext co
                 rateLimiting = new
                 {
                     enabled = true,
-                    policies = new[] { "AuthRateLimit (Fixed 30 req/min)", "GlobalApiLimit (Sliding 200 req/min)" }
+                    policies = new[]
+                    {
+                        "AuthRateLimit (Fixed 20 req/min)",
+                        "CreateListingLimit (Fixed 20 req/min)",
+                        "MessagesLimit (Fixed 45 req/min)",
+                        "ComplaintsLimit (Fixed 5 req/10min)",
+                        "GlobalApiLimit (Sliding 300 req/min)"
+                    }
                 },
                 owaspSecurityHeaders = new[]
                 {
                     "X-Content-Type-Options: nosniff",
                     "X-Frame-Options: DENY",
                     "Referrer-Policy: strict-origin-when-cross-origin",
-                    "X-XSS-Protection: 1; mode=block"
+                    "X-XSS-Protection: 1; mode=block",
+                    "Permissions-Policy: camera=(), microphone=(), geolocation=()",
+                    "Content-Security-Policy: frame-ancestors 'none'; base-uri 'self'; object-src 'none'",
+                    "Strict-Transport-Security (HTTPS)"
                 },
-                csrfProtection = "Stateless Authorization Bearer headers (immune to cross-site request forgery without cookies)",
+                csrfProtection = "Origin/Referer validation middleware for cookie sessions + SameSite=Lax HttpOnly cookies + Stateless Bearer headers",
                 sqlInjectionProtection = "Entity Framework Core parameterized queries & LINQ"
             },
             stage7_oauth_secrets_validation = new
@@ -836,70 +854,46 @@ using (var scope = app.Services.CreateScope())
 
     if (!isTestingApp)
     {
-        // Автоматичне забезпечення системних акаунтів (Єдиний головний суперадміністратор ID 1)
+        // Автоматичне забезпечення системного адміністратора виключно з конфігурації / змінних середовища (без захардкоджених паролів у коді)
         try
         {
             var passwordHasher = new Microsoft.AspNetCore.Identity.PasswordHasher<TradeStorm.Api.Models.User>();
 
-            // 1. ЄДИНИЙ ГОЛОВНИЙ СИСТЕМНИЙ СУПЕРАДМІНІСТРАТОР (ID 1: admin.root@loopmarket.internal)
-            var adminEmail = "admin.root@loopmarket.internal";
-            var rootAdmin = db.Users.FirstOrDefault(u => u.Id == 1) ?? db.Users.FirstOrDefault(u => u.Email.ToLower() == adminEmail);
-            if (rootAdmin != null)
+            var adminEmail = (Environment.GetEnvironmentVariable("ADMIN_ROOT_EMAIL") ?? app.Configuration["AdminSeed:Email"] ?? string.Empty).Trim().ToLowerInvariant();
+            var adminPassword = Environment.GetEnvironmentVariable("ADMIN_ROOT_PASSWORD") ?? app.Configuration["AdminSeed:Password"];
+            var adminPhone = Environment.GetEnvironmentVariable("ADMIN_ROOT_PHONE") ?? app.Configuration["AdminSeed:PhoneNumber"];
+            var adminTgRaw = Environment.GetEnvironmentVariable("ADMIN_ROOT_TELEGRAM_CHAT_ID") ?? app.Configuration["AdminSeed:TelegramChatId"];
+            long.TryParse(adminTgRaw, out var adminTelegramChatId);
+
+            if (!string.IsNullOrWhiteSpace(adminEmail))
             {
-                bool modified = false;
-                if (rootAdmin.Email.ToLower() != adminEmail) { rootAdmin.Email = adminEmail; modified = true; }
-                if (rootAdmin.Role != TradeStorm.Api.Models.UserRoles.Admin) { rootAdmin.Role = TradeStorm.Api.Models.UserRoles.Admin; modified = true; }
-                if (rootAdmin.PhoneNumber != "+380733874585") { rootAdmin.PhoneNumber = "+380733874585"; modified = true; }
-                if (rootAdmin.TelegramChatId != 1010562582) { rootAdmin.TelegramChatId = 1010562582; modified = true; }
-                if (rootAdmin.FirstName != "Головний") { rootAdmin.FirstName = "Головний"; modified = true; }
-                if (rootAdmin.LastName != "Адміністратор") { rootAdmin.LastName = "Адміністратор"; modified = true; }
-                if (!rootAdmin.IsPhoneVerified || !rootAdmin.IsEmailVerified) { rootAdmin.IsPhoneVerified = true; rootAdmin.IsEmailVerified = true; modified = true; }
-
-                var verify = passwordHasher.VerifyHashedPassword(rootAdmin, rootAdmin.PasswordHash ?? "", "Lm#98!Kz$2026_Adm!n435rlf5463");
-                if (verify != Microsoft.AspNetCore.Identity.PasswordVerificationResult.Success &&
-                    verify != Microsoft.AspNetCore.Identity.PasswordVerificationResult.SuccessRehashNeeded)
+                var rootAdmin = db.Users.FirstOrDefault(u => u.Id == 1) ?? db.Users.FirstOrDefault(u => u.Email.ToLower() == adminEmail);
+                if (rootAdmin != null)
                 {
-                    rootAdmin.PasswordHash = passwordHasher.HashPassword(rootAdmin, "Lm#98!Kz$2026_Adm!n435rlf5463");
-                    modified = true;
-                }
+                    bool modified = false;
+                    if (rootAdmin.Email.ToLower() != adminEmail) { rootAdmin.Email = adminEmail; modified = true; }
+                    if (rootAdmin.Role != TradeStorm.Api.Models.UserRoles.Admin) { rootAdmin.Role = TradeStorm.Api.Models.UserRoles.Admin; modified = true; }
+                    if (!string.IsNullOrWhiteSpace(adminPhone) && rootAdmin.PhoneNumber != adminPhone) { rootAdmin.PhoneNumber = adminPhone; modified = true; }
+                    if (adminTelegramChatId != 0 && rootAdmin.TelegramChatId != adminTelegramChatId) { rootAdmin.TelegramChatId = adminTelegramChatId; modified = true; }
+                    if (!rootAdmin.IsPhoneVerified || !rootAdmin.IsEmailVerified) { rootAdmin.IsPhoneVerified = true; rootAdmin.IsEmailVerified = true; modified = true; }
 
-                if (modified)
-                {
-                    db.SaveChanges();
-                    Console.WriteLine("👑 Оновлено та закріплено єдиного головного суперадміністратора (ID 1: admin.root@loopmarket.internal).");
-                }
-            }
+                    if (!string.IsNullOrWhiteSpace(adminPassword))
+                    {
+                        var verify = passwordHasher.VerifyHashedPassword(rootAdmin, rootAdmin.PasswordHash ?? "", adminPassword);
+                        if (verify != Microsoft.AspNetCore.Identity.PasswordVerificationResult.Success &&
+                            verify != Microsoft.AspNetCore.Identity.PasswordVerificationResult.SuccessRehashNeeded)
+                        {
+                            rootAdmin.PasswordHash = passwordHasher.HashPassword(rootAdmin, adminPassword);
+                            modified = true;
+                        }
+                    }
 
-            // 2. Нікіта Жиденко (ID 30 — Продавець із закріпленими оголошеннями)
-            var nikitaEmail = "nikitazhidenko@gmail.com";
-            var nikitaUser = db.Users.FirstOrDefault(u => u.Id == 30) ?? db.Users.FirstOrDefault(u => u.Email.ToLower() == nikitaEmail);
-            if (nikitaUser != null)
-            {
-                bool modNikita = false;
-                if (nikitaUser.Email.ToLower() != nikitaEmail) { nikitaUser.Email = nikitaEmail; modNikita = true; }
-                if (nikitaUser.FirstName != "Нікіта") { nikitaUser.FirstName = "Нікіта"; modNikita = true; }
-                if (nikitaUser.LastName != "Жиденко") { nikitaUser.LastName = "Жиденко"; modNikita = true; }
-                if (nikitaUser.Role != TradeStorm.Api.Models.UserRoles.Seller) { nikitaUser.Role = TradeStorm.Api.Models.UserRoles.Seller; modNikita = true; }
-                if (nikitaUser.PhoneNumber != "+380733874585") { nikitaUser.PhoneNumber = "+380733874585"; modNikita = true; }
-                if (nikitaUser.TelegramChatId != 1010562582) { nikitaUser.TelegramChatId = 1010562582; modNikita = true; }
-
-                if (modNikita)
-                {
-                    db.SaveChanges();
-                    Console.WriteLine("👤 Оновлено акаунт автора оголошень Нікіти Жиденка (ID 30: nikitazhidenko@gmail.com).");
+                    if (modified)
+                    {
+                        db.SaveChanges();
+                        Console.WriteLine("👑 Оновлено та закріплено головного системного адміністратора з конфігурації середовища.");
+                    }
                 }
-            }
-
-            // 3. Гарантія: В системі рівно один Admin (тільки ID 1)
-            var otherAdmins = db.Users.Where(u => u.Role == TradeStorm.Api.Models.UserRoles.Admin && u.Id != 1).ToList();
-            if (otherAdmins.Any())
-            {
-                foreach (var oa in otherAdmins)
-                {
-                    oa.Role = TradeStorm.Api.Models.UserRoles.Seller;
-                }
-                db.SaveChanges();
-                Console.WriteLine($"🛡️ Скинуто ролі зайвих адміністраторів: єдиним залишається лише ID 1.");
             }
         }
         catch (Exception ex)

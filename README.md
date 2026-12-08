@@ -335,6 +335,31 @@ bash /opt/loopmarket/update.sh
    ```
 3. Відкрити браузер за адресою: `http://localhost:5000` (або `https://localhost:5001`).
 
+### Керування секретами конфігурації (User Secrets / `.env`):
+Усі конфіденційні ключі винесено за межі коду (шаблон наведено у [appsettings.Example.json](appsettings.Example.json)):
+```bash
+cd TradeStorm.Api
+dotnet user-secrets set "Jwt:Key" "YOUR_STRONG_SECRET_KEY_AT_LEAST_32_CHARS"
+dotnet user-secrets set "Authentication:Google:ClientId" "YOUR_GOOGLE_CLIENT_ID"
+dotnet user-secrets set "Authentication:Google:ClientSecret" "YOUR_GOOGLE_CLIENT_SECRET"
+dotnet user-secrets set "AdminSeed:Email" "admin@example.com"
+dotnet user-secrets set "AdminSeed:Password" "YOUR_STRONG_ADMIN_PASSWORD"
+```
+
+### Запуск інтеграційних тестів:
+```bash
+dotnet test TradeStorm.Api.Tests/TradeStorm.Api.Tests.csproj
+```
+
+---
+
+## 🎓 Відповідність програмі 7-го семестру (Модулі 1 та 2)
+
+| Модуль | Практичні роботи | Реалізація в проєкті |
+|---|---|---|
+| **Модуль 1. Моноліт, API та дані** | Пр. №1–13 | Шари `Controllers → Services → Repositories → DTOs → Models`, EF Core 10 + 18 міграцій, захист від N+1 (`.Include`, `.AsNoTracking`, `.Select`), індекси БД, RFC 7807 `ProblemDetails`, OpenAPI (`/openapi/v1.json`, `/docs.html`), інтеграційні тести (100+ тестів), завантаження файлів, фонова черга `BackgroundTaskQueue`, зовнішні API НБУ та Нової Пошти з тайм-аутами |
+| **Модуль 2. Безпека вебзастосунків** | Пр. №14–24 | `PasswordHasher<User>` (PBKDF2), JWT (HMAC-SHA256) + Refresh Token ротація + відкликання сесії (`/api/users/revoke`), RBAC (`Admin`, `Seller`, `Buyer` + політики), захист від SQLi (параметризований LINQ), XSS (`escapeHtml`, `HttpOnly` cookies, `Content-Security-Policy`), CSRF (`Origin`/`Referer` middleware + `SameSite=Lax`), CORS + HTTPS/HSTS + OWASP заголовки + Rate Limiting, Google OAuth 2.0 (Authorization Code Flow + `state`), User Secrets / `.env`, посилена валідація DTO та захист від overposting/IDOR |
+
 ---
 
 **© 2026 LoopMarket. Усі права захищено.**
