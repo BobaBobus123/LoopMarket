@@ -34,8 +34,8 @@
     <meta name="twitter:title" content="Деталі товару | LoopMarket">
     <meta name="twitter:description" content="Оголошення на маркетплейсі LoopMarket.">
     <meta name="twitter:image" content="/images/loop-ad-banner.svg">
-    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha384-sHL9NAb7lN7rfvG5lfHpm643Xkcjzp4jFvuavGOndn6pjVqS6ny56CAt3nsEVT4H" crossorigin="anonymous" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha384-cxOPjt7s7Iz04uaHJceBmS+qpjv2JkIHNVcuOrM+YHwZOmJGBXI00mdUXEq65HTH" crossorigin="anonymous"></script>
 
 
     <script>
@@ -3633,9 +3633,22 @@
             return stripped ? '+' + stripped : '';
         }
         window.formatPhoneSinglePlus = formatPhoneSinglePlus;
-        window.revealListingPhone = function(btn) {
-            const phone = window._listingSellerPhone;
-            if (!phone || !btn) return;
+        window.revealListingPhone = async function(btn) {
+            if (!btn) return;
+            let phone = window._listingSellerPhone;
+            if (!phone && window._listingSellerId) {
+                btn.disabled = true;
+                try {
+                    const res = await fetch(`/api/users/public/${encodeURIComponent(window._listingSellerId)}/phone`);
+                    if (res.ok) {
+                        const data = await res.json();
+                        phone = formatPhoneSinglePlus(data.phoneNumber);
+                        window._listingSellerPhone = phone;
+                    }
+                } catch (e) {}
+                btn.disabled = false;
+            }
+            if (!phone) return;
             const link = document.createElement('a');
             link.href = 'tel:' + phone;
             link.className = 'btn-contact';
@@ -3731,7 +3744,7 @@
 
             if (headerBtns) {
                 headerBtns.innerHTML = `
-                    <a href="/profile.html" class="nav-pill profile-highlight" title="Мій профіль">${ICONS.user} ${currentUser.name}</a>
+                    <a href="/profile.html" class="nav-pill profile-highlight" title="Мій профіль">${ICONS.user} ${escapeHtml(currentUser.name)}</a>
                     <button class="btn-logout-header" onclick="showLogoutModal()">Вийти</button>
                     <a href="/create.html" class="btn-primary">+ Додати оголошення</a>
                 `;
@@ -4506,7 +4519,7 @@
                 if (actionButtons) {
                     let buttonsHtml = '';
                     const isOwner = Boolean(currentUserId && currentUserId === item.sellerId);
-                    const isAdmin = Boolean((activeUser && activeUser.role === 'Admin') || localStorage.getItem('loopUserRole') === 'Admin');
+                    const isAdmin = Boolean(activeUser && activeUser.role === 'Admin');
 
                     if (item.status === 'Sold') {
                         buttonsHtml += `<div style="padding: 14px; background: rgba(239, 68, 68, 0.1); border: 1.5px solid #ef4444; border-radius: 12px; color: #ef4444; font-weight: 800; text-align: center; margin-bottom: 12px;">${isServiceListing ? 'Надання послуги завершено' : 'Цей товар вже продано'}</div>`;
@@ -4563,11 +4576,10 @@
                             `;
                         }
 
-                        if (item.seller?.phoneNumber) {
-                            window._listingSellerPhone = formatPhoneSinglePlus(item.seller.phoneNumber);
-                            if (window._listingSellerPhone) {
-                                buttonsHtml += `<button type="button" id="btnRevealListingPhone" class="btn-contact" onclick="revealListingPhone(this)">${ICONS.phone} Показати номер телефону</button>`;
-                            }
+                        window._listingSellerId = item.sellerId || item.seller?.id || null;
+                        window._listingSellerPhone = item.seller?.phoneNumber ? formatPhoneSinglePlus(item.seller.phoneNumber) : '';
+                        if (item.seller?.hasPhone || window._listingSellerPhone) {
+                            buttonsHtml += `<button type="button" id="btnRevealListingPhone" class="btn-contact" onclick="revealListingPhone(this)">${ICONS.phone} Показати номер телефону</button>`;
                         }
                         buttonsHtml += `<a href="/messages.html?seller=${item.sellerId}&item=${item.id}" class="btn-chat">${ICONS.chatBtn} Написати ${isServiceListing ? 'майстру' : 'продавцю'}</a>`;
                         buttonsHtml += `<button type="button" onclick="reportListing()" class="btn-report" style="width: 100%; margin-top: 10px; padding: 10px; background: transparent; border: 1.5px dashed rgba(239, 68, 68, 0.4); color: #ef4444; border-radius: 12px; font-weight: 700; font-size: 0.85rem; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px; transition: 0.2s;" onmouseover="this.style.background='rgba(239,68,68,0.08)'" onmouseout="this.style.background='transparent'"><svg class="loop-svg-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg> Поскаржитися на порушення</button>`;

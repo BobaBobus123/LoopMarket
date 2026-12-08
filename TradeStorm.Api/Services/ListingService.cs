@@ -69,7 +69,17 @@ public class ListingService : IListingService
 
     public async Task<Listing> CreateListingAsync(int sellerId, CreateListingDto dto)
     {
-        var video = string.IsNullOrWhiteSpace(dto.VideoUrl) ? null : dto.VideoUrl.Trim();
+        var video = InputSanitizer.SanitizeSafeUrl(dto.VideoUrl, allowRelative: true);
+        var sanitizedImages = dto.ImageUrls?
+            .Select(u => InputSanitizer.SanitizeSafeUrl(u, allowRelative: true))
+            .Where(u => !string.IsNullOrWhiteSpace(u))
+            .Select(u => u!)
+            .ToList();
+        var cleanTitle = InputSanitizer.SanitizePlainText(dto.Title);
+        var cleanDesc = InputSanitizer.SanitizePlainText(dto.Description);
+        var cleanCondition = InputSanitizer.SanitizePlainText(dto.Condition);
+        var cleanLocation = InputSanitizer.SanitizePlainText(dto.Location);
+
         int? assignedBrandId = null;
         if (dto.BrandId.HasValue)
         {
@@ -95,14 +105,14 @@ public class ListingService : IListingService
 
         var listing = new Listing
         {
-            Title = dto.Title.Trim(),
-            Description = dto.Description.Trim(),
+            Title = cleanTitle,
+            Description = cleanDesc,
             Price = dto.Price,
-            ImageUrl = ResolveListingImageUrl(dto.ImageUrls, video, dto.CategoryId, dto.Title),
+            ImageUrl = ResolveListingImageUrl(sanitizedImages, video, dto.CategoryId, cleanTitle),
             VideoUrl = video,
             CategoryId = dto.CategoryId,
-            Condition = dto.Condition,
-            Location = string.IsNullOrWhiteSpace(dto.Location) ? "Не вказано" : dto.Location.Trim(),
+            Condition = string.IsNullOrWhiteSpace(cleanCondition) ? dto.Condition : cleanCondition,
+            Location = string.IsNullOrWhiteSpace(cleanLocation) ? "Не вказано" : cleanLocation,
             IsShippingAvailable = dto.IsShippingAvailable,
             SellerId = sellerId,
             CreatedAt = DateTime.UtcNow,
@@ -126,9 +136,19 @@ public class ListingService : IListingService
             return (false, "Ви не маєте права редагувати чуже оголошення", null);
         }
 
-        var video = dto.VideoUrl != null ? (string.IsNullOrWhiteSpace(dto.VideoUrl) ? null : dto.VideoUrl.Trim()) : listing.VideoUrl;
-        string? nextImageUrl = dto.ImageUrls != null
-            ? ResolveListingImageUrl(dto.ImageUrls, video, dto.CategoryId, dto.Title)
+        var video = dto.VideoUrl != null ? InputSanitizer.SanitizeSafeUrl(dto.VideoUrl, allowRelative: true) : listing.VideoUrl;
+        var cleanTitle = InputSanitizer.SanitizePlainText(dto.Title);
+        var cleanDesc = InputSanitizer.SanitizePlainText(dto.Description);
+        var cleanCondition = InputSanitizer.SanitizePlainText(dto.Condition);
+        var cleanLocation = InputSanitizer.SanitizePlainText(dto.Location);
+        var sanitizedImages = dto.ImageUrls?
+            .Select(u => InputSanitizer.SanitizeSafeUrl(u, allowRelative: true))
+            .Where(u => !string.IsNullOrWhiteSpace(u))
+            .Select(u => u!)
+            .ToList();
+
+        string? nextImageUrl = sanitizedImages != null
+            ? ResolveListingImageUrl(sanitizedImages, video, dto.CategoryId, cleanTitle)
             : listing.ImageUrl;
 
         bool hasExplicitStatus = !string.IsNullOrWhiteSpace(dto.Status);
@@ -145,12 +165,12 @@ public class ListingService : IListingService
             return (false, "MEDIA_REQUIRED:" + ListingMediaHelper.MediaRequiredMessage, null);
         }
 
-        listing.Title = dto.Title.Trim();
-        listing.Description = dto.Description.Trim();
+        listing.Title = cleanTitle;
+        listing.Description = cleanDesc;
         listing.Price = dto.Price;
         listing.CategoryId = dto.CategoryId;
-        listing.Condition = dto.Condition;
-        listing.Location = string.IsNullOrWhiteSpace(dto.Location) ? "Не вказано" : dto.Location.Trim();
+        listing.Condition = string.IsNullOrWhiteSpace(cleanCondition) ? dto.Condition : cleanCondition;
+        listing.Location = string.IsNullOrWhiteSpace(cleanLocation) ? "Не вказано" : cleanLocation;
         listing.IsShippingAvailable = dto.IsShippingAvailable;
         listing.VideoUrl = video;
         listing.ImageUrl = nextImageUrl;

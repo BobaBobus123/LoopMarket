@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.SignalR;
 using Microsoft.EntityFrameworkCore;
 using System.Collections.Concurrent;
@@ -8,6 +9,7 @@ using TradeStorm.Api.Services;
 
 namespace TradeStorm.Api.Hubs;
 
+[Authorize]
 public class ChatHub : Hub
 {
     private readonly AppDbContext _context;
@@ -50,12 +52,13 @@ public class ChatHub : Hub
     public Task RegisterUser(int userId)
     {
         var authUserIdStr = Context.User?.FindFirstValue(ClaimTypes.NameIdentifier);
-        if (int.TryParse(authUserIdStr, out int authUserId) && authUserId != userId)
+        if (!int.TryParse(authUserIdStr, out int authUserId))
         {
-            userId = authUserId;
+            return Task.CompletedTask;
         }
 
-        AddConnection(userId, Context.ConnectionId);
+        // Завжди прив'язуємо з'єднання виключно до автентифікованого ID із JWT-токена (захист від підміни/прослуховування)
+        AddConnection(authUserId, Context.ConnectionId);
         return Task.CompletedTask;
     }
 
@@ -74,10 +77,8 @@ public class ChatHub : Hub
     public async Task SendTyping(string senderIdStr, string receiverIdStr)
     {
         var authUserIdStr = Context.User?.FindFirstValue(ClaimTypes.NameIdentifier);
-        if (!string.IsNullOrEmpty(authUserIdStr))
-        {
-            senderIdStr = authUserIdStr;
-        }
+        if (string.IsNullOrEmpty(authUserIdStr)) return;
+        senderIdStr = authUserIdStr;
 
         if (int.TryParse(receiverIdStr, out int receiverId))
         {
@@ -93,12 +94,14 @@ public class ChatHub : Hub
     {
         try
         {
-            // Якщо користувач автентифікований, беремо його справжній ID з токена для захисту від підміни
+            // Обов'язково беремо ID виключно з автентифікованого JWT-токена (нульова довіра до senderIdStr від клієнта)
             var authUserIdStr = Context.User?.FindFirstValue(ClaimTypes.NameIdentifier);
-            if (!string.IsNullOrEmpty(authUserIdStr))
+            if (string.IsNullOrEmpty(authUserIdStr))
             {
-                senderIdStr = authUserIdStr;
+                await Clients.Caller.SendAsync("ErrorMessage", "Потрібна авторизація для надсилання повідомлень.");
+                return;
             }
+            senderIdStr = authUserIdStr;
 
             if (int.TryParse(senderIdStr, out int senderId) && int.TryParse(receiverIdStr, out int receiverId))
             {

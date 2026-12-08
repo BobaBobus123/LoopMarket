@@ -334,8 +334,8 @@ public class UsersController : ControllerBase
 
         var user = new User
         {
-            FirstName = dto.FirstName.Trim(),
-            LastName = dto.LastName.Trim(),
+            FirstName = InputSanitizer.SanitizePlainText(dto.FirstName),
+            LastName = InputSanitizer.SanitizePlainText(dto.LastName),
             Email = dto.Email.Trim().ToLowerInvariant(),
             PhoneNumber = normalizedPhone,
             Role = UserRoles.Buyer,
@@ -3028,12 +3028,13 @@ public class UsersController : ControllerBase
         var user = await _context.Users.FindAsync(userId);
         if (user == null) return NotFound();
 
-        if (string.IsNullOrWhiteSpace(dto?.AvatarUrl))
+        var safeAvatar = InputSanitizer.SanitizeAvatarUrl(dto?.AvatarUrl);
+        if (string.IsNullOrWhiteSpace(safeAvatar))
         {
-            return BadRequest(new { error = "Аватар не може бути порожнім" });
+            return BadRequest(new { error = "Некоректний формат або небезпечне посилання аватара" });
         }
 
-        user.AvatarUrl = dto.AvatarUrl.Trim();
+        user.AvatarUrl = safeAvatar;
         await _context.SaveChangesAsync();
 
         return Ok(new { message = "Аватар оновлено", avatarUrl = user.AvatarUrl });
@@ -3292,11 +3293,35 @@ public class UsersController : ControllerBase
             role = user.Role,
             avatarUrl = user.AvatarUrl,
             bio = user.Bio,
-            phoneNumber = PhoneNumberHelper.Normalize(user.PhoneNumber),
+            hasPhone = !string.IsNullOrWhiteSpace(user.PhoneNumber),
             isPhoneVerified = user.IsPhoneVerified,
             completedServicesCount = completedServices,
             isPremium = user.Role == UserRoles.Admin || (user.IsPremium && (!user.PremiumUntil.HasValue || user.PremiumUntil.Value > DateTime.UtcNow)),
             premiumPlan = user.PremiumPlan
+        });
+    }
+
+    /// <summary>
+    /// Окремий rate-limited ендпоінт для розкриття номера телефону продавця за явною дією користувача
+    /// </summary>
+    [HttpGet("public/{id}/phone")]
+    [AllowAnonymous]
+    [EnableRateLimiting("PhoneRevealLimit")]
+    public async Task<IActionResult> RevealPublicSellerPhone(int id)
+    {
+        var user = await _context.Users.AsNoTracking().FirstOrDefaultAsync(u => u.Id == id);
+        if (user == null) return NotFound(new { error = "Користувача не знайдено" });
+
+        if (user.Id == 1 || user.Role == UserRoles.Admin)
+        {
+            return Ok(new { hasPhone = false, phoneNumber = (string?)null });
+        }
+
+        var normalized = PhoneNumberHelper.Normalize(user.PhoneNumber);
+        return Ok(new
+        {
+            hasPhone = !string.IsNullOrWhiteSpace(normalized),
+            phoneNumber = string.IsNullOrWhiteSpace(normalized) ? null : normalized
         });
     }
 
@@ -3484,11 +3509,17 @@ public class UsersController : ControllerBase
 
     [HttpGet("{id}/analytics")]
 
-    [AllowAnonymous]
+    [Authorize]
 
     public async Task<IActionResult> GetUserAnalytics(int id)
 
     {
+        var callerIdStr = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        bool isOwner = int.TryParse(callerIdStr, out int callerId) && callerId == id;
+        if (!isOwner && !User.IsInRole(UserRoles.Admin))
+        {
+            return Forbid();
+        }
 
         var userExists = await _context.Users.AsNoTracking().AnyAsync(u => u.Id == id);
 
@@ -3675,16 +3706,21 @@ public class UsersController : ControllerBase
         var user = await _context.Users.FindAsync(userId);
         if (user == null) return NotFound();
 
-        if (!string.IsNullOrWhiteSpace(dto.FirstName)) user.FirstName = dto.FirstName.Trim();
-        if (dto.LastName != null) user.LastName = dto.LastName.Trim();
+        if (!string.IsNullOrWhiteSpace(dto.FirstName)) user.FirstName = InputSanitizer.SanitizePlainText(dto.FirstName);
+        if (dto.LastName != null) user.LastName = InputSanitizer.SanitizePlainText(dto.LastName);
         if (!string.IsNullOrWhiteSpace(dto.PhoneNumber)) user.PhoneNumber = PhoneNumberHelper.Normalize(dto.PhoneNumber);
-        if (dto.Bio != null) user.Bio = dto.Bio.Trim();
+        if (dto.Bio != null) user.Bio = InputSanitizer.SanitizePlainText(dto.Bio);
         if (dto.ReceiveTelegramNotifications.HasValue) user.ReceiveTelegramNotifications = (user.TelegramChatId != 0) && dto.ReceiveTelegramNotifications.Value;
 
-        // Never wipe out avatar if dto.AvatarUrl is null or empty. Only update if explicit non-empty string is sent.
+        // Never wipe out avatar if dto.AvatarUrl is null or empty. Only update if explicit safe URL/base64 image is sent.
         if (!string.IsNullOrWhiteSpace(dto.AvatarUrl))
         {
-            user.AvatarUrl = dto.AvatarUrl.Trim();
+            var safeAvatar = InputSanitizer.SanitizeAvatarUrl(dto.AvatarUrl);
+            if (safeAvatar == null)
+            {
+                return BadRequest(new { error = "Некоректний формат або небезпечне посилання аватара." });
+            }
+            user.AvatarUrl = safeAvatar;
         }
 
         await _context.SaveChangesAsync();

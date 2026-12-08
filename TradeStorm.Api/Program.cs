@@ -298,6 +298,17 @@ builder.Services.AddRateLimiter(options =>
                 QueueLimit = 2
             }));
 
+    // Обмеження для перегляду номерів телефонів продавців (захист від масового збору контактів)
+    options.AddPolicy("PhoneRevealLimit", httpContext =>
+        RateLimitPartition.GetFixedWindowLimiter(
+            httpContext.User.FindFirstValue(ClaimTypes.NameIdentifier) ?? ResolveClientIp(httpContext),
+            _ => new FixedWindowRateLimiterOptions
+            {
+                PermitLimit = isTestEnvironment ? 5000 : 15,
+                Window = TimeSpan.FromMinutes(1),
+                QueueLimit = 0
+            }));
+
     // Глобальне обмеження для захисту від DDoS та скрапінгу (300 запитів на хвилину на IP)
     options.AddPolicy("GlobalApiLimit", httpContext =>
         RateLimitPartition.GetSlidingWindowLimiter(
@@ -425,17 +436,10 @@ builder.Services.AddAuthentication(options =>
             else if (string.IsNullOrEmpty(context.Token))
             {
                 // Захищений доступ через HttpOnly Cookie для веб-браузерів (захист від XSS-крадіжки токенів)
+                // Query-параметр ?token= для REST API вимкнено, щоб JWT не потрапляв у логи серверів/проксі
                 if (context.Request.Cookies.TryGetValue("loopToken", out var cookieToken) && !string.IsNullOrEmpty(cookieToken))
                 {
                     context.Token = cookieToken;
-                }
-                else if (context.Request.Cookies.TryGetValue("loop_admin_session", out var adminCookieToken) && !string.IsNullOrEmpty(adminCookieToken))
-                {
-                    context.Token = adminCookieToken;
-                }
-                else if (context.Request.Query.TryGetValue("token", out var qToken) && !string.IsNullOrEmpty(qToken))
-                {
-                    context.Token = qToken;
                 }
             }
             return Task.CompletedTask;
@@ -567,7 +571,13 @@ app.Use(async (context, next) =>
     context.Response.Headers["X-XSS-Protection"] = "1; mode=block";
     context.Response.Headers["Permissions-Policy"] = "camera=(), microphone=(), geolocation=()";
     context.Response.Headers["Content-Security-Policy"] =
-        "default-src 'self' https: data: blob: 'unsafe-inline' 'unsafe-eval'; " +
+        "default-src 'self'; " +
+        "script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://unpkg.com https://www.googletagmanager.com; " +
+        "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://unpkg.com; " +
+        "font-src 'self' https://fonts.gstatic.com data:; " +
+        "img-src 'self' https: data: blob:; " +
+        "media-src 'self' https: blob:; " +
+        "frame-src 'self' https://www.youtube.com https://www.youtube-nocookie.com https://player.vimeo.com; " +
         "connect-src 'self' https: wss: ws:; " +
         "frame-ancestors 'none'; base-uri 'self'; object-src 'none';";
     if (context.Request.IsHttps || (context.Request.Headers.TryGetValue("X-Forwarded-Proto", out var proto) && proto == "https"))
@@ -641,6 +651,41 @@ app.UseResponseCompression();
 
 // SEO & SSR OpenGraph: Динамічні мета-теги для соцмереж, sitemap.xml та robots.txt
 app.UseMiddleware<TradeStorm.Api.Services.SeoMiddleware>();
+
+// Серверний контроль доступу до admin.html (захист від перегляду інтерфейсу адмін-панелі неавторизованими або звичайними користувачами)
+app.Use(async (context, next) =>
+{
+    var reqPath = context.Request.Path.Value ?? string.Empty;
+    if (reqPath.Equals("/admin.html", StringComparison.OrdinalIgnoreCase) ||
+        reqPath.Equals("/admin", StringComparison.OrdinalIgnoreCase) ||
+        reqPath.Equals("/admin/", StringComparison.OrdinalIgnoreCase))
+    {
+        var authResult = await Microsoft.AspNetCore.Authentication.AuthenticationHttpContextExtensions.AuthenticateAsync(
+            context, JwtBearerDefaults.AuthenticationScheme);
+        var isAdmin = authResult.Succeeded &&
+                      authResult.Principal?.IsInRole(TradeStorm.Api.Models.UserRoles.Admin) == true;
+
+        context.Response.Headers["Cache-Control"] = "no-store, no-cache, must-revalidate";
+        context.Response.Headers["Pragma"] = "no-cache";
+
+        if (!isAdmin)
+        {
+            var accept = context.Request.Headers.Accept.ToString();
+            if (accept.Contains("text/html", StringComparison.OrdinalIgnoreCase))
+            {
+                context.Response.Redirect("/login.html?returnUrl=%2Fadmin.html&error=no_admin_rights");
+                return;
+            }
+            context.Response.StatusCode = authResult.Succeeded
+                ? StatusCodes.Status403Forbidden
+                : StatusCodes.Status401Unauthorized;
+            await context.Response.WriteAsJsonAsync(new { error = "Доступ заборонено: потрібні права адміністратора." });
+            return;
+        }
+    }
+
+    await next();
+});
 
 app.UseDefaultFiles();
 app.UseStaticFiles(new StaticFileOptions

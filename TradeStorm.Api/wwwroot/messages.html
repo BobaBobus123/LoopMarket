@@ -167,7 +167,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Manrope:wght@600;700;800&subset=cyrillic,cyrillic-ext&display=swap" rel="stylesheet">
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/7.0.5/signalr.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/7.0.5/signalr.min.js" integrity="sha384-s8+CNpBuEeVEfTVqWZOkbtyTlUIgveOeQBMAJvBBl3XZTo5T1kpo9dp/JR93eT6V" crossorigin="anonymous"></script>
     <script src="/js/loop-icons.js?v=1.0"></script>
 
     <style>
@@ -4151,14 +4151,15 @@
 
         function renderMessagesNotifItem(n) {
             const isUnread = !n.isRead;
+            const safeLink = (typeof window.loopSafeUrl === 'function') ? window.loopSafeUrl(n.link || '#', '#') : ((n.link && String(n.link).startsWith('/') && !String(n.link).startsWith('//')) ? n.link : '#');
             return `
-                <a href="${n.link || '#'}" class="notif-item ${isUnread ? 'unread' : ''}" style="display: block; padding: 12px 16px; border-bottom: 1px solid var(--border-color); text-decoration: none; color: var(--text-main); background: ${isUnread ? 'rgba(16, 185, 129, 0.08)' : 'transparent'}; transition: 0.15s;">
+                <a href="${escapeHtml(safeLink)}" class="notif-item ${isUnread ? 'unread' : ''}" style="display: block; padding: 12px 16px; border-bottom: 1px solid var(--border-color); text-decoration: none; color: var(--text-main); background: ${isUnread ? 'rgba(16, 185, 129, 0.08)' : 'transparent'}; transition: 0.15s;">
                     <div style="font-weight: 800; font-size: 0.88rem; margin-bottom: 3px; display: flex; justify-content: space-between; align-items: center;">
-                        <span>${n.title}</span>
+                        <span>${escapeHtml(n.title)}</span>
                         ${isUnread ? '<span style="width: 8px; height: 8px; background: #10b981; border-radius: 50%; display: inline-block;"></span>' : ''}
                     </div>
-                    <div style="font-size: 0.8rem; color: var(--text-muted); line-height: 1.35;">${n.message}</div>
-                    ${n.createdAt ? `<div style="font-size: 0.72rem; color: var(--text-muted); margin-top: 5px;">${new Date(n.createdAt).toLocaleString('uk-UA', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })}</div>` : ''}
+                    <div style="font-size: 0.8rem; color: var(--text-muted); line-height: 1.35;">${escapeHtml(n.message)}</div>
+                    ${n.createdAt ? `<div style="font-size: 0.72rem; color: var(--text-muted); margin-top: 5px;">${escapeHtml(new Date(n.createdAt).toLocaleString('uk-UA', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }))}</div>` : ''}
                 </a>
             `;
         }

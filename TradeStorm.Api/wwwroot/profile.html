@@ -5650,7 +5650,7 @@
                                 ${item.status === 'Draft' ? '<span style="position:absolute; top:10px; left:10px; z-index:4; background:rgba(245,158,11,0.94); color:#fff; font-size:0.72rem; font-weight:800; padding:4px 9px; border-radius:8px; box-shadow:0 2px 8px rgba(0,0,0,0.28); display:inline-flex; align-items:center; gap:4px;">' + (window.LoopIcons ? LoopIcons.svg('edit', 12) + ' ' : '') + 'Чернетка • додайте фото</span>' : ''}
                             </div>
                             <div class="card-content">
-                                <div class="card-title">${item.title}</div>
+                                <div class="card-title">${escapeHtml(item.title)}</div>
                                 <div class="card-price">${item.price} ₴</div>
                                 <div class="card-actions">
                                     <a href="/edit.html?id=${item.code || item.id}" class="btn-edit">${ICONS.edit} ${item.status === 'Draft' ? 'Додати фото' : 'Змінити'}</a>
@@ -6834,7 +6834,9 @@
         async function loadSellerAnalytics() {
             if (!currentUserId) return;
             try {
-                const res = await fetch(`/api/users/${currentUserId}/analytics`);
+                const res = await fetch(`/api/users/${currentUserId}/analytics`, {
+                    headers: token ? { 'Authorization': `Bearer ${token}` } : {}
+                });
                 if (!res.ok) throw new Error("Помилка завантаження аналітики");
                 const data = await res.json();
 

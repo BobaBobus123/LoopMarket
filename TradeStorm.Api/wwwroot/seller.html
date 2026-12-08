@@ -1129,15 +1129,18 @@
                 `;
                 return;
             }
-            listContainer.innerHTML = notifs.map(n => `
-                <a href="${n.link || '#'}" class="notif-item ${n.isRead ? '' : 'unread'}">
+            listContainer.innerHTML = notifs.map(n => {
+                const safeLink = (typeof window.loopSafeUrl === 'function') ? window.loopSafeUrl(n.link || '#', '#') : ((n.link && String(n.link).startsWith('/') && !String(n.link).startsWith('//')) ? n.link : '#');
+                return `
+                <a href="${escapeHtml(safeLink)}" class="notif-item ${n.isRead ? '' : 'unread'}">
                     <span>${ICONS.chat}</span>
                     <div>
-                        <b>${n.title}</b>
-                        <p style="font-size: 0.8rem; color: var(--text-muted);">${n.message}</p>
+                        <b>${escapeHtml(n.title)}</b>
+                        <p style="font-size: 0.8rem; color: var(--text-muted);">${escapeHtml(n.message)}</p>
                     </div>
                 </a>
-            `).join('');
+                `;
+            }).join('');
         }
 
         async function clearNotifications() {
@@ -1295,23 +1298,37 @@
                 const savedAvatar = localStorage.getItem(`userAvatar_${targetSellerId}`) || (sellerInfo ? sellerInfo.avatarUrl : null);
                 const avatarEl = document.getElementById('sellerAvatar');
                 if (avatarEl) {
-                    if (savedAvatar && typeof savedAvatar === 'string' && savedAvatar.trim()) {
-                        avatarEl.innerHTML = `<img src="${savedAvatar}" alt="${fullName}" style="width:100%; height:100%; object-fit:cover; border-radius:inherit;" onerror="this.remove(); document.getElementById('sellerAvatar').innerText='${sInitials}';">`;
+                    const safeAvatar = (typeof window.loopSafeImageUrl === 'function')
+                        ? window.loopSafeImageUrl(savedAvatar, '')
+                        : (savedAvatar && (/^(\/(?!\/)|https?:\/\/|data:image\/(jpeg|jpg|png|webp|gif);base64,)/i.test(String(savedAvatar).trim())) ? String(savedAvatar).trim() : '');
+                    avatarEl.textContent = '';
+                    if (safeAvatar) {
+                        const img = document.createElement('img');
+                        img.src = safeAvatar;
+                        img.alt = fullName;
+                        img.style.cssText = 'width:100%; height:100%; object-fit:cover; border-radius:inherit;';
+                        img.addEventListener('error', () => {
+                            img.remove();
+                            avatarEl.textContent = sInitials;
+                        });
+                        avatarEl.appendChild(img);
                     } else {
-                        avatarEl.innerText = sInitials;
+                        avatarEl.textContent = sInitials;
                     }
                 }
 
-                // Кнопка дзвінка
-                const rawPhone = sellerInfo ? (sellerInfo.phoneNumber || (sellerListings[0] && sellerListings[0].seller ? sellerListings[0].seller.phoneNumber : null)) : null;
-                const normalizedPhone = formatPhoneSinglePlus(rawPhone);
+                // Кнопка дзвінка (розкривається через окремий rate-limited API по кліку)
+                const hasSellerPhone = Boolean(
+                    (sellerInfo && (sellerInfo.hasPhone || sellerInfo.phoneNumber)) ||
+                    (sellerListings[0] && sellerListings[0].seller && (sellerListings[0].seller.hasPhone || sellerListings[0].seller.phoneNumber))
+                );
+                window._sellerProfileId = targetSellerId;
+                window._sellerProfilePhone = sellerInfo?.phoneNumber ? formatPhoneSinglePlus(sellerInfo.phoneNumber) : '';
                 const contactBtn = document.getElementById('sellerContactBtn');
                 if (contactBtn) {
-                    if (normalizedPhone) {
-                        window._sellerProfilePhone = normalizedPhone;
+                    if (hasSellerPhone) {
                         contactBtn.innerHTML = `<button type="button" id="btnRevealSellerPhone" class="contact-btn" style="cursor:pointer;" onclick="revealSellerProfilePhone(this)">${ICONS.phone} Показати номер телефону</button>`;
                     } else {
-                        window._sellerProfilePhone = '';
                         contactBtn.innerHTML = '';
                     }
                 }
@@ -1369,9 +1386,22 @@
             const stripped = str.replace(/^\++/, '');
             return stripped ? '+' + stripped : '';
         }
-        window.revealSellerProfilePhone = function(btn) {
-            const phone = window._sellerProfilePhone;
-            if (!phone || !btn) return;
+        window.revealSellerProfilePhone = async function(btn) {
+            if (!btn) return;
+            let phone = window._sellerProfilePhone;
+            if (!phone && window._sellerProfileId) {
+                btn.disabled = true;
+                try {
+                    const res = await fetch(`/api/users/public/${encodeURIComponent(window._sellerProfileId)}/phone`);
+                    if (res.ok) {
+                        const data = await res.json();
+                        phone = formatPhoneSinglePlus(data.phoneNumber);
+                        window._sellerProfilePhone = phone;
+                    }
+                } catch (e) {}
+                btn.disabled = false;
+            }
+            if (!phone) return;
             const link = document.createElement('a');
             link.href = 'tel:' + phone;
             link.className = 'contact-btn';

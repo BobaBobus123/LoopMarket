@@ -96,7 +96,13 @@ public class PhoneAndMessagesTests : IClassFixture<CustomWebApplicationFactory>
         var pubRes = await client.GetAsync($"/api/users/public/{userId}");
         Assert.Equal(HttpStatusCode.OK, pubRes.StatusCode);
         var pubJson = await pubRes.Content.ReadFromJsonAsync<JsonElement>();
-        var pubPhone = pubJson.GetProperty("phoneNumber").GetString();
+        Assert.False(pubJson.TryGetProperty("phoneNumber", out _), "Public profile must not expose raw phoneNumber");
+        Assert.True(pubJson.GetProperty("hasPhone").GetBoolean());
+
+        var revealRes = await client.GetAsync($"/api/users/public/{userId}/phone");
+        Assert.Equal(HttpStatusCode.OK, revealRes.StatusCode);
+        var revealJson = await revealRes.Content.ReadFromJsonAsync<JsonElement>();
+        var pubPhone = revealJson.GetProperty("phoneNumber").GetString();
         Assert.Equal(normalizedPhone, pubPhone);
     }
 

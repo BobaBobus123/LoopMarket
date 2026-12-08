@@ -7,52 +7,33 @@
     <script>
         (function() {
             try {
-                let token = localStorage.getItem('loopToken') || localStorage.getItem('token') || sessionStorage.getItem('loopToken');
-                if (!token) {
-                    const cookieMatch = document.cookie.match(/(?:^|;\s*)loop_admin_session=([^;]+)/);
-                    if (cookieMatch) {
-                        token = decodeURIComponent(cookieMatch[1]);
-                        try { localStorage.setItem('loopToken', token); } catch(e) {}
-                    }
-                }
-
-                let role = localStorage.getItem('loopUserRole');
-                if ((!role || role === 'null') && token) {
-                    try {
-                        const parts = token.split('.');
-                        if (parts.length === 3) {
-                            const payload = JSON.parse(atob(parts[1].replace(/-/g, '+').replace(/_/g, '/')));
-                            role = payload.role || payload["http://schemas.microsoft.com/ws/2008/06/identity/claims/role"] || payload["role"];
-                            if (role) localStorage.setItem('loopUserRole', role);
-                        }
-                    } catch(e) {}
-                }
-
+                const token = localStorage.getItem('loopToken') || localStorage.getItem('token') || sessionStorage.getItem('loopToken');
                 if (!token) {
                     window.location.replace('/login.html?returnUrl=' + encodeURIComponent(window.location.pathname + window.location.search));
                     return;
                 }
 
-                const isAllowed = role === 'Admin' || role === 'Operator' || role === 'SuperAdmin';
-                if (!isAllowed) {
-                    try {
-                        const parts = token.split('.');
-                        const p = JSON.parse(atob(parts[1].replace(/-/g, '+').replace(/_/g, '/')));
-                        const r = p.role || p["http://schemas.microsoft.com/ws/2008/06/identity/claims/role"];
-                        if (r === 'Admin' || r === 'Operator') {
-                            localStorage.setItem('loopUserRole', r);
-                            document.documentElement.classList.add('admin-authorized');
-                            return;
-                        }
-                    } catch(e) {}
+                const parts = token.split('.');
+                if (parts.length !== 3) {
+                    window.location.replace('/login.html?error=no_admin_rights');
+                    return;
+                }
+
+                const base64 = parts[1].replace(/-/g, '+').replace(/_/g, '/');
+                const padded = base64 + '='.repeat((4 - (base64.length % 4)) % 4);
+                const payload = JSON.parse(atob(padded));
+                const role = payload.role || payload["http://schemas.microsoft.com/ws/2008/06/identity/claims/role"];
+                const exp = Number(payload.exp || 0);
+
+                if (role !== 'Admin' || (exp > 0 && exp * 1000 < Date.now())) {
                     window.location.replace('/login.html?error=no_admin_rights');
                     return;
                 }
 
                 document.documentElement.classList.add('admin-authorized');
             } catch(e) {
-                console.error('Admin auth check error:', e);
-                document.documentElement.classList.add('admin-authorized');
+                console.error('Admin auth check failed (fail-closed):', e);
+                window.location.replace('/login.html?returnUrl=' + encodeURIComponent(window.location.pathname + window.location.search) + '&error=no_admin_rights');
             }
         })();
     </script>
@@ -3161,15 +3142,7 @@
         let userRole = null;
 
         function getAdminToken() {
-            let t = localStorage.getItem('loopToken') || localStorage.getItem('token') || sessionStorage.getItem('loopToken') || sessionStorage.getItem('token');
-            if (!t) {
-                const m = document.cookie.match(/(?:^|;\s*)loop_admin_session=([^;]+)/);
-                if (m) {
-                    t = decodeURIComponent(m[1]);
-                    try { localStorage.setItem('loopToken', t); } catch (e) {}
-                }
-            }
-            return t;
+            return localStorage.getItem('loopToken') || localStorage.getItem('token') || sessionStorage.getItem('loopToken') || sessionStorage.getItem('token') || '';
         }
 
         function showAdminToast(message, type = 'success') {
@@ -3474,7 +3447,7 @@
                             <div style="display: flex; gap: 6px;">
                                 <button type="button" class="btn-action neutral" style="font-size: 0.74rem; padding: 4px 8px;" onclick="openUserProfile360(${u.userId})">🔍 Досьє 360°</button>
                                 <button type="button" class="btn-action primary" style="font-size: 0.74rem; padding: 4px 8px;" onclick="openSupportChatForUser(${u.userId})">💬 Чат</button>
-                                ${!u.isBanned ? `<button type="button" class="btn-action danger" style="font-size: 0.74rem; padding: 4px 8px;" onclick="banFraudsterFromRadar(${u.userId}, '${escapeHtml(u.name)}')">🚫 Бан</button>` : ''}
+                                ${!u.isBanned ? `<button type="button" class="btn-action danger" style="font-size: 0.74rem; padding: 4px 8px;" data-user-name="${escapeHtml(u.name)}" onclick="banFraudsterFromRadar(${Number(u.userId)}, this.dataset.userName)">🚫 Бан</button>` : ''}
                             </div>
                         </div>
                     `).join('')}
@@ -3685,7 +3658,7 @@
                             <button class="btn-action primary" onclick="openSupportChatForUser(${c.reporterId})" title="Відкрити живий чат підтримки з автором">
                                 ${LoopIcons.svg('chat', { size: 14 })} Чат з клієнтом
                             </button>
-                            <button class="btn-action primary" onclick="openReplyModal(${c.id}, '${escapeHtml(c.reporterName || c.reporterEmail || 'Користувач')}', '${escapeHtml(c.reason)}')">
+                            <button class="btn-action primary" data-reporter="${escapeHtml(c.reporterName || c.reporterEmail || 'Користувач')}" data-reason="${escapeHtml(c.reason)}" onclick="openReplyModal(${Number(c.id)}, this.dataset.reporter, this.dataset.reason)">
                                 ${LoopIcons.svg('chat', { size: 14 })} Відповісти в системі
                             </button>
                             <button class="btn-action neutral" onclick="openUserProfile360(${c.targetUserId})" title="Відкрити досьє 360° підозрюваного">
@@ -3697,7 +3670,7 @@
                                 </button>
                             ` : ''}
                             ${isPending ? `
-                                <button class="btn-action danger" onclick="banFraudsterFromComplaint(${c.id}, ${c.targetUserId}, '${escapeHtml(c.targetUserName)}')">
+                                <button class="btn-action danger" data-target-name="${escapeHtml(c.targetUserName)}" onclick="banFraudsterFromComplaint(${Number(c.id)}, ${Number(c.targetUserId)}, this.dataset.targetName)">
                                     ${LoopIcons.svg('ban', { size: 14 })} Заблокувати
                                 </button>
                                 <button class="btn-action success" onclick="resolveComplaint(${c.id})">
@@ -3906,10 +3879,10 @@
                 <button type="button" class="btn-action primary" onclick="closeUserProfile360(); openSupportChatForUser(${u.id});">
                     💬 Чат підтримки
                 </button>
-                <button type="button" class="btn-action ${u.isBanned ? 'success' : 'danger'}" onclick="toggleBanFromDossier(${u.id}, ${!u.isBanned}, '${escapeHtml(u.name)}')">
+                <button type="button" class="btn-action ${u.isBanned ? 'success' : 'danger'}" data-user-name="${escapeHtml(u.name)}" onclick="toggleBanFromDossier(${Number(u.id)}, ${!u.isBanned}, this.dataset.userName)">
                     ${u.isBanned ? '🔓 Розблокувати' : '🚫 Заблокувати'}
                 </button>
-                <button type="button" class="btn-action neutral" onclick="closeUserProfile360(); openResetPasswordModal(${u.id}, '${escapeHtml(u.name)}');">
+                <button type="button" class="btn-action neutral" data-user-name="${escapeHtml(u.name)}" onclick="closeUserProfile360(); openResetPasswordModal(${Number(u.id)}, this.dataset.userName);">
                     🔑 Змінити пароль
                 </button>
             `;
@@ -4211,7 +4184,7 @@
                                 statusBadge}
                         </td>
                         <td>
-                            <button type="button" class="btn-action primary" onclick="openUserListingsModal(${u.id}, '${escapeHtml(u.firstName)} ${escapeHtml(u.lastName)}', '${escapeHtml(u.email)}')" title="Переглянути всі оголошення користувача" style="padding: 3px 9px; font-weight: 800; font-size: 0.78rem; border-radius: 8px; display: inline-flex; align-items: center; gap: 4px;">
+                            <button type="button" class="btn-action primary" data-full-name="${escapeHtml(u.firstName)} ${escapeHtml(u.lastName)}" data-email="${escapeHtml(u.email)}" onclick="openUserListingsModal(${Number(u.id)}, this.dataset.fullName, this.dataset.email)" title="Переглянути всі оголошення користувача" style="padding: 3px 9px; font-weight: 800; font-size: 0.78rem; border-radius: 8px; display: inline-flex; align-items: center; gap: 4px;">
                                 ${LoopIcons.svg('package', { size: 13 })} ${u.listingCount ?? 0} шт.
                             </button>
                         </td>
@@ -4219,16 +4192,16 @@
                             <button class="btn-action neutral" onclick="openUserProfile360(${u.id})" title="Досьє 360° та аналітика безпеки">
                                 ${LoopIcons.svg('search', { size: 14 })}
                             </button>
-                            <button class="btn-action ${u.isPremium ? 'warning' : 'neutral'}" onclick="openAdminProModal(${u.id}, '${escapeHtml(u.firstName)} ${escapeHtml(u.lastName)}', '${escapeHtml(u.email)}', ${!!u.isPremium}, '${escapeHtml(u.premiumPlan || 'pro_monthly')}', '${u.premiumUntil || ''}')" title="Керування підпискою PRO (надати або зняти)" style="padding: 4px 8px; font-weight: 800; font-size: 0.75rem; border-radius: 8px; color: ${u.isPremium ? '#d97706' : 'var(--text-main)'};">
+                            <button class="btn-action ${u.isPremium ? 'warning' : 'neutral'}" data-full-name="${escapeHtml(u.firstName)} ${escapeHtml(u.lastName)}" data-email="${escapeHtml(u.email)}" data-plan="${escapeHtml(u.premiumPlan || 'pro_monthly')}" data-until="${escapeHtml(u.premiumUntil || '')}" onclick="openAdminProModal(${Number(u.id)}, this.dataset.fullName, this.dataset.email, ${!!u.isPremium}, this.dataset.plan, this.dataset.until)" title="Керування підпискою PRO (надати або зняти)" style="padding: 4px 8px; font-weight: 800; font-size: 0.75rem; border-radius: 8px; color: ${u.isPremium ? '#d97706' : 'var(--text-main)'};">
                                 ${u.isPremium ? ((u.premiumPlan === 'brand_annual' || u.premiumPlan === 'brand') ? LoopIcons.svg('gem', { size: 13 }) + ' VIP' : (u.premiumPlan === 'vip_lifetime' ? LoopIcons.svg('sparkles', { size: 13 }) + ' VIP' : LoopIcons.svg('crown', { size: 13 }) + ' PRO')) : LoopIcons.svg('crown', { size: 13 }) + ' PRO'}
                             </button>
-                            <button class="btn-action primary" onclick="openUserListingsModal(${u.id}, '${escapeHtml(u.firstName)} ${escapeHtml(u.lastName)}', '${escapeHtml(u.email)}')" title="Переглянути оголошення користувача">
+                            <button class="btn-action primary" data-full-name="${escapeHtml(u.firstName)} ${escapeHtml(u.lastName)}" data-email="${escapeHtml(u.email)}" onclick="openUserListingsModal(${Number(u.id)}, this.dataset.fullName, this.dataset.email)" title="Переглянути оголошення користувача">
                                 ${LoopIcons.svg('package', { size: 14 })}
                             </button>
-                            <button class="btn-action primary" onclick="openSendNotificationModal(${u.id}, '${escapeHtml(u.firstName)} ${escapeHtml(u.lastName)}')" title="Надіслати сповіщення на акаунт">
+                            <button class="btn-action primary" data-full-name="${escapeHtml(u.firstName)} ${escapeHtml(u.lastName)}" onclick="openSendNotificationModal(${Number(u.id)}, this.dataset.fullName)" title="Надіслати сповіщення на акаунт">
                                 ${LoopIcons.svg('bell', { size: 14 })}
                             </button>
-                            <button class="btn-action neutral" onclick="openResetPasswordModal(${u.id}, '${escapeHtml(u.email)}')" title="Скинути пароль">
+                            <button class="btn-action neutral" data-email="${escapeHtml(u.email)}" onclick="openResetPasswordModal(${Number(u.id)}, this.dataset.email)" title="Скинути пароль">
                                 ${LoopIcons.svg('key', { size: 14 })}
                             </button>
                             <button class="btn-action neutral" onclick="openEditUserModal(${u.id})" title="Редагувати профіль">
@@ -4242,11 +4215,11 @@
                                 <span title="Головний адмін не може бути видалений" style="display: inline-flex; align-items:center; padding: 4px 8px; font-size: 0.85rem; color: var(--text-muted); cursor: not-allowed;">${LoopIcons.svg('lock', { size: 14 })}</span>
                             ` : `
                                 ${isBanned ? `
-                                    <button class="btn-action success" onclick="toggleBanUser(${u.id}, false, '${escapeHtml(u.firstName)}')">
+                                    <button class="btn-action success" data-first-name="${escapeHtml(u.firstName)}" onclick="toggleBanUser(${Number(u.id)}, false, this.dataset.firstName)">
                                         ${LoopIcons.svg('unlock', { size: 13 })} Розбан
                                     </button>
                                 ` : `
-                                    <button class="btn-action danger" onclick="toggleBanUser(${u.id}, true, '${escapeHtml(u.firstName)}')">
+                                    <button class="btn-action danger" data-first-name="${escapeHtml(u.firstName)}" onclick="toggleBanUser(${Number(u.id)}, true, this.dataset.firstName)">
                                         ${LoopIcons.svg('ban', { size: 13 })} Бан
                                     </button>
                                 `}
@@ -4641,7 +4614,7 @@
                             <button type="button" class="btn-action primary" onclick="openAdminEditListingModal(${l.id})" title="Редагувати оголошення в адмінці">
                                 ${LoopIcons.svg('pencil', { size: 14 })}
                             </button>
-                            <button class="btn-action danger" onclick="deleteFraudListing(${l.id}, '${escapeHtml(l.title)}')" title="Видалити">
+                            <button class="btn-action danger" data-listing-title="${escapeHtml(l.title)}" onclick="deleteFraudListing(${Number(l.id)}, this.dataset.listingTitle)" title="Видалити">
                                 ${LoopIcons.svg('trash', { size: 14 })}
                             </button>
                         </td>
@@ -5861,8 +5834,8 @@ async function loadAnnouncementsList() {
                         <td style="font-weight:700; color:var(--text-muted);">#${cat.id}</td>
                         <td><span style="display:inline-flex;align-items:center;gap:6px;">${LoopIcons.fromCategory(cat.icon, cat.name, { size: 16 })}<b>${escapeHtml(LoopIcons.stripEmojis(cat.name))}</b></span></td>
                         <td style="text-align:right;">
-                            <button class="btn-action primary" style="display:inline-flex;align-items:center;gap:5px;" onclick="editCategoryPrompt(${cat.id}, '${escapeHtml(cat.name)}')">${LoopIcons.svg('pencil', { size: 13 })} Змінити</button>
-                            <button class="btn-action danger" style="display:inline-flex;align-items:center;justify-content:center;" onclick="deleteCategoryPrompt(${cat.id}, '${escapeHtml(cat.name)}')">${LoopIcons.svg('trash', { size: 14 })}</button>
+                            <button class="btn-action primary" style="display:inline-flex;align-items:center;gap:5px;" data-cat-name="${escapeHtml(cat.name)}" onclick="editCategoryPrompt(${Number(cat.id)}, this.dataset.catName)">${LoopIcons.svg('pencil', { size: 13 })} Змінити</button>
+                            <button class="btn-action danger" style="display:inline-flex;align-items:center;justify-content:center;" data-cat-name="${escapeHtml(cat.name)}" onclick="deleteCategoryPrompt(${Number(cat.id)}, this.dataset.catName)">${LoopIcons.svg('trash', { size: 14 })}</button>
                         </td>
                     </tr>
                 `).join('');
@@ -5982,9 +5955,10 @@ async function loadAnnouncementsList() {
         // ==================== CSV EXPORT FUNCTION ====================
         async function downloadCsv(type) {
             try {
-                const curToken = localStorage.getItem('loopToken') || localStorage.getItem('token') || token;
-                const res = await fetch(`/api/admin/export/${type}?token=${encodeURIComponent(curToken || '')}`, {
-                    headers: curToken ? { 'Authorization': 'Bearer ' + curToken } : {}
+                const curToken = getAdminToken() || token;
+                const res = await fetch(`/api/admin/export/${encodeURIComponent(type)}`, {
+                    headers: curToken ? { 'Authorization': 'Bearer ' + curToken } : {},
+                    credentials: 'same-origin'
                 });
                 if (!res.ok) {
                     if (window.LoopToast) LoopToast.error(`Помилка експорту (${res.status}): перевірте права адміністратора`);

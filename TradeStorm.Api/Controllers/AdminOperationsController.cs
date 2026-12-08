@@ -264,15 +264,15 @@ public class AdminOperationsController : ControllerBase
 
         var banner = new SiteAnnouncement
         {
-            Title = (dto.Title ?? string.Empty).Trim(),
-            Message = resolvedMessage,
+            Title = InputSanitizer.SanitizePlainText(dto.Title),
+            Message = InputSanitizer.SanitizePlainText(resolvedMessage),
             Type = type,
             TargetPage = targetPage,
             Placement = placement,
             ExpiresAt = expiresAt,
-            ActionText = string.IsNullOrWhiteSpace(dto.ActionText) ? null : dto.ActionText.Trim(),
-            ActionUrl = string.IsNullOrWhiteSpace(dto.ActionUrl) ? null : dto.ActionUrl.Trim(),
-            ImageUrl = string.IsNullOrWhiteSpace(dto.ImageUrl) ? null : dto.ImageUrl.Trim(),
+            ActionText = string.IsNullOrWhiteSpace(dto.ActionText) ? null : InputSanitizer.SanitizePlainText(dto.ActionText),
+            ActionUrl = InputSanitizer.SanitizeSafeUrl(dto.ActionUrl, allowRelative: true),
+            ImageUrl = InputSanitizer.SanitizeSafeUrl(dto.ImageUrl, allowRelative: true),
             IsActive = placement != "hidden" && dto.IsActive,
             CreatedAt = now
         };

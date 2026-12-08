@@ -161,7 +161,7 @@ public class ListingRepository : Repository<Listing>, IListingRepository
                 l.seller.firstName,
                 l.seller.lastName,
                 l.seller.avatarUrl,
-                phoneNumber = TradeStorm.Api.Services.PhoneNumberHelper.Normalize(l.seller.phoneNumber)
+                hasPhone = !string.IsNullOrWhiteSpace(l.seller.phoneNumber)
             } : null
         }).ToList();
 

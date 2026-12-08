@@ -1,5 +1,53 @@
 
     // ==========================================
+    // 🛡️ БЕЗПЕЧНІ ХЕЛПЕРИ ДЛЯ URL, РЕДІРЕКТІВ ТА ЕКРАНУВАННЯ
+    // ==========================================
+    window.loopEscapeHtml = function(str) {
+        return String(str == null ? '' : str)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+    };
+
+    window.loopSafeUrl = function(url, fallback = '#') {
+        if (!url || typeof url !== 'string') return fallback;
+        const trimmed = url.trim();
+        if (!trimmed) return fallback;
+        // Дозволяємо лише відносні внутрішні шляхи (один слеш, без //)
+        if (trimmed.startsWith('/') && !trimmed.startsWith('//')) {
+            return trimmed;
+        }
+        try {
+            const parsed = new URL(trimmed, window.location.origin);
+            if (parsed.protocol === 'https:' || parsed.protocol === 'http:') {
+                return parsed.href;
+            }
+        } catch (e) {}
+        return fallback;
+    };
+
+    window.loopSafeImageUrl = function(url, fallback = '') {
+        if (!url || typeof url !== 'string') return fallback;
+        const trimmed = url.trim();
+        if (!trimmed) return fallback;
+        if (/^data:image\/(jpeg|jpg|png|webp|gif);base64,[^<>"'`\s]+$/i.test(trimmed)) {
+            return trimmed;
+        }
+        return window.loopSafeUrl(trimmed, fallback);
+    };
+
+    window.loopSafeRedirectPath = function(redirectPath, fallback = '/login.html') {
+        if (!redirectPath || typeof redirectPath !== 'string') return fallback;
+        const trimmed = redirectPath.trim();
+        if (trimmed.startsWith('/') && !trimmed.startsWith('//') && !trimmed.startsWith('/\\')) {
+            return trimmed;
+        }
+        return fallback;
+    };
+
+    // ==========================================
     // 🚪 НАДІЙНИЙ ПОВНИЙ ВИХІД З АКАУНТА (БЕЗ ЗАЛИШКУ ПРОФІЛЮ)
     // ==========================================
     window.performLoopLogout = async function(redirectPath = '/login.html') {
@@ -7,32 +55,40 @@
         const currentToken = localStorage.getItem('loopToken') || localStorage.getItem('token');
         const refreshToken = localStorage.getItem('loopRefreshToken');
 
-        if (currentToken && refreshToken) {
-            try {
-                await fetch('/api/users/revoke', {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'Authorization': 'Bearer ' + currentToken
-                    },
-                    body: JSON.stringify({ refreshToken })
-                });
-            } catch (e) {}
-        }
+        try {
+            await fetch('/api/users/revoke', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    ...(currentToken ? { 'Authorization': 'Bearer ' + currentToken } : {})
+                },
+                body: JSON.stringify({ refreshToken: refreshToken || '' })
+            });
+        } catch (e) {}
 
-        // Повне видалення ВСІХ ключів авторизації
-        localStorage.removeItem('loopToken');
-        localStorage.removeItem('token');
-        localStorage.removeItem('loopRefreshToken');
-        localStorage.removeItem('loopUserRole');
-        localStorage.removeItem('user');
-        localStorage.removeItem('loopIsPremium');
-        localStorage.removeItem('loopPremiumPlan');
+        // Повне видалення ВСІХ персональних ключів користувача
+        const keysToClear = [
+            'loopToken', 'token', 'loopRefreshToken', 'loopUserRole',
+            'user', 'loopUser', 'loopUserAvatar', 'loopIsPremium',
+            'loopPremiumPlan', 'loop_create_draft', 'loopSearchHistory'
+        ];
+        keysToClear.forEach(k => localStorage.removeItem(k));
+        try {
+            const dynamicKeys = [];
+            for (let i = 0; i < localStorage.length; i++) {
+                const k = localStorage.key(i);
+                if (k && (k.startsWith('userAvatar_') || k.startsWith('loop_user_'))) {
+                    dynamicKeys.push(k);
+                }
+            }
+            dynamicKeys.forEach(k => localStorage.removeItem(k));
+        } catch (e) {}
+
         document.querySelectorAll('.loop-logo-sub-badge').forEach(el => el.remove());
         sessionStorage.clear();
 
-        // Перенаправлення з чистим станом
-        window.location.href = redirectPath;
+        // Безпечне перенаправлення (тільки внутрішній відносний шлях)
+        window.location.href = window.loopSafeRedirectPath(redirectPath, '/login.html');
     };
 /**
  * LoopMarket Responsive Navigation & Mobile Experience System
@@ -77,7 +133,7 @@
 
         const claims = token ? decodeJwtPayload(token) : null;
         const roleClaim = claims?.role || claims?.["http://schemas.microsoft.com/ws/2008/06/identity/claims/role"];
-        const isAdmin = localStorage.getItem('loopUserRole') === 'Admin' || roleClaim === 'Admin';
+        const isAdmin = roleClaim === 'Admin';
 
         const id = claims?.["http://schemas.xmlsoap.org/ws/2005/05/identity/claims/nameidentifier"]
             || claims?.sub
@@ -421,7 +477,12 @@
                         <span>Чат</span>
                     </a>
                     <a href="${token ? '/profile.html' : '/login.html'}" class="bottom-bar-item ${isProfile ? 'active' : ''}" id="bnavProfile">
-                        ${(typeof savedLocalAvatar !== 'undefined' && savedLocalAvatar) || user?.avatarUrl ? `<img src="${(typeof savedLocalAvatar !== 'undefined' && savedLocalAvatar) || user?.avatarUrl}" class="bottom-nav-avatar" style="width: 22px; height: 22px; border-radius: 50%; object-fit: cover; border: 1.5px solid #10b981; margin-bottom: 2px; display: block;" alt="Avatar">` : `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>`}
+                        ${(() => {
+                            const safeAv = window.loopSafeImageUrl((typeof savedLocalAvatar !== 'undefined' && savedLocalAvatar) || user?.avatarUrl, '');
+                            return safeAv
+                                ? `<img src="${escapeNavHtml(safeAv)}" class="bottom-nav-avatar" style="width: 22px; height: 22px; border-radius: 50%; object-fit: cover; border: 1.5px solid #10b981; margin-bottom: 2px; display: block;" alt="Avatar">`
+                                : `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>`;
+                        })()}
                         <span>Профіль</span>
                     </a>
                 </div>
@@ -974,17 +1035,19 @@
         adWrap.id = side === 'left' ? 'loopOlxSkyscraperAdLeft' : 'loopOlxSkyscraperAdRight';
         adWrap.className = 'loop-olx-skyscraper ' + (side === 'left' ? 'pos-left' : 'pos-right');
 
-        const title = (item.title || 'Підвищуйте продажі з PRO & VIP!').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-        const desc = (item.message || 'Отримуйте в 5 разів більше переглядів та пріоритет у пошуку каталогу.').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        const title = escapeNavHtml(item.title || 'Підвищуйте продажі з PRO & VIP!');
+        const desc = escapeNavHtml(item.message || 'Отримуйте в 5 разів більше переглядів та пріоритет у пошуку каталогу.');
         let rawActionUrl = item.actionUrl || '/profile.html#subscription';
         if (rawActionUrl === '/profile.html' || rawActionUrl.includes('tab=settings')) {
             rawActionUrl = '/profile.html#subscription';
         }
-        const actionUrl = rawActionUrl.replace(/"/g, '&quot;');
-        const isExternal = actionUrl.startsWith('http://') || actionUrl.startsWith('https://');
+        const safeActionUrl = window.loopSafeUrl(rawActionUrl, '/profile.html#subscription');
+        const actionUrl = escapeNavHtml(safeActionUrl);
+        const isExternal = safeActionUrl.startsWith('http://') || safeActionUrl.startsWith('https://');
         const targetAttr = isExternal ? 'target="_blank" rel="noopener noreferrer"' : '';
-        const actionText = (item.actionText || 'Дізнатися про PRO & VIP').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-        const imgUrl = (item.imageUrl && item.imageUrl.trim()) ? item.imageUrl.trim() : '/images/loop-ad-banner.svg';
+        const actionText = escapeNavHtml(item.actionText || 'Дізнатися про PRO & VIP');
+        const safeImg = window.loopSafeImageUrl((item.imageUrl && item.imageUrl.trim()) ? item.imageUrl.trim() : '/images/loop-ad-banner.svg', '/images/loop-ad-banner.svg');
+        const imgUrl = escapeNavHtml(safeImg);
 
         adWrap.innerHTML = `
             <div class="skyscraper-inner">
@@ -1076,17 +1139,20 @@
         }
 
         slot.style.display = 'block';
-        const title = (item.title || 'Підвищуйте продажі з PRO & VIP!').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-        const desc = (item.message || 'Отримуйте в 5 разів більше переглядів, пріоритет у каталозі та бейдж перевіреного продавця.').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        const title = escapeNavHtml(item.title || 'Підвищуйте продажі з PRO & VIP!');
+        const desc = escapeNavHtml(item.message || 'Отримуйте в 5 разів більше переглядів, пріоритет у каталозі та бейдж перевіреного продавця.');
         let rawActionUrl = item.actionUrl || '/profile.html#subscription';
         if (rawActionUrl === '/profile.html' || rawActionUrl.includes('tab=settings')) {
             rawActionUrl = '/profile.html#subscription';
         }
-        const actionUrl = rawActionUrl.replace(/"/g, '&quot;');
-        const actionText = (item.actionText || 'Дізнатися про PRO & VIP').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-        const imgUrl = item.imageUrl ? item.imageUrl.trim() : '';
-        const isExternal = actionUrl.startsWith('http://') || actionUrl.startsWith('https://');
+        const safeActionUrl = window.loopSafeUrl(rawActionUrl, '/profile.html#subscription');
+        const actionUrl = escapeNavHtml(safeActionUrl);
+        const actionText = escapeNavHtml(item.actionText || 'Дізнатися про PRO & VIP');
+        const safeImg = item.imageUrl ? window.loopSafeImageUrl(item.imageUrl.trim(), '') : '';
+        const imgUrl = escapeNavHtml(safeImg);
+        const isExternal = safeActionUrl.startsWith('http://') || safeActionUrl.startsWith('https://');
         const targetAttr = isExternal ? 'target="_blank" rel="noopener noreferrer"' : '';
+        const promoNumericId = Number.isFinite(Number(item.id)) ? Number(item.id) : 'curr';
 
         slot.innerHTML = `
             <div class="olx-promo-banner" id="olxPromoBanner" style="position: relative;">
@@ -1117,10 +1183,14 @@
                     <a href="https://t.me/LoopMarketSupport" target="_blank" rel="noopener noreferrer" class="olx-promo-btn" style="background: rgba(56, 189, 248, 0.15); border: 1.5px solid rgba(56, 189, 248, 0.4); color: #0284c7;">
                         <span>Telegram</span>
                     </a>
-                    <button type="button" class="olx-promo-close" onclick="dismissCustomCatalogPromo(${item.id})" title="Закрити рекламу">&times;</button>
+                    <button type="button" class="olx-promo-close" title="Закрити рекламу">&times;</button>
                 </div>
             </div>
         `;
+        const closePromoBtn = slot.querySelector('.olx-promo-close');
+        if (closePromoBtn) {
+            closePromoBtn.addEventListener('click', () => window.dismissCustomCatalogPromo(promoNumericId));
+        }
     }
     window.renderCatalogPromoBanner = renderCatalogPromoBanner;
 
@@ -1183,13 +1253,14 @@
                             if (rawInfoUrl === '/profile.html' || rawInfoUrl.includes('tab=settings')) {
                                 rawInfoUrl = '/profile.html#subscription';
                             }
-                            const isInfoExternal = rawInfoUrl.startsWith('http://') || rawInfoUrl.startsWith('https://');
+                            const safeInfoUrl = rawInfoUrl ? window.loopSafeUrl(rawInfoUrl, '') : '';
+                            const isInfoExternal = safeInfoUrl.startsWith('http://') || safeInfoUrl.startsWith('https://');
                             const targetInfoAttr = isInfoExternal ? 'target="_blank" rel="noopener noreferrer"' : '';
-                            const actionBtn = (rawInfoUrl && info.actionText) 
-                                ? `<a href="${rawInfoUrl}" ${targetInfoAttr} style="margin-left: 8px; background: rgba(255,255,255,0.22); color: white; padding: 3px 12px; border-radius: 8px; text-decoration: none; font-weight: 800; font-size: 0.82rem; border: 1px solid rgba(255,255,255,0.4); display: inline-flex; align-items: center; gap: 4px;">${info.actionText} &rarr;</a>` 
+                            const actionBtn = (safeInfoUrl && info.actionText)
+                                ? `<a href="${escapeNavHtml(safeInfoUrl)}" ${targetInfoAttr} style="margin-left: 8px; background: rgba(255,255,255,0.22); color: white; padding: 3px 12px; border-radius: 8px; text-decoration: none; font-weight: 800; font-size: 0.82rem; border: 1px solid rgba(255,255,255,0.4); display: inline-flex; align-items: center; gap: 4px;">${escapeNavHtml(info.actionText)} &rarr;</a>`
                                 : '';
-                            const titleHtml = info.title ? `<strong style="font-weight: 800; letter-spacing: 0.3px;">${info.title}:</strong> ` : '';
-                            banner.innerHTML = `<span>${icon} ${titleHtml}${info.message}</span>${actionBtn}<button class="close-ann-btn" title="Закрити оголошення" style="background: none; border: none; color: white; cursor: pointer; font-size: 1.35rem; line-height: 1; margin-left: 12px; opacity: 0.9; padding: 2px 6px; border-radius: 4px;">&times;</button>`;
+                            const titleHtml = info.title ? `<strong style="font-weight: 800; letter-spacing: 0.3px;">${escapeNavHtml(info.title)}:</strong> ` : '';
+                            banner.innerHTML = `<span>${icon} ${titleHtml}${escapeNavHtml(info.message)}</span>${actionBtn}<button class="close-ann-btn" title="Закрити оголошення" style="background: none; border: none; color: white; cursor: pointer; font-size: 1.35rem; line-height: 1; margin-left: 12px; opacity: 0.9; padding: 2px 6px; border-radius: 4px;">&times;</button>`;
                             const cBtn = banner.querySelector('.close-ann-btn');
                             if (cBtn) {
                                 cBtn.onclick = function() {
@@ -1241,15 +1312,16 @@
                     if (rawAnnUrl === '/profile.html' || rawAnnUrl.includes('tab=settings')) {
                         rawAnnUrl = '/profile.html#subscription';
                     }
-                    const isAnnExternal = rawAnnUrl.startsWith('http://') || rawAnnUrl.startsWith('https://');
+                    const safeAnnUrl = rawAnnUrl ? window.loopSafeUrl(rawAnnUrl, '') : '';
+                    const isAnnExternal = safeAnnUrl.startsWith('http://') || safeAnnUrl.startsWith('https://');
                     const targetAnnAttr = isAnnExternal ? 'target="_blank" rel="noopener noreferrer"' : '';
-                    const actionBtn = (rawAnnUrl && item.actionText) 
-                        ? `<a href="${rawAnnUrl}" ${targetAnnAttr} style="margin-left: 8px; background: rgba(255,255,255,0.22); color: white; padding: 3px 12px; border-radius: 8px; text-decoration: none; font-weight: 800; font-size: 0.82rem; border: 1px solid rgba(255,255,255,0.4); display: inline-flex; align-items: center; gap: 4px;">${item.actionText} &rarr;</a>` 
+                    const actionBtn = (safeAnnUrl && item.actionText)
+                        ? `<a href="${escapeNavHtml(safeAnnUrl)}" ${targetAnnAttr} style="margin-left: 8px; background: rgba(255,255,255,0.22); color: white; padding: 3px 12px; border-radius: 8px; text-decoration: none; font-weight: 800; font-size: 0.82rem; border: 1px solid rgba(255,255,255,0.4); display: inline-flex; align-items: center; gap: 4px;">${escapeNavHtml(item.actionText)} &rarr;</a>`
                         : '';
 
-                    const titleHtml = item.title ? `<strong style="font-weight: 800; letter-spacing: 0.3px;">${item.title}:</strong> ` : '';
+                    const titleHtml = item.title ? `<strong style="font-weight: 800; letter-spacing: 0.3px;">${escapeNavHtml(item.title)}:</strong> ` : '';
 
-                    banner.innerHTML = `<span>${icon} ${titleHtml}${item.message}</span>${actionBtn}<button class="close-ann-btn" title="Закрити оголошення назавжди" style="background: none; border: none; color: white; cursor: pointer; font-size: 1.35rem; line-height: 1; margin-left: 12px; opacity: 0.9; padding: 2px 6px; border-radius: 4px;">&times;</button>`;
+                    banner.innerHTML = `<span>${icon} ${titleHtml}${escapeNavHtml(item.message)}</span>${actionBtn}<button class="close-ann-btn" title="Закрити оголошення назавжди" style="background: none; border: none; color: white; cursor: pointer; font-size: 1.35rem; line-height: 1; margin-left: 12px; opacity: 0.9; padding: 2px 6px; border-radius: 4px;">&times;</button>`;
 
                     const closeBtn = banner.querySelector('.close-ann-btn');
                     if (closeBtn) {
@@ -1287,12 +1359,12 @@
                             <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px;">
                                 <h3 style="margin: 0; font-size: 1.2rem; font-weight: 800; display: flex; align-items: center; gap: 8px;">
                                     <span style="display:inline-flex;align-items:center;color:#10b981;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 11 18-5v12L3 13v-2z" fill="#10b981" fill-opacity="0.16"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg></span>
-                                    <span>${item.title || 'Повідомлення платформи'}</span>
+                                    <span>${escapeNavHtml(item.title || 'Повідомлення платформи')}</span>
                                 </h3>
                                 <button type="button" class="close-modal-ann" style="background: none; border: none; font-size: 1.5rem; color: var(--text-muted, #94a3b8); cursor: pointer; line-height: 1;">&times;</button>
                             </div>
                             <p style="font-size: 0.92rem; color: var(--text-muted, #cbd5e1); line-height: 1.5; margin-bottom: 18px;">
-                                ${item.message}
+                                ${escapeNavHtml(item.message)}
                             </p>
                             <div style="display: flex; justify-content: flex-end; gap: 10px; flex-wrap: wrap;">
                                 ${(() => {
@@ -1301,9 +1373,11 @@
                                     if (rawModalUrl === '/profile.html' || rawModalUrl.includes('tab=settings')) {
                                         rawModalUrl = '/profile.html#subscription';
                                     }
-                                    const isModalExternal = rawModalUrl.startsWith('http://') || rawModalUrl.startsWith('https://');
+                                    const safeModalUrl = window.loopSafeUrl(rawModalUrl, '');
+                                    if (!safeModalUrl) return '';
+                                    const isModalExternal = safeModalUrl.startsWith('http://') || safeModalUrl.startsWith('https://');
                                     const targetModalAttr = isModalExternal ? 'target="_blank" rel="noopener noreferrer"' : '';
-                                    return `<a href="${rawModalUrl}" ${targetModalAttr} style="background: #2563eb; color: white; padding: 9px 18px; border-radius: 10px; font-weight: 700; text-decoration: none; font-size: 0.88rem;">${item.actionText || 'Дізнатися більше'}</a>`;
+                                    return `<a href="${escapeNavHtml(safeModalUrl)}" ${targetModalAttr} style="background: #2563eb; color: white; padding: 9px 18px; border-radius: 10px; font-weight: 700; text-decoration: none; font-size: 0.88rem;">${escapeNavHtml(item.actionText || 'Дізнатися більше')}</a>`;
                                 })()}
                                 <button type="button" class="close-modal-ann" style="background: rgba(255,255,255,0.08); border: 1px solid var(--border-color, #334155); color: var(--text-main, #fff); padding: 9px 18px; border-radius: 10px; font-weight: 700; cursor: pointer; font-size: 0.88rem;">Закрити</button>
                             </div>
@@ -1453,23 +1527,28 @@
 
     function renderNotifItemHtml(n) {
         const isUnread = !n.isRead;
-        const timeAgo = formatTimeAgo(n.createdAt);
-        const icon = n.title.includes('замовлення') || n.title.includes('доставк') ? '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#3b82f6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>' :
-                     (n.title.includes('відгук') ? '<svg width="18" height="18" viewBox="0 0 24 24" fill="#f59e0b" stroke="#f59e0b" stroke-width="2" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>' :
-                     (n.title.includes('повідомлення') ? '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>' :
-                     (n.title.includes('безпек') || n.title.includes('Захист') ? '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>' : '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>')));
+        const timeAgo = escapeNavHtml(formatTimeAgo(n.createdAt));
+        const rawTitle = String(n.title || '');
+        const safeTitle = escapeNavHtml(rawTitle);
+        const safeMessage = escapeNavHtml(n.message || '');
+        const safeLink = window.loopSafeUrl(n.link || '#', '#');
+        const safeNotifId = Number.isFinite(Number(n.id)) ? Number(n.id) : 0;
+        const icon = rawTitle.includes('замовлення') || rawTitle.includes('доставк') ? '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#3b82f6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>' :
+                     (rawTitle.includes('відгук') ? '<svg width="18" height="18" viewBox="0 0 24 24" fill="#f59e0b" stroke="#f59e0b" stroke-width="2" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>' :
+                     (rawTitle.includes('повідомлення') ? '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>' :
+                     (rawTitle.includes('безпек') || rawTitle.includes('Захист') ? '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>' : '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>')));
 
         return `
-            <a href="${n.link || '#'}" onclick="handleNotifClick(event, ${n.id}, '${n.link || ''}')" style="display: flex; align-items: flex-start; gap: 12px; padding: 12px 16px; text-decoration: none; border-bottom: 1px solid var(--border-color); background: ${isUnread ? 'rgba(16, 185, 129, 0.08)' : 'transparent'}; transition: background 0.2s;">
+            <a href="${escapeNavHtml(safeLink)}" class="loop-notif-link-item" data-notif-id="${safeNotifId}" data-notif-link="${escapeNavHtml(safeLink)}" style="display: flex; align-items: flex-start; gap: 12px; padding: 12px 16px; text-decoration: none; border-bottom: 1px solid var(--border-color); background: ${isUnread ? 'rgba(16, 185, 129, 0.08)' : 'transparent'}; transition: background 0.2s;">
                 <div style="width: 36px; height: 36px; border-radius: 10px; background: var(--bg-color); border: 1px solid var(--border-color); display: flex; align-items: center; justify-content: center; font-size: 1.1rem; flex-shrink: 0;">
                     ${icon}
                 </div>
                 <div style="flex-grow: 1; min-width: 0;">
                     <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 6px;">
-                        <div style="font-weight: 700; font-size: 0.88rem; color: var(--text-main); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${n.title}</div>
+                        <div style="font-weight: 700; font-size: 0.88rem; color: var(--text-main); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${safeTitle}</div>
                         <span style="font-size: 0.72rem; color: var(--text-muted); flex-shrink: 0;">${timeAgo}</span>
                     </div>
-                    <div style="font-size: 0.82rem; color: var(--text-muted); margin-top: 2px; line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;">${n.message}</div>
+                    <div style="font-size: 0.82rem; color: var(--text-muted); margin-top: 2px; line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;">${safeMessage}</div>
                 </div>
                 ${isUnread ? '<div style="width: 8px; height: 8px; border-radius: 50%; background: #10b981; flex-shrink: 0; margin-top: 6px;"></div>' : ''}
             </a>
@@ -1587,17 +1666,28 @@
 
     window.handleNotifClick = async function(event, notifId, link) {
         const token = localStorage.getItem('token') || localStorage.getItem('loopToken');
-        if (token && notifId) {
-            fetch(`/api/notifications/${notifId}/read`, {
+        const safeId = Number(notifId);
+        if (token && Number.isFinite(safeId) && safeId > 0) {
+            fetch(`/api/notifications/${safeId}/read`, {
                 method: 'PUT',
                 headers: { 'Authorization': `Bearer ${token}` }
             }).catch(() => {});
         }
-        if (link && link !== '#') {
+        const safeTarget = window.loopSafeUrl(link, '');
+        if (safeTarget && safeTarget !== '#') {
             event.preventDefault();
-            window.location.href = link;
+            window.location.href = safeTarget;
         }
     };
+
+    // Делегований безпечний обробник кліків по сповіщеннях (без inline onclick)
+    document.addEventListener('click', function(e) {
+        const item = e.target.closest('a.loop-notif-link-item');
+        if (!item) return;
+        const notifId = item.getAttribute('data-notif-id');
+        const link = item.getAttribute('data-notif-link') || item.getAttribute('href') || '#';
+        window.handleNotifClick(e, notifId, link);
+    });
 
     async function clearGlobalNotifications() {
         const token = localStorage.getItem('token') || localStorage.getItem('loopToken');
@@ -1650,6 +1740,8 @@
         if (!window.signalR) {
             const script = document.createElement('script');
             script.src = 'https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/7.0.5/signalr.min.js';
+            script.integrity = 'sha384-s8+CNpBuEeVEfTVqWZOkbtyTlUIgveOeQBMAJvBBl3XZTo5T1kpo9dp/JR93eT6V';
+            script.crossOrigin = 'anonymous';
             script.onload = () => startHubConnection(token);
             document.head.appendChild(script);
         } else {
@@ -1696,14 +1788,35 @@
     }
 
     function showInAppToast(notif) {
+        if (!notif) return;
+        const safeTitle = String(notif.title || 'Сповіщення');
+        const safeMessage = String(notif.message || '');
+
         if (window.LoopToast && window.LoopToast.info) {
-            window.LoopToast.info(`${notif.title}: ${notif.message}`);
+            window.LoopToast.info(`${safeTitle}: ${safeMessage}`);
             return;
         }
 
         const toast = document.createElement('div');
         toast.style.cssText = 'position: fixed; bottom: 24px; right: 24px; background: var(--surface); color: var(--text-main); border: 1.5px solid var(--border-color); border-left: 4px solid #10b981; border-radius: 12px; padding: 12px 18px; box-shadow: 0 10px 30px rgba(0,0,0,0.25); z-index: 9999; display: flex; align-items: center; gap: 10px; font-size: 0.9rem; font-weight: 600; cursor: pointer; transition: 0.3s; transform: translateY(20px); opacity: 0;';
-        toast.innerHTML = `<span style="display:inline-flex;color:#10b981;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></span><div><div style="font-size: 0.85rem; font-weight: 800;">${notif.title}</div><div style="font-size: 0.78rem; color: var(--text-muted); font-weight: 400;">${notif.message}</div></div>`;
+
+        const iconSpan = document.createElement('span');
+        iconSpan.style.cssText = 'display:inline-flex;color:#10b981;';
+        iconSpan.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>';
+
+        const textWrap = document.createElement('div');
+        const titleEl = document.createElement('div');
+        titleEl.style.cssText = 'font-size: 0.85rem; font-weight: 800;';
+        titleEl.textContent = safeTitle;
+
+        const msgEl = document.createElement('div');
+        msgEl.style.cssText = 'font-size: 0.78rem; color: var(--text-muted); font-weight: 400;';
+        msgEl.textContent = safeMessage;
+
+        textWrap.appendChild(titleEl);
+        textWrap.appendChild(msgEl);
+        toast.appendChild(iconSpan);
+        toast.appendChild(textWrap);
         document.body.appendChild(toast);
 
         setTimeout(() => {
@@ -1711,10 +1824,11 @@
             toast.style.opacity = '1';
         }, 10);
 
-        toast.onclick = () => {
-            if (notif.link) window.location.href = notif.link;
+        const safeLink = window.loopSafeUrl(notif.link, '');
+        toast.addEventListener('click', () => {
+            if (safeLink && safeLink !== '#') window.location.href = safeLink;
             toast.remove();
-        };
+        });
 
         setTimeout(() => {
             toast.style.transform = 'translateY(20px)';

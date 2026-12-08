@@ -181,7 +181,7 @@ public class ListingsController : ControllerBase
                 firstName = l.Seller.FirstName,
                 lastName = l.Seller.LastName,
                 avatarUrl = l.Seller.AvatarUrl,
-                phoneNumber = PhoneNumberHelper.Normalize(l.Seller.PhoneNumber)
+                hasPhone = !string.IsNullOrWhiteSpace(l.Seller.PhoneNumber)
             } : null
         };
 

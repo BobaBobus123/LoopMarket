@@ -229,4 +229,153 @@ public class SecurityAndAuthorizationTests : IClassFixture<CustomWebApplicationF
         var meAfter = await client.GetAsync("/api/users/me");
         Assert.Equal(HttpStatusCode.Unauthorized, meAfter.StatusCode);
     }
+
+    [Fact]
+    public async Task StoredXss_HtmlAndScriptTagsInListing_AreSanitizedByServer()
+    {
+        var client = _factory.CreateClient();
+        var email = $"xss_{Guid.NewGuid():N}@loopmarket.com";
+        var phone = $"38095{Random.Shared.Next(1000000, 9999999)}";
+
+        var regRes = await client.PostAsJsonAsync("/api/users", new CreateUserDto
+        {
+            FirstName = "<b>Іван</b>",
+            LastName = "<script>alert(1)</script>Тест",
+            Email = email,
+            PhoneNumber = phone,
+            Password = "Password123!"
+        });
+        Assert.Equal(HttpStatusCode.OK, regRes.StatusCode);
+
+        var loginRes = await client.PostAsJsonAsync("/api/users/login", new LoginDto
+        {
+            Email = email,
+            Password = "Password123!"
+        });
+        Assert.Equal(HttpStatusCode.OK, loginRes.StatusCode);
+        using var loginDoc = JsonDocument.Parse(await loginRes.Content.ReadAsStringAsync());
+        var token = loginDoc.RootElement.GetProperty("token").GetString()!;
+        Assert.DoesNotContain("<", loginDoc.RootElement.GetProperty("firstName").GetString() ?? "");
+        Assert.DoesNotContain("<script>", loginDoc.RootElement.GetProperty("lastName").GetString() ?? "");
+
+        client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
+        var createRes = await client.PostAsJsonAsync("/api/listings", new CreateListingDto
+        {
+            Title = "Test <b>bold</b><script>alert(1)</script>",
+            Description = "Опис <img src=x onerror=alert(1)> нормальний",
+            Price = 1500,
+            CategoryId = 1,
+            Location = "Київ <svg onload=alert(1)>",
+            ImageUrls = new System.Collections.Generic.List<string> { "/uploads/test-xss.jpg" }
+        });
+        Assert.Equal(HttpStatusCode.Created, createRes.StatusCode);
+        using var createdDoc = JsonDocument.Parse(await createRes.Content.ReadAsStringAsync());
+        var savedTitle = createdDoc.RootElement.GetProperty("title").GetString() ?? "";
+        var savedLoc = createdDoc.RootElement.GetProperty("location").GetString() ?? "";
+        Assert.DoesNotContain("<", savedTitle);
+        Assert.DoesNotContain(">", savedTitle);
+        Assert.DoesNotContain("alert(1)", savedTitle);
+        Assert.DoesNotContain("<", savedLoc);
+        Assert.DoesNotContain("onload", savedLoc);
+    }
+
+    [Fact]
+    public async Task AdminHtml_ServerGate_BlocksAnonymousAndBuyers()
+    {
+        var anonClient = _factory.CreateClient(new Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactoryClientOptions
+        {
+            AllowAutoRedirect = false
+        });
+
+        // Прямий API-запит без Accept: text/html -> 401
+        var anonRes = await anonClient.GetAsync("/admin.html");
+        Assert.Equal(HttpStatusCode.Unauthorized, anonRes.StatusCode);
+
+        // Браузерна навігація з Accept: text/html -> 302 редірект на /login.html
+        var htmlReq = new System.Net.Http.HttpRequestMessage(System.Net.Http.HttpMethod.Get, "/admin.html");
+        htmlReq.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue("text/html"));
+        var redirectRes = await anonClient.SendAsync(htmlReq);
+        Assert.Equal(HttpStatusCode.Found, redirectRes.StatusCode);
+        Assert.Contains("/login.html", redirectRes.Headers.Location?.ToString() ?? "");
+
+        // Звичайний Buyer -> 403 Forbidden
+        var buyerEmail = $"buyer_gate_{Guid.NewGuid():N}@loopmarket.com";
+        var buyerPhone = $"38097{Random.Shared.Next(1000000, 9999999)}";
+        await anonClient.PostAsJsonAsync("/api/users", new CreateUserDto
+        {
+            FirstName = "Покупець",
+            LastName = "Гейт",
+            Email = buyerEmail,
+            PhoneNumber = buyerPhone,
+            Password = "Password123!"
+        });
+        var loginRes = await anonClient.PostAsJsonAsync("/api/users/login", new LoginDto
+        {
+            Email = buyerEmail,
+            Password = "Password123!"
+        });
+        using var loginDoc = JsonDocument.Parse(await loginRes.Content.ReadAsStringAsync());
+        var buyerToken = loginDoc.RootElement.GetProperty("token").GetString()!;
+
+        var buyerClient = _factory.CreateClient(new Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactoryClientOptions
+        {
+            AllowAutoRedirect = false
+        });
+        buyerClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", buyerToken);
+        var buyerAdminPageRes = await buyerClient.GetAsync("/admin.html");
+        Assert.Equal(HttpStatusCode.Forbidden, buyerAdminPageRes.StatusCode);
+    }
+
+    [Fact]
+    public async Task QueryStringJwt_IsRejectedOnRestApi_AndAnalyticsIsOwnerOnly_AndAvatarRejectsDangerousSchemes()
+    {
+        var client = _factory.CreateClient();
+        var email = $"sec_extra_{Guid.NewGuid():N}@loopmarket.com";
+        var phone = $"38099{Random.Shared.Next(1000000, 9999999)}";
+
+        var regRes = await client.PostAsJsonAsync("/api/users", new CreateUserDto
+        {
+            FirstName = "Сек",
+            LastName = "Тест",
+            Email = email,
+            PhoneNumber = phone,
+            Password = "Password123!"
+        });
+        regRes.EnsureSuccessStatusCode();
+        using var regDoc = JsonDocument.Parse(await regRes.Content.ReadAsStringAsync());
+        int userId = regDoc.RootElement.GetProperty("id").GetInt32();
+
+        var loginRes = await client.PostAsJsonAsync("/api/users/login", new LoginDto
+        {
+            Email = email,
+            Password = "Password123!"
+        });
+        loginRes.EnsureSuccessStatusCode();
+        using var loginDoc = JsonDocument.Parse(await loginRes.Content.ReadAsStringAsync());
+        var token = loginDoc.RootElement.GetProperty("token").GetString()!;
+
+        // 1. Токен у query string не приймається для REST API (чистий клієнт без cookies)
+        var queryClient = _factory.CreateClient(new Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactoryClientOptions
+        {
+            HandleCookies = false
+        });
+        var qsRes = await queryClient.GetAsync($"/api/users/me?token={Uri.EscapeDataString(token)}");
+        Assert.Equal(HttpStatusCode.Unauthorized, qsRes.StatusCode);
+
+        // 2. Анонімний доступ до /api/users/{id}/analytics заборонено
+        var anonAnalytics = await queryClient.GetAsync($"/api/users/{userId}/analytics");
+        Assert.Equal(HttpStatusCode.Unauthorized, anonAnalytics.StatusCode);
+
+        // Власник може бачити свою аналітику
+        queryClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
+        var ownAnalytics = await queryClient.GetAsync($"/api/users/{userId}/analytics");
+        Assert.Equal(HttpStatusCode.OK, ownAnalytics.StatusCode);
+
+        // 3. Небезпечні схеми аватара (javascript:, SVG) відхиляються
+        var badJsAvatar = await queryClient.PostAsJsonAsync("/api/users/upload-avatar", new { avatarUrl = "javascript:alert(1)" });
+        Assert.Equal(HttpStatusCode.BadRequest, badJsAvatar.StatusCode);
+
+        var badSvgAvatar = await queryClient.PostAsJsonAsync("/api/users/upload-avatar", new { avatarUrl = "data:image/svg+xml;base64,PHN2Zz48c2NyaXB0PmFsZXJ0KDEpPC9zY3JpcHQ+PC9zdmc+" });
+        Assert.Equal(HttpStatusCode.BadRequest, badSvgAvatar.StatusCode);
+    }
 }

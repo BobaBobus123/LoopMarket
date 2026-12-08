@@ -2533,7 +2533,7 @@
 
                     if (data.role === 'Admin') {
 
-                        document.cookie = "loop_admin_session=" + encodeURIComponent(data.token) + "; path=/; max-age=86400; SameSite=Lax";
+                    // Сервер автоматично встановлює HttpOnly cookie loopToken для безпечної сесії адміністратора
 
                     }
 
@@ -2749,7 +2749,7 @@
                             if (data.user.id) localStorage.setItem('userAvatar_' + data.user.id, data.user.avatarUrl);
                         }
                         if (data.role === 'Admin') {
-                            document.cookie = "loop_admin_session=" + encodeURIComponent(data.token) + "; path=/; max-age=86400; SameSite=Lax";
+                        // Сервер автоматично встановлює HttpOnly cookie loopToken для безпечної сесії адміністратора
                         }
                         setTimeout(() => {
                             const returnUrl = new URLSearchParams(window.location.search).get('returnUrl');
@@ -2885,7 +2885,7 @@
                         if (data.userId) localStorage.setItem('userAvatar_' + data.userId, data.avatarUrl);
                     }
                     if (data.role === 'Admin') {
-                        document.cookie = "loop_admin_session=" + encodeURIComponent(data.token) + "; path=/; max-age=86400; SameSite=Lax";
+                    // Сервер автоматично встановлює HttpOnly cookie loopToken для безпечної сесії адміністратора
                     }
 
                     const returnUrl = new URLSearchParams(window.location.search).get('returnUrl');
@@ -3316,7 +3316,7 @@
 
                                 if (userRole === 'Admin') {
 
-                                    document.cookie = "loop_admin_session=" + encodeURIComponent(data.token) + "; path=/; max-age=86400; SameSite=Lax";
+                                // Сервер автоматично встановлює HttpOnly cookie loopToken для безпечної сесії адміністратора
 
                                 }
 
@@ -3416,7 +3416,7 @@
                                     if (checkData.user.id) localStorage.setItem('userAvatar_' + checkData.user.id, checkData.user.avatarUrl);
                                 }
                                 if (userRole === 'Admin') {
-                                    document.cookie = "loop_admin_session=" + encodeURIComponent(checkData.token) + "; path=/; max-age=86400; SameSite=Lax";
+                                    // Сервер автоматично встановлює HttpOnly cookie loopToken для безпечної сесії адміністратора
                                 }
                                 const returnUrl = new URLSearchParams(window.location.search).get('returnUrl');
                                 if (userRole === 'Admin') {
