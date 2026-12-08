@@ -43,6 +43,10 @@ public class PremiumAndSecurityGatingTests : IClassFixture<CustomWebApplicationF
         var docsHtml = await docsRes.Content.ReadAsStringAsync();
         Assert.Contains("Документація платформи LoopMarket", docsHtml);
         Assert.Contains("<span class=\"endpoint-path\">/health</span>", docsHtml);
+        Assert.DoesNotContain("setAuthPreset", docsHtml);
+        Assert.DoesNotContain("nikitazhidenko@gmail.com", docsHtml);
+        Assert.DoesNotContain("\"123456\"", docsHtml);
+        Assert.Contains("executeApiTest('ep-card-sec-status', 'GET', '/api/system/security-status', true)", docsHtml);
 
         var openApiRes = await client.GetAsync("/openapi/v1.json");
         Assert.Equal(HttpStatusCode.OK, openApiRes.StatusCode);

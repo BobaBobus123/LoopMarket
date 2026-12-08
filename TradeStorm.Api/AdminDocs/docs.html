@@ -1034,7 +1034,7 @@
             <div class="hero-stats-grid">
                 <div class="stat-card">
                     <span class="stat-card-label">Сервер API</span>
-                    <span class="stat-card-val">http://localhost:65083</span>
+                    <span class="stat-card-val" id="docsApiOriginVal">https://loopmarket.in.ua</span>
                 </div>
                 <div class="stat-card">
                     <span class="stat-card-label">Формат API</span>
@@ -1086,26 +1086,26 @@
         </div>
     </div>
 
-    <!-- ==================== AUTH PRESET TOOLBAR ==================== -->
+    <!-- ==================== AUTH TOOLBAR ==================== -->
     <div class="auth-preset-bar">
         <div class="auth-bar-inner">
             <div class="auth-left">
                 <span class="auth-label">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-                    Тестовий користувач:
+                    Сесія Bearer JWT:
                 </span>
-                <button class="auth-chip active" onclick="setAuthPreset('nikita', this)">
-                    👑 Нікіта (Admin / ID 1)
+                <span id="authSessionStatusBadge" class="auth-chip" style="cursor: default;">
+                    🔒 Не авторизовано
+                </span>
+                <button type="button" class="auth-chip" onclick="openLoginCard()">
+                    🔑 Увійти через /api/users/login
                 </button>
-                <button class="auth-chip" onclick="setAuthPreset('vova', this)">
-                    💼 Вова (Користувач / ID 3)
-                </button>
-                <button class="auth-chip" onclick="setAuthPreset('buyer', this)">
-                    🛒 Покупець (ID 8)
+                <button type="button" class="auth-chip" onclick="clearActiveToken()">
+                    🧹 Очистити токен
                 </button>
             </div>
             <div class="token-input-wrap">
-                <input type="text" id="activeJwtTokenInput" class="token-input" placeholder="Bearer JWT Token..." oninput="updateActiveToken(this.value)">
+                <input type="text" id="activeJwtTokenInput" class="token-input" placeholder="Вставте Bearer JWT Token або увійдіть через /api/users/login..." oninput="updateActiveToken(this.value)">
             </div>
         </div>
     </div>
@@ -1172,8 +1172,8 @@
                 
     <div style="margin: 10px 0 4px; font-size: 0.78rem; font-weight: 700; color: var(--text-muted);">Тіло запиту (Request Body JSON):</div>
     <textarea id="body-ep-card-0" class="body-editor">{
-  &quot;email&quot;: &quot;nikitazhidenko@gmail.com&quot;,
-  &quot;password&quot;: &quot;123456&quot;
+  &quot;email&quot;: &quot;user@example.com&quot;,
+  &quot;password&quot;: &quot;YourPassword123!&quot;
 }</textarea>
     
 
@@ -1283,14 +1283,14 @@
                         Інтерактивна консоль тестування
                     </span>
                     <span style="font-size: 0.75rem; color: var(--text-dim); font-family: 'JetBrains Mono', monospace;">
-                        Автоматично підставляє активні токени
+                        Заповнюється автоматично після POST /api/users/login
                     </span>
                 </div>
 
                 <div style="margin: 10px 0 4px; font-size: 0.78rem; font-weight: 700; color: var(--text-muted);">Тіло запиту (Request Body JSON):</div>
                 <textarea id="body-ep-card-refresh" class="body-editor">{
-  &quot;accessToken&quot;: &quot;AUTO_FILLED_ON_RUN&quot;,
-  &quot;refreshToken&quot;: &quot;AUTO_FILLED_ON_RUN&quot;
+  &quot;accessToken&quot;: &quot;PASTE_OR_LOGIN_FIRST&quot;,
+  &quot;refreshToken&quot;: &quot;PASTE_OR_LOGIN_FIRST&quot;
 }</textarea>
 
                 <div style="display: flex; gap: 10px; align-items: center; margin-top: 10px;">
@@ -1371,7 +1371,7 @@
             </div>
             <div class="endpoint-badges-right">
                 <span class="tag-pill" style="background: rgba(37,99,235,0.15); color: #3b82f6;">Етап 6 & 7</span>
-                <span class="auth-indicator auth-globe" title="Публічний ендпоінт"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/></svg> Public</span>
+                <span class="auth-indicator auth-lock" title="Потрібен Bearer JWT (роль Admin)"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg> Admin</span>
                 <svg class="chevron-toggle" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 12 15 18 9"/></svg>
             </div>
         </div>
@@ -1386,12 +1386,12 @@
                         Інтерактивна консоль тестування
                     </span>
                     <span style="font-size: 0.75rem; color: var(--text-dim); font-family: 'JetBrains Mono', monospace;">
-                        Авторизація не обов'язкова
+                        Вимагає Bearer JWT з роллю Admin
                     </span>
                 </div>
 
                 <div style="display: flex; gap: 10px; align-items: center; margin-top: 10px;">
-                    <button type="button" class="btn-run-request" id="btn-run-ep-card-sec-status" onclick="executeApiTest('ep-card-sec-status', 'GET', '/api/system/security-status', false)">
+                    <button type="button" class="btn-run-request" id="btn-run-ep-card-sec-status" onclick="executeApiTest('ep-card-sec-status', 'GET', '/api/system/security-status', true)">
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="5 3 19 12 5 21 5 3"/></svg>
                         <span>Виконати запит</span>
                     </button>
@@ -3439,15 +3439,42 @@
             </div>
         </div>
         <div class="endpoint-details">
-            <p class="details-desc">Перевіряє доступність API для моніторингу та перевірок готовності сервісу.</p>
-            <p class="details-desc"><b>Відповідь:</b> HTTP 200, якщо сервіс працює; HTTP 503, якщо перевірка стану не пройдена.</p>
+            <p class="details-desc">Перевіряє доступність API та підключення до бази даних для моніторингу й перевірок готовності сервісу.</p>
+            <p class="details-desc"><b>Відповідь:</b> HTTP 200 (Healthy), якщо сервіс працює; HTTP 503, якщо перевірка стану не пройдена.</p>
+            <div class="tester-box">
+                <div class="tester-row-title">
+                    <span class="section-subhead" style="margin-bottom: 0;">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                        Інтерактивна консоль тестування
+                    </span>
+                    <span style="font-size: 0.75rem; color: var(--text-dim); font-family: 'JetBrains Mono', monospace;">
+                        Авторизація не обов'язкова
+                    </span>
+                </div>
+                <div style="display: flex; gap: 10px; align-items: center; margin-top: 10px;">
+                    <button type="button" class="btn-run-request" id="btn-run-ep-card-health-probe" onclick="executeApiTest('ep-card-health-probe', 'GET', '/health', false)">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                        <span>Виконати запит</span>
+                    </button>
+                    <span id="spinner-ep-card-health-probe" style="display: none; font-size: 0.82rem; color: #60a5fa;">Запит виконується...</span>
+                </div>
+                <div class="live-response-output" id="res-box-ep-card-health-probe">
+                    <div class="live-response-header">
+                        <span id="res-status-ep-card-health-probe" class="res-status-badge res-status-200">200 OK</span>
+                        <span id="res-time-ep-card-health-probe" class="res-time">14 ms</span>
+                    </div>
+                    <div class="res-json-code" id="res-body-ep-card-health-probe">{}</div>
+                </div>
+            </div>
         </div>
     </div>
 
-                <div id="generatedApiStatus" class="details-desc" role="status" style="margin: 18px 0;">
-                    Завантаження повного каталогу API...
-                </div>
-                <div id="generatedEndpointsContainer"></div>
+                <details id="generatedEndpointsDetails" style="margin-top: 22px; border: 1px solid var(--border-color); border-radius: 12px; padding: 12px 16px; background: var(--bg-surface);">
+                    <summary id="generatedApiStatus" role="status" style="cursor: pointer; font-size: 0.88rem; font-weight: 700; color: var(--text-muted); list-style: none;">
+                        Завантаження додаткових маршрутів OpenAPI...
+                    </summary>
+                    <div id="generatedEndpointsContainer" style="margin-top: 14px;"></div>
+                </details>
             </div>
         </section>
 
@@ -3513,7 +3540,7 @@ async function sendChatMessage(partnerId, text) {
                         <pre class="code-pre" id="csSignalrSnippet">using Microsoft.AspNetCore.SignalR.Client;
 
 var hubConnection = new HubConnectionBuilder()
-    .WithUrl("http://localhost:65083/chathub", options =>
+    .WithUrl("https://loopmarket.in.ua/chathub", options =>
     {
         options.AccessTokenProvider = () => Task.FromResult(jwtToken);
     })
@@ -3756,15 +3783,15 @@ await hubConnection.InvokeAsync("SendMessage", "1", "2", "Вітаю!");</pre>
                             <button class="btn-copy-code" onclick="copySnippetText('curlQuickstart')">Копіювати</button>
                         </div>
                         <pre class="code-pre" id="curlQuickstart"># 1. Авторизація
-curl -X POST "http://localhost:65083/api/users/login" \
+curl -X POST "https://loopmarket.in.ua/api/users/login" \
      -H "Content-Type: application/json" \
-     -d '{"email":"nikitazhidenko@gmail.com","password":"Password123!"}'
+     -d '{"email":"user@example.com","password":"Password123!"}'
 
 # 2. Отримання каталогу послуг
-curl "http://localhost:65083/api/listings?type=service"
+curl "https://loopmarket.in.ua/api/listings?type=service"
 
 # 3. Створення замовлення Loop Захист
-curl -X POST "http://localhost:65083/api/orders/create-service" \
+curl -X POST "https://loopmarket.in.ua/api/orders/create-service" \
      -H "Authorization: Bearer YOUR_JWT_TOKEN" \
      -H "Content-Type: application/json" \
      -d '{
@@ -3818,11 +3845,11 @@ async function bookService(orderPayload) {
                         <pre class="code-pre" id="csQuickstart">using System.Net.Http.Json;
 using System.Net.Http.Headers;
 
-var client = new HttpClient { BaseAddress = new Uri("http://localhost:65083") };
+var client = new HttpClient { BaseAddress = new Uri("https://loopmarket.in.ua") };
 
 // Вхід
 var loginResp = await client.PostAsJsonAsync("/api/users/login", new {
-    email = "nikitazhidenko@gmail.com",
+    email = "user@example.com",
     password = "Password123!"
 });
 var loginResult = await loginResp.Content.ReadFromJsonAsync&lt;LoginResponse&gt;();
@@ -3840,11 +3867,11 @@ var myOrders = await client.GetFromJsonAsync&lt;List&lt;OrderDto&gt;&gt;("/api/o
                         </div>
                         <pre class="code-pre" id="pyQuickstart">import requests
 
-BASE_URL = "http://localhost:65083"
+BASE_URL = "https://loopmarket.in.ua"
 
 # Авторизація
 resp = requests.post(f"{BASE_URL}/api/users/login", json={
-    "email": "nikitazhidenko@gmail.com",
+    "email": "user@example.com",
     "password": "Password123!"
 })
 token = resp.json()["token"]
@@ -4229,7 +4256,7 @@ public class ChatHub : Hub
         {
             await _telegramService.SendNotificationAsync(
                 receiver.TelegramChatId, 
-                $"💬 <b>Нове повідомлення на LoopMarket!</b>\n{text}\n\n<a href='http://localhost:65083/messages.html?partnerId={senderId}'>Відповісти в чаті</a>"
+                $"💬 <b>Нове повідомлення на LoopMarket!</b>\n{text}\n\n<a href='https://loopmarket.in.ua/messages.html?partnerId={senderId}'>Відповісти в чаті</a>"
             );
         }
     }
@@ -4342,76 +4369,49 @@ function toggleTheme() {
 
     <!-- ==================== CLIENT INTERACTIVE SCRIPT ==================== -->
     <script>
-        const PRESETS = {
-            nikita: {
-                email: "nikitazhidenko@gmail.com",
-                password: "123456",
-                name: "👑 Нікіта (Admin)"
-            },
-            vova: {
-                email: "test1@gmail.com",
-                password: "123456",
-                name: "💼 Вова (Користувач)"
-            },
-            buyer: {
-                email: "testbuyer_orders@khta.edu.ua",
-                password: "123456",
-                name: "🛒 Покупець (Олександр)"
-            }
-        };
-
-        const tokenCache = {};
         let currentActiveToken = "";
+        let currentRefreshToken = "";
         let activeTag = 'all';
 
-        async function getPresetToken(presetKey) {
-            if (tokenCache[presetKey]) return tokenCache[presetKey];
-            const creds = PRESETS[presetKey];
-            if (!creds) return "";
-            try {
-                const res = await fetch("/api/users/login", {
-                    method: "POST",
-                    headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify({ email: creds.email, password: creds.password })
-                });
-                if (res.ok) {
-                    const data = await res.json();
-                    if (data && data.token) {
-                        tokenCache[presetKey] = data.token;
-                        return data.token;
-                    }
-                }
-            } catch (e) {
-                console.warn("Помилка отримання токена для пресету", presetKey, e);
+        function updateAuthStatusBadge() {
+            const badge = document.getElementById("authSessionStatusBadge");
+            if (!badge) return;
+            if (currentActiveToken) {
+                badge.textContent = "✅ Токен активний";
+                badge.classList.add("active");
+            } else {
+                badge.textContent = "🔒 Не авторизовано";
+                badge.classList.remove("active");
             }
-            return "";
         }
 
-        async function setAuthPreset(presetKey, btnElem) {
-            document.querySelectorAll(".auth-chip").forEach(b => b.classList.remove("active"));
-            if (btnElem) btnElem.classList.add("active");
-
-            const tokenInput = document.getElementById("activeJwtTokenInput");
-            if (tokenInput) {
-                tokenInput.value = "";
-                tokenInput.placeholder = "⚡ Отримання дійсного JWT токена...";
+        function openLoginCard() {
+            const apiTabBtn = document.querySelector(".nav-tab-btn");
+            switchDocTab("tab-api", apiTabBtn);
+            const authChip = Array.from(document.querySelectorAll(".cat-chip"))
+                .find(b => b.getAttribute("onclick")?.includes("filterByTag('Auth'"));
+            filterByTag("Auth", authChip || null);
+            const loginCard = document.getElementById("ep-card-0");
+            if (loginCard) {
+                loginCard.classList.add("open");
+                loginCard.scrollIntoView({ behavior: "smooth", block: "center" });
             }
+        }
 
-            const token = await getPresetToken(presetKey);
-            if (token) {
-                currentActiveToken = token;
-                if (tokenInput) {
-                    tokenInput.value = token;
-                    tokenInput.placeholder = "Bearer JWT Token...";
-                }
-                if (window.LoopToast) {
-                    LoopToast.info(`Авторизовано як ${PRESETS[presetKey]?.name || presetKey}`);
-                }
+        function clearActiveToken() {
+            currentActiveToken = "";
+            currentRefreshToken = "";
+            const tokenInput = document.getElementById("activeJwtTokenInput");
+            if (tokenInput) tokenInput.value = "";
+            updateAuthStatusBadge();
+            if (window.LoopToast) {
+                LoopToast.info("Токен очищено.");
             }
         }
 
         function updateActiveToken(val) {
             currentActiveToken = val.trim();
+            updateAuthStatusBadge();
         }
 
         const OPENAPI_METHODS = ["get", "post", "put", "patch", "delete", "options", "head", "trace"];
@@ -4761,18 +4761,38 @@ function toggleTheme() {
             }
         }
 
+        const IGNORED_OPENAPI_FILTER_TAGS = new Set([
+            "tradestorm.api",
+            "telegramwebhook",
+            "images",
+            "subscriptions",
+            "complaints",
+            "notifications",
+            "categories",
+            "brands",
+            "adminoperations"
+        ]);
+
         function addOpenApiTagFilter(tag) {
+            if (!tag) return;
+            const normalized = tag.trim().toLowerCase();
+            if (!normalized || IGNORED_OPENAPI_FILTER_TAGS.has(normalized)) return;
+
             const chips = document.getElementById("catFilterChips");
+            if (!chips) return;
             const alreadyExists = Array.from(chips.querySelectorAll(".cat-chip")).some(button => {
+                if ((button.dataset.tag || "").toLowerCase() === normalized) return true;
                 const match = button.getAttribute("onclick")?.match(/filterByTag\('([^']+)'/);
-                return match && match[1].toLowerCase() === tag.toLowerCase();
+                return match && match[1].toLowerCase() === normalized;
             });
             if (alreadyExists) return;
 
             const button = document.createElement("button");
+            button.type = "button";
             button.className = "cat-chip";
-            button.textContent = tag;
-            button.addEventListener("click", () => filterByTag(tag, button));
+            button.dataset.tag = tag.trim();
+            button.textContent = tag.trim();
+            button.addEventListener("click", () => filterByTag(tag.trim(), button));
             chips.appendChild(button);
         }
 
@@ -4853,7 +4873,19 @@ function toggleTheme() {
                     const path = card.querySelector(".endpoint-path")?.textContent.trim();
                     return method && path ? `${method} ${normalizeOpenApiPath(path)}` : "";
                 }).filter(Boolean));
+                const hiddenPathPrefixes = [
+                    "/swagger",
+                    "/docs",
+                    "/api-docs",
+                    "/uploads",
+                    "/api/telegram",
+                    "/api/admin"
+                ];
                 const operations = Object.entries(openApiDocument.paths)
+                    .filter(([path]) => {
+                        const lower = normalizeOpenApiPath(path);
+                        return !hiddenPathPrefixes.some(prefix => lower === prefix || lower.startsWith(`${prefix}/`));
+                    })
                     .flatMap(([path, pathItem]) => OPENAPI_METHODS
                         .filter(method => pathItem[method])
                         .map(method => ({
@@ -4871,9 +4903,9 @@ function toggleTheme() {
                 operations.forEach((item, index) => {
                     container.appendChild(createOpenApiOperationCard(item.method, item.path, item.operation, schemas, index));
                 });
-                status.textContent = `Повний каталог завантажено: ${documented.size + operations.length} операцій; ${operations.length} додано автоматично.`;
+                status.textContent = `▸ Додаткові маршрути OpenAPI (${operations.length}) — натисніть, щоб розгорнути`;
                 document.getElementById("allEndpointsFilter").textContent =
-                    `Всі (${document.querySelectorAll("#endpointsContainer .endpoint-card").length})`;
+                    `Всі (${documented.size})`;
                 applyCardFilters();
             } catch (error) {
                 console.error("Не вдалося завантажити повний каталог API:", error);
@@ -4881,16 +4913,19 @@ function toggleTheme() {
             }
         }
 
-        document.addEventListener("DOMContentLoaded", async () => {
+        document.addEventListener("DOMContentLoaded", () => {
+            const originEl = document.getElementById("docsApiOriginVal");
+            if (originEl && window.location.origin && window.location.origin !== "null") {
+                originEl.textContent = window.location.origin;
+            }
             loadOpenApiEndpoints();
             const savedToken = localStorage.getItem("loopToken") || localStorage.getItem("token");
             if (savedToken) {
                 currentActiveToken = savedToken;
                 const tokenInput = document.getElementById("activeJwtTokenInput");
                 if (tokenInput) tokenInput.value = savedToken;
-            } else {
-                await setAuthPreset("nikita", document.querySelector(".auth-chip.active"));
             }
+            updateAuthStatusBadge();
         });
 
         function switchDocTab(tabId, btnElem) {
@@ -4943,24 +4978,15 @@ function toggleTheme() {
             if (btn) btn.disabled = true;
             if (spinner) spinner.style.display = 'inline-block';
 
-                        // Parameter replacement with real DB entities
+            // Parameter replacement with sample IDs
             let finalUrl = pathPattern;
             if (cardId === 'ep-card-refresh') {
-                // Ensure valid token and refresh token in request body
-                const loginRes = await fetch('/api/users/login', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ email: 'nikitazhidenko@gmail.com', password: '123456' })
-                });
-                const loginData = await loginRes.json();
-                if (loginData && loginData.refreshToken) {
-                    const bodyEditor = document.getElementById('body-ep-card-refresh');
-                    if (bodyEditor) {
-                        bodyEditor.value = JSON.stringify({
-                            accessToken: loginData.token,
-                            refreshToken: loginData.refreshToken
-                        }, null, 2);
-                    }
+                const bodyEditor = document.getElementById('body-ep-card-refresh');
+                if (bodyEditor && currentActiveToken && currentRefreshToken && bodyEditor.value.includes('PASTE_OR_LOGIN_FIRST')) {
+                    bodyEditor.value = JSON.stringify({
+                        accessToken: currentActiveToken,
+                        refreshToken: currentRefreshToken
+                    }, null, 2);
                 }
             }
             if (pathPattern.includes('/api/orders/{id}')) {
@@ -4975,24 +5001,14 @@ function toggleTheme() {
             }
 
             const headers = { 'Accept': 'application/json' };
-            if (isAuthRequired) {
-                // Ensure active token is loaded if empty
-                if (!currentActiveToken) {
-                    const activeChip = document.querySelector(".auth-chip.active");
-                    const pKey = activeChip && activeChip.textContent.includes("Вова") ? "vova" : 
-                                 (activeChip && activeChip.textContent.includes("Покупець") ? "buyer" : "nikita");
-                    currentActiveToken = await getPresetToken(pKey);
-                    const tokenInput = document.getElementById("activeJwtTokenInput");
-                    if (tokenInput && currentActiveToken) tokenInput.value = currentActiveToken;
-                }
-                if (currentActiveToken) {
-                    headers['Authorization'] = `Bearer ${currentActiveToken}`;
-                }
+            if (isAuthRequired && currentActiveToken) {
+                headers['Authorization'] = `Bearer ${currentActiveToken}`;
             }
 
             let requestOptions = {
                 method: method,
-                headers: headers
+                headers: headers,
+                credentials: 'same-origin'
             };
 
             const bodyEditor = document.getElementById(`body-${cardId}`);
@@ -5015,15 +5031,33 @@ function toggleTheme() {
                     data = await response.text();
                 }
 
-                // If user logged in successfully via card-0, auto-refresh JWT token across docs
-                if (cardId === 'ep-card-0' && response.ok && data && data.token) {
+                // Sync active JWT & refresh token after login or token rotation
+                if ((cardId === 'ep-card-0' || cardId === 'ep-card-refresh') && response.ok && data && data.token) {
                     currentActiveToken = data.token;
-                    tokenCache['nikita'] = data.token;
+                    if (data.refreshToken) {
+                        currentRefreshToken = data.refreshToken;
+                        const refreshEditor = document.getElementById('body-ep-card-refresh');
+                        if (refreshEditor) {
+                            refreshEditor.value = JSON.stringify({
+                                accessToken: data.token,
+                                refreshToken: data.refreshToken
+                            }, null, 2);
+                        }
+                    }
                     const tokenInput = document.getElementById("activeJwtTokenInput");
                     if (tokenInput) tokenInput.value = data.token;
+                    updateAuthStatusBadge();
                     if (window.LoopToast) {
                         LoopToast.success("JWT токен автоматично збережено та активовано!");
                     }
+                }
+
+                if (cardId === 'ep-card-revoke' && response.ok) {
+                    currentActiveToken = "";
+                    currentRefreshToken = "";
+                    const tokenInput = document.getElementById("activeJwtTokenInput");
+                    if (tokenInput) tokenInput.value = "";
+                    updateAuthStatusBadge();
                 }
 
                 if (resBox) resBox.style.display = 'block';
@@ -5046,7 +5080,7 @@ function toggleTheme() {
                     resStatus.className = 'res-status-badge res-status-err';
                 }
                 if (resBody) {
-                    resBody.textContent = `Помилка: ${err.message}\nПеревірте доступність сервера на порту 65083.`;
+                    resBody.textContent = `Помилка: ${err.message}\nПеревірте доступність API сервера.`;
                 }
             } finally {
                 if (btn) btn.disabled = false;
