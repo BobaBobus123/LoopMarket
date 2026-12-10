@@ -122,27 +122,28 @@ public class AuthController : ControllerBase
     public async Task<IActionResult> ExternalCallback([FromBody] ExternalAuthDto dto)
     {
         var (success, error, user, accessToken, refreshToken) = await _externalAuthService.AuthenticateExternalAsync(dto);
-        if (!success || user == null)
+        if (!success || user == null || string.IsNullOrWhiteSpace(accessToken))
         {
             return BadRequest(new { error = error ?? "Помилка зовнішньої авторизації" });
         }
 
-        if (!user.IsPhoneVerified && user.Role != UserRoles.Admin)
-        {
-            return Ok(new
-            {
-                isPhoneVerified = false,
-                userId = user.Id,
-                email = user.Email,
-                role = user.Role,
-                message = "Для безпеки маркетплейсу підтвердіть свій номер телефону через Telegram"
-            });
-        }
+        var isEmailVerified = UserVerificationHelper.HasVerifiedEmail(user);
+        var isPhoneVerified = UserVerificationHelper.HasVerifiedPhone(user);
+        var isFullyVerified = UserVerificationHelper.IsFullyVerified(user);
 
+        // Гібридна модель: Google підтвердив Email (крок 1 з 2), тому пускаємо в акаунт одразу,
+        // а для публікації оголошень вимагаємо підтвердити реальний номер у Telegram (крок 2 з 2).
         SetAuthCookies(accessToken, refreshToken);
         return Ok(new
         {
-            isPhoneVerified = true,
+            isEmailVerified,
+            isPhoneVerified,
+            isTelegramVerified = isPhoneVerified,
+            isVerified = UserVerificationHelper.HasAnyVerification(user),
+            isFullyVerified,
+            hasPlaceholderEmail = UserVerificationHelper.IsPlaceholderEmail(user.Email),
+            verificationStage = UserVerificationHelper.GetVerificationStage(user),
+            requiresPhoneVerification = !isPhoneVerified && user.Role != UserRoles.Admin,
             token = accessToken,
             refreshToken = refreshToken,
             user = new
@@ -163,27 +164,25 @@ public class AuthController : ControllerBase
     public async Task<IActionResult> ExternalSandboxLogin([FromBody] SandboxExternalAuthDto dto)
     {
         var (success, error, user, accessToken, refreshToken) = await _externalAuthService.AuthenticateSandboxAsync(dto);
-        if (!success || user == null)
+        if (!success || user == null || string.IsNullOrWhiteSpace(accessToken))
         {
             return BadRequest(new { error = error ?? "Помилка зовнішньої авторизації" });
         }
 
-        if (!user.IsPhoneVerified && user.Role != UserRoles.Admin)
-        {
-            return Ok(new
-            {
-                isPhoneVerified = false,
-                userId = user.Id,
-                email = user.Email,
-                role = user.Role,
-                message = "Для безпеки маркетплейсу підтвердіть свій номер телефону через Telegram"
-            });
-        }
+        var isEmailVerified = UserVerificationHelper.HasVerifiedEmail(user);
+        var isPhoneVerified = UserVerificationHelper.HasVerifiedPhone(user);
+        var isFullyVerified = UserVerificationHelper.IsFullyVerified(user);
 
         SetAuthCookies(accessToken, refreshToken);
         return Ok(new
         {
-            isPhoneVerified = true,
+            isEmailVerified,
+            isPhoneVerified,
+            isTelegramVerified = isPhoneVerified,
+            isVerified = UserVerificationHelper.HasAnyVerification(user),
+            isFullyVerified,
+            hasPlaceholderEmail = UserVerificationHelper.IsPlaceholderEmail(user.Email),
+            verificationStage = UserVerificationHelper.GetVerificationStage(user),
             token = accessToken,
             refreshToken = refreshToken,
             user = new
@@ -299,13 +298,21 @@ public class AuthController : ControllerBase
         if (session.IsApproved && !string.IsNullOrEmpty(session.Token))
         {
             TelegramBotService.LoginSessions.TryRemove(code, out _);
+            SetAuthCookies(session.Token, session.RefreshToken);
             return Ok(new
             {
                 approved = true,
                 token = session.Token,
                 refreshToken = session.RefreshToken,
+                isEmailVerified = session.IsEmailVerified,
+                isPhoneVerified = session.IsPhoneVerified,
+                isTelegramVerified = session.IsPhoneVerified,
+                isFullyVerified = session.IsFullyVerified,
+                hasPlaceholderEmail = session.HasPlaceholderEmail,
+                verificationStage = session.IsFullyVerified ? "full" : (session.IsPhoneVerified || session.IsEmailVerified ? "partial" : "none"),
                 user = new
                 {
+                    id = session.UserId,
                     email = session.UserEmail,
                     name = session.UserName,
                     role = session.UserRole

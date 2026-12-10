@@ -945,11 +945,11 @@ public class UsersController : ControllerBase
 
 
 
-        if (!user.IsPhoneVerified)
+        if (!UserVerificationHelper.HasVerifiedPhone(user))
 
         {
 
-            return Ok(new { isVerified = false });
+            return Ok(new { isVerified = false, isPhoneVerified = false });
 
         }
 
@@ -982,6 +982,18 @@ public class UsersController : ControllerBase
         {
 
             isVerified = true,
+
+            isPhoneVerified = true,
+
+            isTelegramVerified = true,
+
+            isEmailVerified = UserVerificationHelper.HasVerifiedEmail(user),
+
+            isFullyVerified = UserVerificationHelper.IsFullyVerified(user),
+
+            hasPlaceholderEmail = UserVerificationHelper.IsPlaceholderEmail(user.Email),
+
+            verificationStage = UserVerificationHelper.GetVerificationStage(user),
 
             token = accessToken,
 
@@ -1268,28 +1280,27 @@ public class UsersController : ControllerBase
 
 
 
+        var hasVerifiedPhone = UserVerificationHelper.HasVerifiedPhone(user);
+        var isFullyVerified = UserVerificationHelper.IsFullyVerified(user);
+
         return Ok(new
-
         {
-
             success = true,
-
+            userId = user.Id,
             token = accessToken,
-
             refreshToken = refreshToken,
-
             role = user.Role,
-
             email = user.Email,
-
             firstName = user.FirstName,
-
             lastName = user.LastName,
-
             isEmailVerified = true,
-
-            isPhoneVerified = true
-
+            isPhoneVerified = hasVerifiedPhone,
+            isTelegramVerified = hasVerifiedPhone,
+            isVerified = true,
+            isFullyVerified = isFullyVerified,
+            hasPlaceholderEmail = UserVerificationHelper.IsPlaceholderEmail(user.Email),
+            verificationStage = UserVerificationHelper.GetVerificationStage(user),
+            requiresPhoneVerification = !hasVerifiedPhone && user.Role != UserRoles.Admin
         });
 
     }
@@ -1610,7 +1621,7 @@ public class UsersController : ControllerBase
 
 
 
-        if (!user.IsPhoneVerified && !user.IsEmailVerified && user.Role != UserRoles.Admin && !isTestAccount)
+        if (!UserVerificationHelper.HasAnyVerification(user) && user.Role != UserRoles.Admin && !isTestAccount)
 
         {
 
@@ -1624,6 +1635,8 @@ public class UsersController : ControllerBase
 
                 isPhoneVerified = false,
 
+                isTelegramVerified = false,
+
                 userId = user.Id,
 
                 email = user.Email,
@@ -1631,6 +1644,10 @@ public class UsersController : ControllerBase
                 role = user.Role,
 
                 isEmailVerified = false,
+
+                isFullyVerified = false,
+
+                verificationStage = "none",
 
                 verificationTicket = loginTicket,
 
@@ -1644,15 +1661,21 @@ public class UsersController : ControllerBase
 
         SetAuthCookies(accessToken, refreshToken);
 
+        var hasVerifiedEmail = UserVerificationHelper.HasVerifiedEmail(user);
+        var hasVerifiedPhone = UserVerificationHelper.HasVerifiedPhone(user);
+        var isFullyVerified = UserVerificationHelper.IsFullyVerified(user);
 
-
-                return Ok(new
+        return Ok(new
         {
             token = accessToken,
             refreshToken = refreshToken,
-            isPhoneVerified = user.IsPhoneVerified,
-            isEmailVerified = user.IsEmailVerified,
-            isVerified = user.IsEmailVerified || user.IsPhoneVerified,
+            isPhoneVerified = hasVerifiedPhone,
+            isTelegramVerified = hasVerifiedPhone,
+            isEmailVerified = hasVerifiedEmail,
+            isVerified = UserVerificationHelper.HasAnyVerification(user),
+            isFullyVerified = isFullyVerified,
+            hasPlaceholderEmail = UserVerificationHelper.IsPlaceholderEmail(user.Email),
+            verificationStage = UserVerificationHelper.GetVerificationStage(user),
             role = user.Role,
             avatarUrl = user.AvatarUrl,
             userId = user.Id,
@@ -2257,7 +2280,16 @@ public class UsersController : ControllerBase
 
         if (!string.IsNullOrWhiteSpace(dto.LastName)) user.LastName = dto.LastName.Trim();
 
-        if (!string.IsNullOrWhiteSpace(dto.PhoneNumber)) user.PhoneNumber = PhoneNumberHelper.Normalize(dto.PhoneNumber);
+        if (!string.IsNullOrWhiteSpace(dto.PhoneNumber))
+        {
+            var newNormalizedPhone = PhoneNumberHelper.Normalize(dto.PhoneNumber);
+            var oldNormalizedPhone = PhoneNumberHelper.Normalize(user.PhoneNumber);
+            if (!string.Equals(newNormalizedPhone, oldNormalizedPhone, StringComparison.Ordinal))
+            {
+                user.PhoneNumber = newNormalizedPhone;
+                user.IsPhoneVerified = false;
+            }
+        }
 
         
 
@@ -2974,44 +3006,33 @@ public class UsersController : ControllerBase
 
 
 
+        var hasVerifiedEmail = UserVerificationHelper.HasVerifiedEmail(user);
+        var hasVerifiedPhone = UserVerificationHelper.HasVerifiedPhone(user);
+        var isFullyVerified = UserVerificationHelper.IsFullyVerified(user);
+        var hasPlaceholderEmail = UserVerificationHelper.IsPlaceholderEmail(user.Email);
+
         return Ok(new
-
         {
-
             id = user.Id,
-
             firstName = user.FirstName,
-
             lastName = user.LastName,
-
             email = user.Email,
-
             role = user.Role,
-
             avatarUrl = user.AvatarUrl,
-
             bio = user.Bio,
-
             phoneNumber = PhoneNumberHelper.Normalize(user.PhoneNumber),
-
-            isPhoneVerified = user.IsPhoneVerified,
-
-            isTelegramVerified = user.IsPhoneVerified && user.TelegramChatId != 0,
-
-            isEmailVerified = user.IsEmailVerified,
-
-            isVerified = user.IsEmailVerified || (user.IsPhoneVerified && user.TelegramChatId != 0),
-
+            isPhoneVerified = hasVerifiedPhone,
+            isTelegramVerified = hasVerifiedPhone,
+            isEmailVerified = hasVerifiedEmail,
+            isVerified = UserVerificationHelper.HasAnyVerification(user),
+            isFullyVerified = isFullyVerified,
+            hasPlaceholderEmail = hasPlaceholderEmail,
+            verificationStage = UserVerificationHelper.GetVerificationStage(user),
             telegramChatId = user.TelegramChatId,
-
             receiveTelegramNotifications = user.ReceiveTelegramNotifications,
-
             isPremium = user.Role == UserRoles.Admin || (user.IsPremium && (!user.PremiumUntil.HasValue || user.PremiumUntil.Value > DateTime.UtcNow)),
-
             premiumPlan = user.PremiumPlan,
-
             premiumUntil = user.PremiumUntil
-
         });
 
     }
@@ -3058,33 +3079,54 @@ public class UsersController : ControllerBase
 
 
     [HttpPost("send-email-code")]
-
     [Authorize]
-
     [EnableRateLimiting("AuthRateLimit")]
-
-    public async Task<IActionResult> SendEmailVerificationCode()
-
+    public async Task<IActionResult> SendEmailVerificationCode(
+        [FromBody(EmptyBodyBehavior = Microsoft.AspNetCore.Mvc.ModelBinding.EmptyBodyBehavior.Allow)] SendEmailCodeDto? dto = null)
     {
-
         var userIdString = User.FindFirstValue(ClaimTypes.NameIdentifier);
-
         if (!int.TryParse(userIdString, out int userId)) return Unauthorized();
 
-
-
         var user = await _context.Users.FindAsync(userId);
-
         if (user == null) return NotFound(new { error = "Користувача не знайдено" });
 
-
-
-        if (user.IsEmailVerified)
-
+        if (UserVerificationHelper.HasVerifiedEmail(user))
         {
-
             return Ok(new { message = "Ваша електронна пошта вже підтверджена", isEmailVerified = true });
+        }
 
+        // Якщо користувач зареєструвався через Telegram (тимчасовий @t.me / tg_*@loopmarket.ua) або вказав нову реальну пошту — оновлюємо Email перед відправкою коду
+        if (!string.IsNullOrWhiteSpace(dto?.Email))
+        {
+            var candidateEmail = dto.Email.Trim().ToLowerInvariant();
+            if (!new System.ComponentModel.DataAnnotations.EmailAddressAttribute().IsValid(candidateEmail) ||
+                UserVerificationHelper.IsPlaceholderEmail(candidateEmail))
+            {
+                return BadRequest(new { error = "Вкажіть коректну реальну електронну пошту." });
+            }
+
+            bool emailTaken = await _context.Users.AnyAsync(u => u.Email.ToLower() == candidateEmail && u.Id != user.Id);
+            if (emailTaken)
+            {
+                return BadRequest(new { error = "Ця електронна пошта вже використовується іншим акаунтом." });
+            }
+
+            if (!string.Equals(user.Email, candidateEmail, StringComparison.OrdinalIgnoreCase))
+            {
+                user.Email = candidateEmail;
+                user.IsEmailVerified = false;
+                user.EmailVerificationCode = null;
+                user.EmailVerificationCodeExpiresAt = null;
+            }
+        }
+
+        if (UserVerificationHelper.IsPlaceholderEmail(user.Email))
+        {
+            return BadRequest(new
+            {
+                error = "У вашому профілі вказано службовий Telegram-адрес. Введіть вашу реальну електронну пошту, щоб отримати код підтвердження.",
+                requiresRealEmail = true
+            });
         }
 
 
@@ -3225,28 +3267,32 @@ public class UsersController : ControllerBase
 
 
 
+        if (UserVerificationHelper.IsPlaceholderEmail(user.Email))
+        {
+            return BadRequest(new { error = "Спочатку вкажіть реальну електронну пошту та замовте код підтвердження." });
+        }
+
         user.IsEmailVerified = true;
-
         user.EmailVerificationCode = null;
-
         user.EmailVerificationCodeExpiresAt = null;
-
         await _context.SaveChangesAsync();
-
-
 
         await LogAuditAsync("VerifyEmailSuccess", "User", user.Id, "Електронну пошту успішно верифіковано кодом");
 
-
+        var hasVerifiedPhone = UserVerificationHelper.HasVerifiedPhone(user);
+        var isFullyVerified = UserVerificationHelper.IsFullyVerified(user);
 
         return Ok(new
-
         {
-
-            message = "Електронну пошту успішно підтверджено! Тепер ви можете публікувати оголошення.",
-
-            isEmailVerified = true
-
+            message = isFullyVerified
+                ? "Електронну пошту підтверджено! Повна верифікація завершена — тепер ви можете публікувати оголошення."
+                : "Електронну пошту підтверджено! Залишився крок 2: підтвердіть реальний номер телефону через Telegram-бота.",
+            email = user.Email,
+            isEmailVerified = true,
+            isPhoneVerified = hasVerifiedPhone,
+            isTelegramVerified = hasVerifiedPhone,
+            isFullyVerified = isFullyVerified,
+            verificationStage = UserVerificationHelper.GetVerificationStage(user)
         });
 
     }
@@ -3708,7 +3754,16 @@ public class UsersController : ControllerBase
 
         if (!string.IsNullOrWhiteSpace(dto.FirstName)) user.FirstName = InputSanitizer.SanitizePlainText(dto.FirstName);
         if (dto.LastName != null) user.LastName = InputSanitizer.SanitizePlainText(dto.LastName);
-        if (!string.IsNullOrWhiteSpace(dto.PhoneNumber)) user.PhoneNumber = PhoneNumberHelper.Normalize(dto.PhoneNumber);
+        if (!string.IsNullOrWhiteSpace(dto.PhoneNumber))
+        {
+            var newNormalizedPhone = PhoneNumberHelper.Normalize(dto.PhoneNumber);
+            var oldNormalizedPhone = PhoneNumberHelper.Normalize(user.PhoneNumber);
+            if (!string.Equals(newNormalizedPhone, oldNormalizedPhone, StringComparison.Ordinal))
+            {
+                user.PhoneNumber = newNormalizedPhone;
+                user.IsPhoneVerified = false;
+            }
+        }
         if (dto.Bio != null) user.Bio = InputSanitizer.SanitizePlainText(dto.Bio);
         if (dto.ReceiveTelegramNotifications.HasValue) user.ReceiveTelegramNotifications = (user.TelegramChatId != 0) && dto.ReceiveTelegramNotifications.Value;
 

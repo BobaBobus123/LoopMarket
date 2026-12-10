@@ -2540,9 +2540,15 @@
                     const returnUrl = new URLSearchParams(window.location.search).get('returnUrl');
 
                     setTimeout(() => {
-
-                        window.location.href = returnUrl || (data.role === 'Admin' ? '/admin.html' : '/index.html');
-
+                        if (returnUrl) {
+                            window.location.href = returnUrl;
+                        } else if (data.role === 'Admin') {
+                            window.location.href = '/admin.html';
+                        } else if (data.isFullyVerified === false) {
+                            window.location.href = '/profile.html?verify=phone';
+                        } else {
+                            window.location.href = '/index.html';
+                        }
                     }, 400);
 
                 } else {
@@ -2986,9 +2992,9 @@
                         return;
                     }
 
-                    if (data.isPhoneVerified === false) {
+                    if (!data.token && data.isPhoneVerified === false) {
 
-                        // Потрібно підтвердити номер у Telegram
+                        // Акаунт ще не підтверджено жодним каналом — показуємо екран верифікації
 
                         showVerificationScreen(
 
@@ -3290,7 +3296,7 @@
 
                     if (res.ok) {
 
-                        if (data.isPhoneVerified === false) {
+                        if (!data.token && data.isPhoneVerified === false) {
 
                             showVerificationScreen(
 
@@ -3298,7 +3304,9 @@
 
                                 "Безпека акаунта: підтвердіть номер",
 
-                                "Вхід через Google успішний! Для захисту маркетплейсу та захисту від шахраїв, підтвердіть ваш номер телефону через Telegram."
+                                "Вхід через Google успішний! Для захисту маркетплейсу та захисту від шахраїв, підтвердіть ваш номер телефону через Telegram.",
+
+                                data.verificationTicket || ""
 
                             );
 
@@ -3323,13 +3331,11 @@
                             const returnUrl = new URLSearchParams(window.location.search).get('returnUrl');
 
                             if (userRole === 'Admin') {
-
                                 window.location.href = returnUrl || '/admin.html';
-
+                            } else if (!returnUrl && data.isFullyVerified === false) {
+                                window.location.href = '/profile.html?verify=phone';
                             } else {
-
                                 window.location.href = returnUrl || '/index.html';
-
                             }
 
                         }
@@ -3421,6 +3427,8 @@
                                 const returnUrl = new URLSearchParams(window.location.search).get('returnUrl');
                                 if (userRole === 'Admin') {
                                     window.location.href = returnUrl || '/admin.html';
+                                } else if (!returnUrl && (checkData.isEmailVerified === false || checkData.hasPlaceholderEmail === true)) {
+                                    window.location.href = '/profile.html?verify=email';
                                 } else {
                                     window.location.href = returnUrl || '/index.html';
                                 }

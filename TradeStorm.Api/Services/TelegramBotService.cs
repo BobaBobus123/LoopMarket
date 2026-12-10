@@ -15,15 +15,22 @@ public class TelegramLoginSession
     public bool IsApproved { get; set; }
     public string? Token { get; set; }
     public string? RefreshToken { get; set; }
+    public int UserId { get; set; }
     public string? UserEmail { get; set; }
     public string? UserName { get; set; }
     public string? UserRole { get; set; }
+    public bool IsEmailVerified { get; set; }
+    public bool IsPhoneVerified { get; set; }
+    public bool IsFullyVerified { get; set; }
+    public bool HasPlaceholderEmail { get; set; }
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 }
 
 public class TelegramBotService : BackgroundService
 {
     public static readonly System.Collections.Concurrent.ConcurrentDictionary<string, TelegramLoginSession> LoginSessions = new();
+    public static readonly System.Collections.Concurrent.ConcurrentDictionary<long, string> PendingLoginByChat = new();
+    public static readonly System.Collections.Concurrent.ConcurrentDictionary<long, int> PendingVerifyUserByChat = new();
     public static long MasterSupportChatId { get; set; } = 0;
     private static readonly System.Collections.Concurrent.ConcurrentDictionary<long, List<DateTime>> RateLimitTracker = new();
     public static readonly System.Collections.Concurrent.ConcurrentDictionary<long, bool> UserSupportState = new();
@@ -895,32 +902,29 @@ public class TelegramBotService : BackgroundService
             var tokenService = scope.ServiceProvider.GetRequiredService<ITokenService>();
 
             var targetUser = await db.Users.FirstOrDefaultAsync(u => u.TelegramChatId == chatId, cancellationToken);
-            if (targetUser == null)
+            if (targetUser == null || !UserVerificationHelper.HasVerifiedPhone(targetUser))
             {
-                var firstName = message.Chat.FirstName ?? "Користувач";
-                var lastName = message.Chat.LastName ?? "Telegram";
-                var candidateEmail = !string.IsNullOrWhiteSpace(message.Chat.Username)
-                    ? $"{message.Chat.Username}@t.me"
-                    : $"tg_{chatId}@loopmarket.ua";
+                // Вимагаємо реальний контакт із Telegram (кнопка "Поділитися контактом"), щоб не створювати користувачів з порожнім PhoneNumber
+                PendingLoginByChat[chatId] = code;
+                await botClient.SendMessage(
+                    chatId: chatId,
+                    text: "📱 <b>Підтвердіть ваш реальний номер телефону</b>\n\n" +
+                          "Щоб завершити вхід на <b>Loop Market</b> та верифікувати номер телефону, натисніть кнопку <b>«📱 Надіслати мій номер (Прив'язати акаунт)»</b> нижче.\n\n" +
+                          "🔒 Telegram передає лише ваш власний підтверджений номер.",
+                    parseMode: ParseMode.Html,
+                    replyMarkup: GetUserKeyboard(false),
+                    cancellationToken: cancellationToken);
+                return;
+            }
 
-                if (await db.Users.AnyAsync(u => u.Email == candidateEmail, cancellationToken))
-                {
-                    candidateEmail = $"tg_{chatId}_{Guid.NewGuid().ToString("N")[..6]}@loopmarket.ua";
-                }
-
-                targetUser = new TradeStorm.Api.Models.User
-                {
-                    FirstName = firstName,
-                    LastName = lastName,
-                    Email = candidateEmail,
-                    TelegramChatId = chatId,
-                    IsPhoneVerified = true,
-                    Role = UserRoles.Buyer,
-                    PasswordHash = "TELEGRAM_BOT_LOGIN",
-                    ReceiveTelegramNotifications = true
-                };
-                db.Users.Add(targetUser);
-                await db.SaveChangesAsync(cancellationToken);
+            if (targetUser.IsBanned)
+            {
+                await botClient.SendMessage(
+                    chatId: chatId,
+                    text: $"🚫 <b>Ваш акаунт заблоковано адміністрацією Loop Market.</b>\nПричина: {System.Net.WebUtility.HtmlEncode(targetUser.BanReason ?? "Порушення правил спільноти")}",
+                    parseMode: ParseMode.Html,
+                    cancellationToken: cancellationToken);
+                return;
             }
 
             var accessToken = tokenService.GenerateAccessToken(targetUser);
@@ -932,9 +936,14 @@ public class TelegramBotService : BackgroundService
             session.IsApproved = true;
             session.Token = accessToken;
             session.RefreshToken = refreshToken;
+            session.UserId = targetUser.Id;
             session.UserEmail = targetUser.Email;
-            session.UserName = $"{targetUser.FirstName} {targetUser.LastName}";
+            session.UserName = $"{targetUser.FirstName} {targetUser.LastName}".Trim();
             session.UserRole = targetUser.Role;
+            session.IsEmailVerified = UserVerificationHelper.HasVerifiedEmail(targetUser);
+            session.IsPhoneVerified = UserVerificationHelper.HasVerifiedPhone(targetUser);
+            session.IsFullyVerified = UserVerificationHelper.IsFullyVerified(targetUser);
+            session.HasPlaceholderEmail = UserVerificationHelper.IsPlaceholderEmail(targetUser.Email);
 
             var replyMarkup = targetUser.Role == UserRoles.Admin
                 ? GetAdminKeyboard()
@@ -969,7 +978,7 @@ public class TelegramBotService : BackgroundService
             }
         }
 
-        // 1. Прив'язка акаунта через /start verify_123
+        // 1. Прив'язка акаунта через /start verify_123 (вимагає підтвердження реального контакту)
         if (System.Text.RegularExpressions.Regex.IsMatch(rawText, @"^/start\s+(?:verify_)?(\d+)$"))
         {
             var match = System.Text.RegularExpressions.Regex.Match(rawText, @"^/start\s+(?:verify_)?(\d+)$");
@@ -980,24 +989,27 @@ public class TelegramBotService : BackgroundService
                 var targetUser = await db.Users.FindAsync(new object[] { userId }, cancellationToken);
                 if (targetUser != null)
                 {
-                    var oldUsers = await db.Users.Where(u => u.TelegramChatId == chatId && u.Id != targetUser.Id).ToListAsync(cancellationToken);
-                    foreach (var ou in oldUsers)
+                    if (targetUser.TelegramChatId == chatId && UserVerificationHelper.HasVerifiedPhone(targetUser))
                     {
-                        ou.TelegramChatId = 0;
+                        await botClient.SendMessage(
+                            chatId: chatId,
+                            text: $"✅ <b>Ваш номер {System.Net.WebUtility.HtmlEncode(targetUser.PhoneNumber ?? "")} вже підтверджено!</b>\n" +
+                                  $"Акаунт <b>{System.Net.WebUtility.HtmlEncode(targetUser.FirstName)}</b> успішно прив'язано до Telegram.",
+                            parseMode: ParseMode.Html,
+                            replyMarkup: GetUserKeyboard(true, targetUser.ReceiveTelegramNotifications),
+                            cancellationToken: cancellationToken);
+                        return;
                     }
 
-                    targetUser.IsPhoneVerified = true;
-                    targetUser.TelegramChatId = chatId;
-                    targetUser.ReceiveTelegramNotifications = true;
-                    await db.SaveChangesAsync(cancellationToken);
+                    PendingVerifyUserByChat[chatId] = targetUser.Id;
 
                     await botClient.SendMessage(
                         chatId: chatId,
-                        text: $"🎉 <b>Вітаємо, {System.Net.WebUtility.HtmlEncode(targetUser.FirstName)}!</b>\n\n" +
-                              $"✅ <b>Номер підтверджено та акаунт успішно підключено до Telegram!</b>\n" +
-                              $"🔔 <b>Сповіщення активовано:</b> тепер ви будете отримувати повідомлення про нові замовлення, доставку посилок та повідомлення в чаті.",
+                        text: $"👋 <b>Вітаємо, {System.Net.WebUtility.HtmlEncode(targetUser.FirstName)}!</b>\n\n" +
+                              "Для завершення верифікації на <b>Loop Market</b> натисніть кнопку <b>«📱 Надіслати мій номер (Прив'язати акаунт)»</b> нижче.\n\n" +
+                              "🔒 Це підтвердить ваш реальний номер телефону та підключить сповіщення.",
                         parseMode: ParseMode.Html,
-                        replyMarkup: GetUserKeyboard(true, true),
+                        replyMarkup: GetUserKeyboard(false),
                         cancellationToken: cancellationToken);
                     return;
                 }
@@ -1027,7 +1039,7 @@ public class TelegramBotService : BackgroundService
             return;
         }
 
-        // 2. Обробка передачі номера телефону (Contact)
+        // 2. Обробка передачі реального номера телефону (Contact)
         if (message.Type == MessageType.Contact && message.Contact != null)
         {
             var phone = message.Contact.PhoneNumber;
@@ -1040,13 +1052,187 @@ public class TelegramBotService : BackgroundService
 
             using var scope = _scopeFactory.CreateScope();
             var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+            var tokenService = scope.ServiceProvider.GetRequiredService<ITokenService>();
             var normalizedPhone = PhoneNumberHelper.Normalize(phone) ?? string.Empty;
             var last9 = PhoneNumberHelper.ExtractLast9Digits(phone);
 
+            if (string.IsNullOrWhiteSpace(normalizedPhone) || normalizedPhone.Length < 10)
+            {
+                await botClient.SendMessage(
+                    chatId: chatId,
+                    text: "❌ Не вдалося розпізнати номер телефону. Спробуйте ще раз.",
+                    parseMode: ParseMode.Html,
+                    replyMarkup: GetUserKeyboard(false),
+                    cancellationToken: cancellationToken);
+                return;
+            }
+
+            // 2A. Завершення прив'язки існуючого акаунта (/start verify_{userId})
+            if (PendingVerifyUserByChat.TryRemove(chatId, out int pendingVerifyUserId))
+            {
+                var targetUser = await db.Users.FindAsync(new object[] { pendingVerifyUserId }, cancellationToken);
+                if (targetUser != null)
+                {
+                    var phoneOwnerConflict = await db.Users
+                        .Where(u => u.Id != targetUser.Id && u.IsPhoneVerified && u.PhoneNumber != null &&
+                            (u.PhoneNumber == normalizedPhone || (last9.Length == 9 && u.PhoneNumber.EndsWith(last9))))
+                        .FirstOrDefaultAsync(cancellationToken);
+
+                    if (phoneOwnerConflict != null)
+                    {
+                        await botClient.SendMessage(
+                            chatId: chatId,
+                            text: $"⚠️ Номер <code>{System.Net.WebUtility.HtmlEncode(normalizedPhone)}</code> вже підтверджено в іншому акаунті Loop Market.\n" +
+                                  "Увійдіть у свій існуючий акаунт або зверніться в підтримку.",
+                            parseMode: ParseMode.Html,
+                            replyMarkup: GetUserKeyboard(false),
+                            cancellationToken: cancellationToken);
+                        return;
+                    }
+
+                    var oldUsers = await db.Users.Where(u => u.TelegramChatId == chatId && u.Id != targetUser.Id).ToListAsync(cancellationToken);
+                    foreach (var ou in oldUsers)
+                    {
+                        ou.TelegramChatId = 0;
+                    }
+
+                    targetUser.PhoneNumber = normalizedPhone;
+                    targetUser.IsPhoneVerified = true;
+                    targetUser.TelegramChatId = chatId;
+                    targetUser.ReceiveTelegramNotifications = true;
+                    await db.SaveChangesAsync(cancellationToken);
+
+                    bool fullDone = UserVerificationHelper.IsFullyVerified(targetUser);
+                    var nextStepHint = fullDone
+                        ? "🏆 <b>Повна верифікація (2/2) завершена!</b> Тепер вам відкрита публікація оголошень та безпечні угоди."
+                        : "📧 <b>Залишився крок 2:</b> підтвердіть свою реальну електронну пошту в профілі на сайті.";
+
+                    await botClient.SendMessage(
+                        chatId: chatId,
+                        text: $"🎉 <b>Вітаємо, {System.Net.WebUtility.HtmlEncode(targetUser.FirstName)}!</b>\n\n" +
+                              $"✅ <b>Реальний номер {System.Net.WebUtility.HtmlEncode(normalizedPhone)} підтверджено!</b>\n" +
+                              $"{nextStepHint}\n" +
+                              $"🔔 Сповіщення Telegram активовано.",
+                        parseMode: ParseMode.Html,
+                        replyMarkup: GetUserKeyboard(true, true),
+                        cancellationToken: cancellationToken);
+                    return;
+                }
+            }
+
+            // 2B. Завершення входу / реєстрації через Telegram (/start login_{code})
+            if (PendingLoginByChat.TryRemove(chatId, out string? pendingLoginCode) &&
+                LoginSessions.TryGetValue(pendingLoginCode, out var pendingSession))
+            {
+                var targetUser = await db.Users.FirstOrDefaultAsync(u => u.TelegramChatId == chatId, cancellationToken);
+                if (targetUser == null)
+                {
+                    // Якщо користувач вже реєструвався на сайті з цим номером — об'єднуємо акаунт замість дубліката!
+                    targetUser = await db.Users
+                        .Where(u => u.PhoneNumber != null &&
+                            (u.PhoneNumber == normalizedPhone ||
+                             u.PhoneNumber == phone ||
+                             (last9.Length == 9 && u.PhoneNumber.EndsWith(last9))))
+                        .OrderByDescending(u => u.Id)
+                        .FirstOrDefaultAsync(cancellationToken);
+                }
+
+                if (targetUser == null)
+                {
+                    var firstName = message.Contact.FirstName ?? message.Chat.FirstName ?? "Користувач";
+                    var lastName = message.Contact.LastName ?? message.Chat.LastName ?? "Telegram";
+                    var candidateEmail = !string.IsNullOrWhiteSpace(message.Chat.Username)
+                        ? $"{message.Chat.Username}@t.me"
+                        : $"tg_{chatId}@loopmarket.ua";
+
+                    if (await db.Users.AnyAsync(u => u.Email == candidateEmail, cancellationToken))
+                    {
+                        candidateEmail = $"tg_{chatId}_{Guid.NewGuid().ToString("N")[..6]}@loopmarket.ua";
+                    }
+
+                    targetUser = new TradeStorm.Api.Models.User
+                    {
+                        FirstName = InputSanitizer.SanitizePlainText(firstName),
+                        LastName = InputSanitizer.SanitizePlainText(lastName),
+                        Email = candidateEmail,
+                        PhoneNumber = normalizedPhone,
+                        TelegramChatId = chatId,
+                        IsPhoneVerified = true,
+                        IsEmailVerified = false,
+                        Role = UserRoles.Buyer,
+                        PasswordHash = "TELEGRAM_BOT_LOGIN",
+                        ReceiveTelegramNotifications = true
+                    };
+                    db.Users.Add(targetUser);
+                }
+                else
+                {
+                    if (targetUser.IsBanned)
+                    {
+                        await botClient.SendMessage(
+                            chatId: chatId,
+                            text: $"🚫 <b>Ваш акаунт заблоковано адміністрацією Loop Market.</b>\nПричина: {System.Net.WebUtility.HtmlEncode(targetUser.BanReason ?? "Порушення правил спільноти")}",
+                            parseMode: ParseMode.Html,
+                            cancellationToken: cancellationToken);
+                        return;
+                    }
+
+                    var oldUsers = await db.Users.Where(u => u.TelegramChatId == chatId && u.Id != targetUser.Id).ToListAsync(cancellationToken);
+                    foreach (var ou in oldUsers)
+                    {
+                        ou.TelegramChatId = 0;
+                    }
+
+                    targetUser.PhoneNumber = normalizedPhone;
+                    targetUser.IsPhoneVerified = true;
+                    targetUser.TelegramChatId = chatId;
+                    targetUser.ReceiveTelegramNotifications = true;
+                }
+
+                await db.SaveChangesAsync(cancellationToken);
+
+                var accessToken = tokenService.GenerateAccessToken(targetUser);
+                var refreshToken = tokenService.GenerateRefreshToken();
+                targetUser.RefreshToken = refreshToken;
+                targetUser.RefreshTokenExpiryTime = DateTime.UtcNow.AddDays(7);
+                await db.SaveChangesAsync(cancellationToken);
+
+                pendingSession.IsApproved = true;
+                pendingSession.Token = accessToken;
+                pendingSession.RefreshToken = refreshToken;
+                pendingSession.UserId = targetUser.Id;
+                pendingSession.UserEmail = targetUser.Email;
+                pendingSession.UserName = $"{targetUser.FirstName} {targetUser.LastName}".Trim();
+                pendingSession.UserRole = targetUser.Role;
+                pendingSession.IsEmailVerified = UserVerificationHelper.HasVerifiedEmail(targetUser);
+                pendingSession.IsPhoneVerified = UserVerificationHelper.HasVerifiedPhone(targetUser);
+                pendingSession.IsFullyVerified = UserVerificationHelper.IsFullyVerified(targetUser);
+                pendingSession.HasPlaceholderEmail = UserVerificationHelper.IsPlaceholderEmail(targetUser.Email);
+
+                var loginMarkup = targetUser.Role == UserRoles.Admin
+                    ? GetAdminKeyboard()
+                    : GetUserKeyboard(true, targetUser.ReceiveTelegramNotifications);
+
+                var emailStepNote = pendingSession.IsEmailVerified
+                    ? "🏆 Повна верифікація (2/2) активна!"
+                    : "📧 Для публікації оголошень вкажіть і підтвердіть свій реальний Email у профілі на сайті.";
+
+                await botClient.SendMessage(
+                    chatId: chatId,
+                    text: $"✅ <b>Вхід та номер {System.Net.WebUtility.HtmlEncode(normalizedPhone)} підтверджено!</b>\n\n" +
+                          $"Ви увійшли на <b>Loop Market</b> як <b>{System.Net.WebUtility.HtmlEncode(targetUser.FirstName)} {System.Net.WebUtility.HtmlEncode(targetUser.LastName)}</b>.\n" +
+                          $"{emailStepNote}\nБраузер автоматично відкриє ваш профіль.",
+                    parseMode: ParseMode.Html,
+                    replyMarkup: loginMarkup,
+                    cancellationToken: cancellationToken);
+                return;
+            }
+
+            // 2C. Самостійна передача контакту без попередньої команди (пошук за номером)
             var user = await db.Users
-                .Where(u => u.PhoneNumber != null && 
-                    (u.PhoneNumber == normalizedPhone || 
-                     u.PhoneNumber == phone || 
+                .Where(u => u.PhoneNumber != null &&
+                    (u.PhoneNumber == normalizedPhone ||
+                     u.PhoneNumber == phone ||
                      (last9.Length == 9 && u.PhoneNumber.EndsWith(last9))))
                 .OrderByDescending(u => u.Id)
                 .FirstOrDefaultAsync(cancellationToken);
@@ -1068,7 +1254,7 @@ public class TelegramBotService : BackgroundService
                 await botClient.SendMessage(
                     chatId: chatId,
                     text: $"🎉 <b>Вітаємо, {System.Net.WebUtility.HtmlEncode(user.FirstName)}!</b>\n\n" +
-                          $"✅ <b>Номер {user.PhoneNumber} успішно підтверджено!</b>\n" +
+                          $"✅ <b>Номер {System.Net.WebUtility.HtmlEncode(user.PhoneNumber)} успішно підтверджено!</b>\n" +
                           $"🔔 <b>Сповіщення активовано:</b> тепер ви будете отримувати повідомлення про нові замовлення, доставку посилок та повідомлення в чаті.",
                     parseMode: ParseMode.Html,
                     replyMarkup: GetUserKeyboard(true, true),
@@ -1079,7 +1265,7 @@ public class TelegramBotService : BackgroundService
                 await botClient.SendMessage(
                     chatId: chatId,
                     text: "❌ <b>Акаунт з таким номером не знайдено на Loop Market!</b>\n\n" +
-                          $"Переконайтеся, що ви зареєструвалися на сайті під цим же номером: <code>{normalizedPhone}</code>.",
+                          $"Переконайтеся, що ви зареєструвалися на сайті під цим же номером: <code>{System.Net.WebUtility.HtmlEncode(normalizedPhone)}</code>, або натисніть «Увійти через Telegram» на сайті.",
                     parseMode: ParseMode.Html,
                     replyMarkup: GetUserKeyboard(false),
                     cancellationToken: cancellationToken);

@@ -3860,11 +3860,11 @@
                                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
                                     <span>Безпека та верифікація облікового запису</span>
                                 </div>
-                                <span style="font-size: 0.78rem; font-weight: 800; color: #10b981; background: rgba(16,185,129,0.12); padding: 4px 10px; border-radius: 8px;">
-                                    <span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#10b981;margin-right:4px;"></span> Акаунт активний
+                                <span id="accountSecStatusBadge" style="font-size: 0.78rem; font-weight: 800; color: #10b981; background: rgba(16,185,129,0.12); padding: 4px 10px; border-radius: 8px;">
+                                    <span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#10b981;margin-right:4px;"></span> Перевірка...
                                 </span>
                             </div>
-                            <div style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 14px;">Підтвердження пошти та Telegram-бота здійснюється під час реєстрації або входу в акаунт.</div>
+                            <div style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 14px;">Для повної верифікації та публікації оголошень потрібні підтверджений Email і реальний номер телефону через Telegram-бота.</div>
 
                             <div class="settings-security-cards" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px;">
                                 <div style="background: var(--surface); border: 1px solid var(--border-color); border-radius: 10px; padding: 12px 14px; display: flex; justify-content: space-between; align-items: center;">
@@ -4111,7 +4111,7 @@
                     +380...
                 </div>
                 <div style="font-size: 0.78rem; color: var(--text-muted); margin-top: 6px; line-height: 1.4;">
-                    Щоб запобігти шахрайству та підміні номерів, верифікація здійснюється через офіційного бота платформи <b>@LoopMarket_Verify_bot</b>.
+                    Щоб запобігти шахрайству та підміні номерів, перейдіть у бота <b>@LoopMarket_Verify_bot</b>, натисніть <b>START</b>, а потім кнопку <b>«📱 Надіслати мій номер»</b>.
                 </div>
             </div>
 
@@ -4147,6 +4147,35 @@
             <div id="tgPollingIndicator" style="display: none; align-items: center; justify-content: center; gap: 8px; margin-top: 14px; font-size: 0.78rem; color: #0284c7; font-weight: 700;">
                 <span class="tg-poll-spinner"></span>
                 <span>Очікуємо підтвердження номера в Telegram-боті...</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- МОДАЛЬНЕ ВІКНО: ПІДТВЕРДЖЕННЯ ЕЛЕКТРОННОЇ ПОШТИ (КРОК 2 ДЛЯ TELEGRAM / НЕПІДТВЕРДЖЕНОГО EMAIL) -->
+    <div class="modal-overlay" id="emailVerifyProfileModal">
+        <div class="modal-box" style="max-width: 460px; text-align: left; padding: 28px; border-radius: 20px;">
+            <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px;">
+                <div>
+                    <h3 class="modal-title" style="margin: 0; font-size: 1.2rem; font-weight: 800; color: var(--text-main);">📧 Підтвердження Email</h3>
+                    <div style="font-size: 0.8rem; color: var(--text-muted); margin-top: 2px;">Обов'язковий крок для повної верифікації та публікації</div>
+                </div>
+                <button type="button" class="btn-cancel" onclick="closeEmailVerifyProfileModal()" style="border: none; background: none; font-size: 1.5rem; color: var(--text-muted); cursor: pointer; padding: 4px 8px; line-height: 1;">&times;</button>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 12px;">
+                <div>
+                    <label for="profileEmailVerifyInput" style="display: block; font-size: 0.82rem; font-weight: 700; color: var(--text-muted); margin-bottom: 6px;">Ваша реальна електронна пошта</label>
+                    <input type="email" id="profileEmailVerifyInput" placeholder="name@example.com" style="width: 100%; padding: 11px 14px; border-radius: 10px; border: 1.5px solid var(--border-color); background: var(--bg-color); color: var(--text-main); font-size: 0.94rem;">
+                </div>
+                <button type="button" id="btnSendProfileEmailCode" class="btn-action primary" onclick="requestEmailCodeInProfile()" style="padding: 11px 18px; font-weight: 800; border-radius: 12px;">
+                    Надіслати 6-значний код на пошту
+                </button>
+                <div id="profileEmailCodeRow" style="display: none; flex-direction: column; gap: 10px; margin-top: 4px;">
+                    <input type="text" id="profileEmailCodeInput" maxlength="6" placeholder="000000" style="width: 100%; padding: 12px; font-size: 1.25rem; letter-spacing: 6px; font-weight: 900; text-align: center; border-radius: 12px; border: 1.5px solid var(--border-color); background: var(--bg-color); color: var(--text-main);">
+                    <button type="button" class="btn-action primary" onclick="submitEmailCodeInProfile()" style="padding: 11px 18px; font-weight: 800; border-radius: 12px; background: #10b981;">
+                        Підтвердити Email
+                    </button>
+                </div>
+                <div id="profileEmailVerifyFeedback" style="display: none; font-size: 0.84rem; font-weight: 600;"></div>
             </div>
         </div>
     </div>
@@ -4515,15 +4544,21 @@
 
             // Email Badge
             const emailBadge = document.getElementById('emailVerifyBadge');
+            const secEmail = document.getElementById('secEmailText');
+            if (secEmail) {
+                secEmail.textContent = meData.hasPlaceholderEmail
+                    ? 'Не вказано (службова адреса Telegram)'
+                    : (meData.email || '—');
+            }
             if (emailBadge) {
                 if (meData.isEmailVerified) {
                     emailBadge.innerHTML = (window.LoopIcons ? LoopIcons.svg('checkCircle', { size: 13, color: '#10b981' }) + ' ' : '') + 'Підтверджено ✅';
                     emailBadge.style.background = 'rgba(16, 185, 129, 0.15)';
                     emailBadge.style.color = '#10b981';
                 } else {
-                    emailBadge.innerHTML = '<span style="color:#f59e0b;font-weight:800;">Не підтверджено</span>';
+                    emailBadge.innerHTML = '<button type="button" onclick="openEmailVerifyProfileModal()" style="border:none;background:none;color:#d97706;font-weight:800;cursor:pointer;font-size:0.76rem;padding:0;display:inline-flex;align-items:center;gap:4px;">Підтвердити Email <span style="font-size:11px;">↗</span></button>';
                     emailBadge.style.background = 'rgba(245, 158, 11, 0.15)';
-                    emailBadge.style.color = '#f59e0b';
+                    emailBadge.style.color = '#d97706';
                 }
             }
 
@@ -4537,30 +4572,145 @@
                     phoneBadge.style.color = '#10b981';
                     if (secPhone) {
                         const phoneStr = (meData.phoneNumber && meData.phoneNumber !== '+') ? meData.phoneNumber : '';
-                        secPhone.innerHTML = phoneStr + ' <span style="font-size: 0.76rem; color: #10b981; font-weight: 700;">(Telegram підключено)</span>';
+                        secPhone.textContent = phoneStr ? `${phoneStr} (Telegram підключено)` : 'Telegram підключено';
                     }
                 } else {
                     phoneBadge.innerHTML = '<button type="button" onclick="openTgVerifyModal()" style="border:none;background:none;color:#d97706;font-weight:800;cursor:pointer;font-size:0.76rem;padding:0;display:inline-flex;align-items:center;gap:4px;">Підтвердити в Telegram <span style="font-size:11px;">↗</span></button>';
                     phoneBadge.style.background = 'rgba(245, 158, 11, 0.15)';
                     phoneBadge.style.color = '#d97706';
                     if (secPhone) {
-                        secPhone.innerText = meData.phoneNumber || '—';
+                        secPhone.innerText = meData.phoneNumber || 'Не вказано';
                     }
                 }
             }
 
             // Account Security Status Pill
             const accStatus = document.getElementById('accountSecStatusBadge');
+            const isFull = !!(meData.isFullyVerified || (meData.isEmailVerified && hasTg && meData.isPhoneVerified));
+            const isPartial = !isFull && !!(meData.isEmailVerified || (hasTg && meData.isPhoneVerified));
             if (accStatus) {
-                if (meData.isEmailVerified && hasTg && meData.isPhoneVerified) {
-                    accStatus.innerHTML = '<span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#10b981;margin-right:4px;"></span> Повністю верифіковано ✅';
+                if (isFull) {
+                    accStatus.innerHTML = '<span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#10b981;margin-right:4px;"></span> Повністю верифіковано (2/2) ✅';
                     accStatus.style.color = '#10b981';
                     accStatus.style.background = 'rgba(16,185,129,0.12)';
-                } else {
-                    accStatus.innerHTML = '<span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#f59e0b;margin-right:4px;"></span> Потребує підтвердження';
+                } else if (isPartial) {
+                    accStatus.innerHTML = '<span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#f59e0b;margin-right:4px;"></span> Часткова верифікація (1/2)';
                     accStatus.style.color = '#d97706';
                     accStatus.style.background = 'rgba(245,158,11,0.12)';
+                } else {
+                    accStatus.innerHTML = '<span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#ef4444;margin-right:4px;"></span> Потребує підтвердження (0/2)';
+                    accStatus.style.color = '#dc2626';
+                    accStatus.style.background = 'rgba(239,68,68,0.12)';
                 }
+            }
+
+            // Автоматично відкриваємо крок 2 верифікації після перенаправлення з login.html (?verify=phone або ?verify=email)
+            if (!window._autoVerifyPromptHandled) {
+                const verifyParam = new URLSearchParams(window.location.search).get('verify');
+                if (verifyParam === 'phone' && !(hasTg && meData.isPhoneVerified)) {
+                    window._autoVerifyPromptHandled = true;
+                    setTimeout(() => window.openTgVerifyModal && window.openTgVerifyModal(), 350);
+                } else if (verifyParam === 'email' && !meData.isEmailVerified) {
+                    window._autoVerifyPromptHandled = true;
+                    setTimeout(() => window.openEmailVerifyProfileModal && window.openEmailVerifyProfileModal(), 350);
+                }
+            }
+        };
+
+        window.openEmailVerifyProfileModal = function() {
+            const modal = document.getElementById('emailVerifyProfileModal');
+            if (!modal) return;
+            const meData = window.currentMeData || {};
+            const emailInput = document.getElementById('profileEmailVerifyInput');
+            const codeRow = document.getElementById('profileEmailCodeRow');
+            const fb = document.getElementById('profileEmailVerifyFeedback');
+            if (emailInput) {
+                emailInput.value = meData.hasPlaceholderEmail ? '' : (meData.email || '');
+            }
+            if (codeRow) codeRow.style.display = 'none';
+            if (fb) { fb.style.display = 'none'; fb.textContent = ''; }
+            modal.classList.add('open');
+        };
+
+        window.closeEmailVerifyProfileModal = function() {
+            const modal = document.getElementById('emailVerifyProfileModal');
+            if (modal) modal.classList.remove('open');
+        };
+
+        window.requestEmailCodeInProfile = async function() {
+            const btn = document.getElementById('btnSendProfileEmailCode');
+            const emailInput = document.getElementById('profileEmailVerifyInput');
+            const fb = document.getElementById('profileEmailVerifyFeedback');
+            const codeRow = document.getElementById('profileEmailCodeRow');
+            const emailVal = emailInput ? emailInput.value.trim() : '';
+            const token = localStorage.getItem('loopToken') || localStorage.getItem('token');
+            if (!emailVal || !emailVal.includes('@')) {
+                if (fb) { fb.textContent = 'Введіть коректну електронну пошту.'; fb.style.color = '#ef4444'; fb.style.display = 'block'; }
+                return;
+            }
+            if (btn) btn.disabled = true;
+            try {
+                const res = await fetch('/api/users/send-email-code', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+                    body: JSON.stringify({ email: emailVal })
+                });
+                const data = await res.json();
+                if (res.ok) {
+                    if (data.isEmailVerified) {
+                        window.closeEmailVerifyProfileModal();
+                        if (window.LoopToast) LoopToast.success('Електронну пошту вже підтверджено!');
+                        location.reload();
+                        return;
+                    }
+                    if (codeRow) codeRow.style.display = 'flex';
+                    if (fb) {
+                        fb.textContent = data.message || 'Код надіслано! Перевірте скриньку та введіть 6 цифр.';
+                        fb.style.color = data.emailSent === false ? '#d97706' : '#10b981';
+                        fb.style.display = 'block';
+                    }
+                } else {
+                    if (fb) { fb.textContent = data.error || 'Не вдалося надіслати код.'; fb.style.color = '#ef4444'; fb.style.display = 'block'; }
+                }
+            } catch (e) {
+                if (fb) { fb.textContent = 'Помилка зв’язку з сервером.'; fb.style.color = '#ef4444'; fb.style.display = 'block'; }
+            } finally {
+                if (btn) btn.disabled = false;
+            }
+        };
+
+        window.submitEmailCodeInProfile = async function() {
+            const codeInput = document.getElementById('profileEmailCodeInput');
+            const fb = document.getElementById('profileEmailVerifyFeedback');
+            const code = codeInput ? codeInput.value.trim() : '';
+            const token = localStorage.getItem('loopToken') || localStorage.getItem('token');
+            if (!code || code.length < 6) {
+                if (fb) { fb.textContent = 'Введіть 6-значний код із листа.'; fb.style.color = '#ef4444'; fb.style.display = 'block'; }
+                return;
+            }
+            try {
+                const res = await fetch('/api/users/verify-email-code', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+                    body: JSON.stringify({ code })
+                });
+                const data = await res.json();
+                if (res.ok) {
+                    window.closeEmailVerifyProfileModal();
+                    if (window.LoopToast) LoopToast.success(data.message || 'Електронну пошту підтверджено!');
+                    if (window.currentMeData) {
+                        window.currentMeData.email = data.email || window.currentMeData.email;
+                        window.currentMeData.isEmailVerified = true;
+                        window.currentMeData.hasPlaceholderEmail = false;
+                        window.currentMeData.isFullyVerified = !!data.isFullyVerified;
+                        window.renderTelegramSecurityState(window.currentMeData);
+                    }
+                    window.history.replaceState({}, document.title, window.location.pathname);
+                } else {
+                    if (fb) { fb.textContent = data.error || 'Невірний код підтвердження.'; fb.style.color = '#ef4444'; fb.style.display = 'block'; }
+                }
+            } catch (e) {
+                if (fb) { fb.textContent = 'Помилка зв’язку з сервером.'; fb.style.color = '#ef4444'; fb.style.display = 'block'; }
             }
         };
 

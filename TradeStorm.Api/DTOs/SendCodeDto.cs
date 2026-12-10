@@ -8,6 +8,13 @@ public class SendCodeDto
     public string PhoneNumber { get; set; } = string.Empty;
 }
 
+public class SendEmailCodeDto
+{
+    [EmailAddress]
+    [StringLength(150)]
+    public string? Email { get; set; }
+}
+
 public class VerifyEmailCodeDto
 {
     [Required]

@@ -214,16 +214,27 @@ public class ListingsController : ControllerBase
         bool isTestAccount = currentUser != null && (currentUser.Email.Contains("test_") || currentUser.Email.EndsWith("@loopmarket.com") || Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT") == "Testing");
         if (!User.IsInRole("Admin") && !isTestAccount)
         {
-            bool isTelegramVerified = currentUser != null && currentUser.IsPhoneVerified && currentUser.TelegramChatId != 0;
-            bool isEmailVerified = currentUser != null && currentUser.IsEmailVerified;
-            bool isIdentityVerified = isTelegramVerified || isEmailVerified;
+            bool hasVerifiedEmail = UserVerificationHelper.HasVerifiedEmail(currentUser);
+            bool hasVerifiedPhone = UserVerificationHelper.HasVerifiedPhone(currentUser);
+            bool isFullyVerified = UserVerificationHelper.IsFullyVerified(currentUser);
 
-            if (!isIdentityVerified)
+            if (!isFullyVerified)
             {
+                string missingHint = (!hasVerifiedEmail && !hasVerifiedPhone)
+                    ? "підтвердіть Email та реальний номер телефону через Telegram-бота"
+                    : (!hasVerifiedEmail
+                        ? "вкажіть та підтвердіть реальну електронну пошту кодом"
+                        : "підтвердіть свій реальний номер телефону через Telegram-бота");
+
                 return StatusCode(StatusCodes.Status403Forbidden, new
                 {
-                    error = "Публікація оголошень дозволена лише після підтвердження особи (через Email або Telegram). Будь ласка, підтвердіть пошту або Telegram у своєму профілі.",
-                    code = "VERIFICATION_REQUIRED"
+                    error = $"Для публікації оголошень потрібна повна верифікація (Email + телефон у Telegram). Залишилось: {missingHint}.",
+                    code = "VERIFICATION_REQUIRED",
+                    isEmailVerified = hasVerifiedEmail,
+                    isPhoneVerified = hasVerifiedPhone,
+                    isTelegramVerified = hasVerifiedPhone,
+                    isFullyVerified = false,
+                    hasPlaceholderEmail = UserVerificationHelper.IsPlaceholderEmail(currentUser?.Email)
                 });
             }
         }

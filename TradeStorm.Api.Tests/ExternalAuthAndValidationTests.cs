@@ -64,6 +64,7 @@ public class ExternalAuthAndValidationTests : IClassFixture<CustomWebApplication
         Assert.NotNull(token);
         Assert.NotNull(refreshToken);
         Assert.Equal(sandboxDto.Email, userEmail);
+        Assert.True(doc.RootElement.GetProperty("isEmailVerified").GetBoolean());
     }
 
     [Fact]

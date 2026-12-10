@@ -390,34 +390,31 @@ public class ExternalAuthService : IExternalAuthService
 
     {
 
-        var user = await _context.Users.FirstOrDefaultAsync(u => u.Email == email);
+        var normalizedEmail = email.Trim().ToLowerInvariant();
+        var user = await _context.Users.FirstOrDefaultAsync(u => u.Email == normalizedEmail);
 
         if (user == null)
-
         {
-
-            // Автоматична реєстрація нового користувача через зовнішню авторизацію
-
+            // Автоматична реєстрація нового користувача через зовнішню авторизацію (Google підтвердив Email)
             user = new User
-
             {
-
-                Email = email,
-
-                FirstName = firstName,
-
-                LastName = lastName,
-
+                Email = normalizedEmail,
+                FirstName = InputSanitizer.SanitizePlainText(firstName),
+                LastName = InputSanitizer.SanitizePlainText(lastName),
                 Role = UserRoles.Buyer,
-
+                IsEmailVerified = !UserVerificationHelper.IsPlaceholderEmail(normalizedEmail),
                 IsPhoneVerified = false,
-
                 PasswordHash = "OAUTH_EXTERNAL_LOGIN"
-
             };
 
             _context.Users.Add(user);
-
+        }
+        else if (!user.IsEmailVerified && !UserVerificationHelper.IsPlaceholderEmail(user.Email))
+        {
+            // Google OAuth криптографічно підтвердив володіння поштою
+            user.IsEmailVerified = true;
+            user.EmailVerificationCode = null;
+            user.EmailVerificationCodeExpiresAt = null;
         }
 
 

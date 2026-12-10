@@ -1,16 +1,27 @@
 using System;
+using System.Linq;
 using System.Net;
 using System.Net.Http;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
+using System.Reflection;
 using System.Text.Json;
+using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using Telegram.Bot;
+using Telegram.Bot.Types;
 using TradeStorm.Api.Data;
 using TradeStorm.Api.DTOs;
 using TradeStorm.Api.Models;
+using TradeStorm.Api.Services;
 using Xunit;
+using AppUser = TradeStorm.Api.Models.User;
+using TgChat = Telegram.Bot.Types.Chat;
+using TgContact = Telegram.Bot.Types.Contact;
+using TgMessage = Telegram.Bot.Types.Message;
+using TgUser = Telegram.Bot.Types.User;
 
 namespace TradeStorm.Api.Tests;
 
@@ -23,7 +34,7 @@ public class AnnouncementAndTelegramVerificationTests : IClassFixture<CustomWebA
         _factory = factory;
     }
 
-    private async Task<(HttpClient Client, string Token, User User)> CreateUserWithRoleAsync(string role = UserRoles.Buyer)
+    private async Task<(HttpClient Client, string Token, AppUser User)> CreateUserWithRoleAsync(string role = UserRoles.Buyer)
     {
         var client = _factory.CreateClient();
         var email = $"user_{Guid.NewGuid():N}@loopmarket.com";
@@ -70,7 +81,7 @@ public class AnnouncementAndTelegramVerificationTests : IClassFixture<CustomWebA
         using var doc = JsonDocument.Parse(loginJson);
         var token = doc.RootElement.GetProperty("token").GetString()!;
 
-        var userObj = new User
+        var userObj = new AppUser
         {
             Id = createdId,
             Email = email,
@@ -164,11 +175,15 @@ public class AnnouncementAndTelegramVerificationTests : IClassFixture<CustomWebA
         var wrongRes = await client.PostAsJsonAsync("/api/users/verify-email-code", new VerifyEmailCodeDto { Code = "000000" });
         Assert.Equal(HttpStatusCode.BadRequest, wrongRes.StatusCode);
 
-        // 3. Submit correct code -> should succeed
+        // 3. Submit correct code -> should succeed, but only partial verification (1/2)
         var verifyRes = await client.PostAsJsonAsync("/api/users/verify-email-code", new VerifyEmailCodeDto { Code = generatedCode });
         Assert.Equal(HttpStatusCode.OK, verifyRes.StatusCode);
+        using var verifyDoc = JsonDocument.Parse(await verifyRes.Content.ReadAsStringAsync());
+        Assert.True(verifyDoc.RootElement.GetProperty("isEmailVerified").GetBoolean());
+        Assert.False(verifyDoc.RootElement.GetProperty("isPhoneVerified").GetBoolean());
+        Assert.False(verifyDoc.RootElement.GetProperty("isFullyVerified").GetBoolean());
 
-        // 4. Now user can publish listing without Telegram!
+        // 4. With only Email verified (no Telegram real phone), publishing is STILL blocked (403)
         var listingDto = new CreateListingDto
         {
             Title = "Смартфон Samsung Galaxy S23 Ultra",
@@ -180,8 +195,209 @@ public class AnnouncementAndTelegramVerificationTests : IClassFixture<CustomWebA
             Condition = "Нове"
         };
 
+        var partialPubRes = await client.PostAsJsonAsync("/api/listings", listingDto);
+        Assert.Equal(HttpStatusCode.Forbidden, partialPubRes.StatusCode);
+        var partialBody = await partialPubRes.Content.ReadAsStringAsync();
+        Assert.Contains("VERIFICATION_REQUIRED", partialBody);
+
+        // 5. User completes Step 2 via Telegram bot: /start verify_{id} asks for real Contact (does NOT blindly verify), then Contact completes full 2/2 verification
+        var botService = _factory.Services.GetRequiredService<TelegramBotService>();
+        var fakeBot = DispatchProxy.Create<ITelegramBotClient, BotWebhookAndHardeningTests.RecordingTelegramClientProxy>();
+        long tgChatId = 77000000L + Random.Shared.Next(1000, 999999);
+        var realPhone = $"+38097{Random.Shared.Next(1000000, 9999999)}";
+
+        await botService.ProcessUpdateWithClientAsync(fakeBot, new Update
+        {
+            Id = 5001,
+            Message = new TgMessage
+            {
+                Chat = new TgChat { Id = tgChatId },
+                From = new TgUser { Id = tgChatId, FirstName = "Покупець" },
+                Text = $"/start verify_{user.Id}"
+            }
+        }, CancellationToken.None);
+
+        // After only /start verify_{id}, phone is NOT verified yet!
+        using (var scope = _factory.Services.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+            var uMid = await db.Users.FindAsync(user.Id);
+            Assert.False(uMid!.IsPhoneVerified);
+        }
+
+        // Now user shares their real Telegram Contact
+        await botService.ProcessUpdateWithClientAsync(fakeBot, new Update
+        {
+            Id = 5002,
+            Message = new TgMessage
+            {
+                Chat = new TgChat { Id = tgChatId },
+                From = new TgUser { Id = tgChatId, FirstName = "Покупець" },
+                Contact = new TgContact { UserId = tgChatId, PhoneNumber = realPhone, FirstName = "Покупець" }
+            }
+        }, CancellationToken.None);
+
+        // 6. Now user has full 2/2 verification and CAN publish listing!
         var pubRes = await client.PostAsJsonAsync("/api/listings", listingDto);
         Assert.Equal(HttpStatusCode.Created, pubRes.StatusCode);
+    }
+
+    [Fact]
+    public async Task TelegramLogin_RequiresRealContact_SetsCookies_AndAllowsAddingRealEmailForFullVerification()
+    {
+        var client = _factory.CreateClient();
+        var botService = _factory.Services.GetRequiredService<TelegramBotService>();
+        var fakeBot = DispatchProxy.Create<ITelegramBotClient, BotWebhookAndHardeningTests.RecordingTelegramClientProxy>();
+
+        // 1. Start Telegram login session
+        var startRes = await client.GetAsync("/api/auth/telegram/start");
+        Assert.Equal(HttpStatusCode.OK, startRes.StatusCode);
+        using var startDoc = JsonDocument.Parse(await startRes.Content.ReadAsStringAsync());
+        var loginCode = startDoc.RootElement.GetProperty("code").GetString()!;
+
+        long tgChatId = 88000000L + Random.Shared.Next(1000, 999999);
+        var realPhone = $"+38067{Random.Shared.Next(1000000, 9999999)}";
+
+        // 2. /start login_{code} for a brand-new user asks for Contact and does NOT auto-approve with empty PhoneNumber
+        await botService.ProcessUpdateWithClientAsync(fakeBot, new Update
+        {
+            Id = 6001,
+            Message = new TgMessage
+            {
+                Chat = new TgChat { Id = tgChatId, FirstName = "Тарас", LastName = "Бондар", Username = $"tguser_{tgChatId}" },
+                From = new TgUser { Id = tgChatId, FirstName = "Тарас" },
+                Text = $"/start {loginCode}"
+            }
+        }, CancellationToken.None);
+
+        var checkBeforeContact = await client.GetAsync($"/api/auth/telegram/check-login?code={Uri.EscapeDataString(loginCode)}");
+        using var beforeDoc = JsonDocument.Parse(await checkBeforeContact.Content.ReadAsStringAsync());
+        Assert.False(beforeDoc.RootElement.GetProperty("approved").GetBoolean());
+
+        // 3. User shares real Telegram Contact -> session approved with real PhoneNumber
+        await botService.ProcessUpdateWithClientAsync(fakeBot, new Update
+        {
+            Id = 6002,
+            Message = new TgMessage
+            {
+                Chat = new TgChat { Id = tgChatId, FirstName = "Тарас", LastName = "Бондар", Username = $"tguser_{tgChatId}" },
+                From = new TgUser { Id = tgChatId, FirstName = "Тарас" },
+                Contact = new TgContact { UserId = tgChatId, PhoneNumber = realPhone, FirstName = "Тарас", LastName = "Бондар" }
+            }
+        }, CancellationToken.None);
+
+        var checkAfterContact = await client.GetAsync($"/api/auth/telegram/check-login?code={Uri.EscapeDataString(loginCode)}");
+        Assert.Equal(HttpStatusCode.OK, checkAfterContact.StatusCode);
+        Assert.True(checkAfterContact.Headers.TryGetValues("Set-Cookie", out var cookies) &&
+                    cookies.Any(c => c.Contains("loopToken=", StringComparison.OrdinalIgnoreCase)));
+
+        using var afterDoc = JsonDocument.Parse(await checkAfterContact.Content.ReadAsStringAsync());
+        Assert.True(afterDoc.RootElement.GetProperty("approved").GetBoolean());
+        Assert.True(afterDoc.RootElement.GetProperty("isPhoneVerified").GetBoolean());
+        Assert.False(afterDoc.RootElement.GetProperty("isEmailVerified").GetBoolean());
+        Assert.True(afterDoc.RootElement.GetProperty("hasPlaceholderEmail").GetBoolean());
+        Assert.False(afterDoc.RootElement.GetProperty("isFullyVerified").GetBoolean());
+
+        var token = afterDoc.RootElement.GetProperty("token").GetString()!;
+        var userId = afterDoc.RootElement.GetProperty("user").GetProperty("id").GetInt32();
+        client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
+
+        // 4. Requesting email code while still on placeholder @t.me without supplying real email -> 400 BadRequest
+        var badSendRes = await client.PostAsync("/api/users/send-email-code", null);
+        Assert.Equal(HttpStatusCode.BadRequest, badSendRes.StatusCode);
+
+        // 5. Supplying a real email + verifying code upgrades to full 2/2 verification
+        var realEmail = $"tg_real_{Guid.NewGuid():N}@gmail.com";
+        var realSendRes = await client.PostAsJsonAsync("/api/users/send-email-code", new SendEmailCodeDto { Email = realEmail });
+        Assert.Equal(HttpStatusCode.OK, realSendRes.StatusCode);
+
+        string? code;
+        using (var scope = _factory.Services.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+            var u = await db.Users.FindAsync(userId);
+            Assert.Equal(realEmail, u!.Email);
+            code = u.EmailVerificationCode;
+        }
+        Assert.False(string.IsNullOrWhiteSpace(code));
+
+        var verifyEmailRes = await client.PostAsJsonAsync("/api/users/verify-email-code", new VerifyEmailCodeDto { Code = code! });
+        Assert.Equal(HttpStatusCode.OK, verifyEmailRes.StatusCode);
+        using var finalDoc = JsonDocument.Parse(await verifyEmailRes.Content.ReadAsStringAsync());
+        Assert.True(finalDoc.RootElement.GetProperty("isEmailVerified").GetBoolean());
+        Assert.True(finalDoc.RootElement.GetProperty("isPhoneVerified").GetBoolean());
+        Assert.True(finalDoc.RootElement.GetProperty("isFullyVerified").GetBoolean());
+
+        // 6. Fully verified Telegram+Email user can now publish a listing
+        var pubRes = await client.PostAsJsonAsync("/api/listings", new CreateListingDto
+        {
+            Title = "Велосипед Trek Marlin 7",
+            Description = "Чудовий стан, документи в наявності",
+            Price = 18500,
+            CategoryId = 1,
+            Location = "Київ",
+            ImageUrls = new System.Collections.Generic.List<string> { "/uploads/trek.jpg" },
+            Condition = "Вживане"
+        });
+        Assert.Equal(HttpStatusCode.Created, pubRes.StatusCode);
+    }
+
+    [Fact]
+    public async Task EmailRegistration_VerifyCode_ReturnsHonestPartialStatus_AndReLoginSucceeds()
+    {
+        var client = _factory.CreateClient();
+        var email = $"honest_reg_{Guid.NewGuid():N}@gmail.com";
+        var phone = $"+38093{Random.Shared.Next(1000000, 9999999)}";
+        const string password = "StrongPassword123!";
+
+        var regRes = await client.PostAsJsonAsync("/api/users/register", new CreateUserDto
+        {
+            FirstName = "Олег",
+            LastName = "Ковальчук",
+            Email = email,
+            Password = password,
+            PhoneNumber = phone
+        });
+        Assert.Equal(HttpStatusCode.OK, regRes.StatusCode);
+        using var regDoc = JsonDocument.Parse(await regRes.Content.ReadAsStringAsync());
+        int userId = regDoc.RootElement.GetProperty("id").GetInt32();
+        string ticket = regDoc.RootElement.GetProperty("verificationTicket").GetString()!;
+
+        string? regCode;
+        using (var scope = _factory.Services.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+            var u = await db.Users.FindAsync(userId);
+            u!.IsEmailVerified = false;
+            await db.SaveChangesAsync();
+            regCode = u.EmailVerificationCode;
+        }
+
+        var verifyRes = await client.PostAsJsonAsync("/api/users/verify-registration-code", new
+        {
+            userId,
+            ticket,
+            code = regCode
+        });
+        Assert.Equal(HttpStatusCode.OK, verifyRes.StatusCode);
+        using var verifyDoc = JsonDocument.Parse(await verifyRes.Content.ReadAsStringAsync());
+        Assert.True(verifyDoc.RootElement.GetProperty("isEmailVerified").GetBoolean());
+        Assert.False(verifyDoc.RootElement.GetProperty("isPhoneVerified").GetBoolean());
+        Assert.False(verifyDoc.RootElement.GetProperty("isFullyVerified").GetBoolean());
+        Assert.False(string.IsNullOrWhiteSpace(verifyDoc.RootElement.GetProperty("token").GetString()));
+
+        // Re-login with verified email works cleanly and issues a real JWT token
+        var loginRes = await client.PostAsJsonAsync("/api/users/login", new LoginDto
+        {
+            Email = email,
+            Password = password
+        });
+        Assert.Equal(HttpStatusCode.OK, loginRes.StatusCode);
+        using var loginDoc = JsonDocument.Parse(await loginRes.Content.ReadAsStringAsync());
+        Assert.False(string.IsNullOrWhiteSpace(loginDoc.RootElement.GetProperty("token").GetString()));
+        Assert.True(loginDoc.RootElement.GetProperty("isEmailVerified").GetBoolean());
+        Assert.False(loginDoc.RootElement.GetProperty("isPhoneVerified").GetBoolean());
+        Assert.False(loginDoc.RootElement.GetProperty("isFullyVerified").GetBoolean());
     }
 
     [Fact]
